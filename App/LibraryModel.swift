@@ -64,16 +64,17 @@ final class LibraryModel {
         guard let archive = protection.archive else { return false }
         let before = ids.map { ids in records.filter { ids.contains($0.id) } }
         let result = await protection.perform(.archiveUpdate) { try await body(archive) }
+        // Before the list changes on the screen, or ⌘Z right after it would do nothing.
+        if case .success = result, let before {
+            undoSteps = (undoSteps + [before]).suffix(Self.maximumUndoSteps)
+            canUndo = true
+        }
         await reload()
         guard case .success = result else {
             if case .failure(let error) = result { lastError = error.code }
             return false
         }
         lastError = nil
-        if let before {
-            undoSteps = (undoSteps + [before]).suffix(Self.maximumUndoSteps)
-            canUndo = true
-        }
         return true
     }
 

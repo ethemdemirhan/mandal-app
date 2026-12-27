@@ -184,6 +184,11 @@ enum SelfCheck {
         try await expect(9) { model.state.selected.count > 1 }
         let deleted = model.state.selected.count
         try press(51, "\u{7F}")
+        // Looks at every chance, not every 50 ms: Undo must be ready as soon as the cards are gone.
+        let limit = ContinuousClock.now + .seconds(2)
+        while library.records.filter({ $0.trashedAt == nil }).count == total, .now < limit { await Task.yield() }
+        let isReady = library.canUndo
+        try await expect(31) { isReady }
         try await expect(10) { library.records.filter { $0.trashedAt == nil }.count == total - deleted }
         try press(6, "z", .command)
         try await expect(11) { library.records.filter { $0.trashedAt == nil }.count == total }
