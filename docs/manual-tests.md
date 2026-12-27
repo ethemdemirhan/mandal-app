@@ -120,4 +120,13 @@ Write down the number of the test and what you saw, with the text of any error w
 |---|---|
 | Screenshot folder without opening the app again | Works, 2026-12-27 |
 | Every editor tool, crop, ⌘Z, save, close without saving | Works, 2026-12-27 |
-| 1 to 9 above | Not done yet |
+| 1, 2, 4, 5, 7 | Work, 2026-12-27, tried by a real user |
+| 6. Screenshot folder | Works, 2026-12-27. After quitting and opening the app it is still to be tried |
+| 3, 8, 9 | Not done yet |
+
+## Found by these tests
+
+| Problem | State |
+|---|---|
+| Preparation: the first window did not come to the front. With Stage Manager macOS put it at the side | Fixed, tried on screen |
+| 1: after Touch ID the shelves opened and closed at once | Fixed, step added to the self-check. To be tried again with real Touch ID |

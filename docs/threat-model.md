@@ -217,7 +217,7 @@ Still open: pasting after a manual grant, capture exclusion with other tools.
 | T53 | Export happens only after the user picks a folder, and that window says the files are not encrypted. File names are cleaned, existing files are never overwritten | Unit tests, self-check |
 | T45 | No temporary files: dragged content is handed over from memory. Windows are not restorable, so macOS stores no window state | Self-check searches every file the app can write for made-up texts, in UTF-8 and UTF-16 |
 | T51, T52 | Not built: the app never pastes and asks for no permission to do so | Bundle check of the entitlements |
-| T55 | Optional lock (Touch ID or login password), off by default. Locks after 5 minutes without use, when the screen locks or sleeps. Switching it off needs the same proof. Capture goes on. Whoever can delete the settings file also removes the lock. Settings themselves are not locked | Unit tests, self-check with a made-up answer. The real macOS window was not tried by a person yet |
+| T55 | Optional lock (Touch ID or login password), off by default. Locks after 5 minutes without use, when the screen locks or sleeps. Switching it off needs the same proof. Capture goes on. Whoever can delete the settings file also removes the lock. Settings themselves are not locked | Unit tests, self-check with a made-up answer. A person tried the real macOS window |
 | T56 | Not built: links are only copied, the app opens none | Source search |
 | T61 | Fields are sizes in steps, kind and reason. The app of a copy and the kind of sensitive data are not logged | Unit tests |
 | T62 | Three outcome events for each operation | Unit tests |

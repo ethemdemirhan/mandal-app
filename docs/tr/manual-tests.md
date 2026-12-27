@@ -56,7 +56,6 @@ Bitince kilidi istersen aynı anahtardan kapat. Kapatırken de parmak izi ister,
 
 - [ ] Hiçbir şeye basmadan pano simgesi sağ üstte göründü.
 - [ ] Rafları açınca eski kartların duruyor.
-- [x] Şu anda denemedim. Sonra deneyeceğim.
 
 ## 4. Kartı başka yere sürüklemek
 
@@ -80,7 +79,7 @@ Kitaplık'ı aç.
 - [x] Klasör ve etiket solda göründü, kart içlerinde.
 - [x] Dışa aktarılan dosya seçtiğin klasörde ve açılıyor.
 - [x] Kalıcı silmeden önce emin misin diye sordu. **Vazgeç** deyince kart yerinde kaldı.
-- [x] sOnaylayınca kart gitti.
+- [x] Onaylayınca kart gitti.
 
 ## 6. Ekran görüntüsü klasörü
 
@@ -92,7 +91,6 @@ Kitaplık'ı aç.
 - [x] Dosya kendi klasöründe de duruyor.
 
 Gelmediyse pano simgesine tıkla, menüde son kopyanın neden saklanmadığı yazar. Ekranda kart numarası gibi bir şey varsa saklanmaması doğrudur.
-
 
 ## 7. Tam ekran ve ikinci ekran
 
@@ -108,7 +106,6 @@ Gelmediyse pano simgesine tıkla, menüde son kopyanın neden saklanmadığı ya
 2. Rafları aç.
 
 - [ ] Sen rafları görüyorsun, karşıdaki görmüyor.
-- [x] Sonra test edilecek.
 
 ## 9. VoiceOver (isteğe bağlı)
 
@@ -119,14 +116,10 @@ VoiceOver, ekranı sesli okuyan macOS özelliğidir.
 3. Rafları aç, ok tuşlarıyla gezin, Enter ile kopyala. Aynı tuşlarla VoiceOver'ı kapat.
 
 - [ ] Üzerine geldiğin her kartı ve düğmeyi okudu.
-- [x] Sonra test edilecek.
 
 ## Bir şey ters giderse
 
 Deneme numarasını ve ne gördüğünü yaz, örneğin "4: görsel masaüstüne gelmedi". Hata penceresi çıktıysa yazısını da ekle.
-
- İlk açılışta "Neyin saklanacağını seç" penceresi gelir. Üç anahtarı da aç, **Bitti**'ye bas. -- bu ekrana otomatik gelmedi. kendim gidip ayarladan seçip açtım.
-  Laptopu kitledim ve tekrar açtım. Sonra rafları açmak istediğimde touch id sordu. Touch id okuttum fakat raflar otomatik açılmadı. Tekrar rafları aç dediğimde açıldı.
 
 ## Daha önce denenenler
 
@@ -134,4 +127,13 @@ Deneme numarasını ve ne gördüğünü yaz, örneğin "4: görsel masaüstüne
 |---|---|
 | Ekran görüntüsü klasörü, uygulamayı yeniden açmadan | Çalışıyor, 2026-12-27 |
 | Görsel düzenleyicinin her aracı, kırpma, ⌘Z, kaydetme, kaydetmeden kapatma | Çalışıyor, 2026-12-27 |
-| Yukarıdaki 1-9 | Henüz yapılmadı |
+| 1, 2, 4, 5, 7 | Çalışıyor, 2026-12-27, gerçek bir kullanıcı denedi |
+| 6. Ekran görüntüsü klasörü | Çalışıyor, 2026-12-27. Uygulamayı kapatıp açtıktan sonrası denenecek |
+| 3, 8, 9 | Henüz yapılmadı |
+
+## Bu denemelerde bulunan hatalar
+
+| Hata | Durum |
+|---|---|
+| Hazırlık: ilk pencere öne gelmedi. macOS onu Stage Manager'da kenara koyuyordu | Düzeltildi, ekranda denendi |
+| 1: Touch ID onayından sonra raflar açılıp hemen kapanıyordu | Düzeltildi, öz denetime adım eklendi. Gerçek Touch ID ile yeniden denenecek |
