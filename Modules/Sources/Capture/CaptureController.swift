@@ -4,24 +4,6 @@ import Foundation
 import Observability
 import Observation
 
-/// Content that passed every check.
-public struct CapturedItem: Sendable, Equatable {
-    public let kind: ItemKind
-    /// The text or link. For pictures the text that was recognized in them.
-    public let text: String
-    public let picture: RawPicture?
-    public let sourceApp: String?
-    public let date: Date
-
-    public init(kind: ItemKind, text: String, picture: RawPicture? = nil, sourceApp: String?, date: Date) {
-        self.kind = kind
-        self.text = text
-        self.picture = picture
-        self.sourceApp = sourceApp
-        self.date = date
-    }
-}
-
 /// Reads formats that could carry an attack. The app connects this to the parser service.
 public protocol ContentParser: Sendable {
     func prepareReading() async throws
@@ -111,6 +93,8 @@ public final class CaptureController {
         watcher?.cancel()
         watcher = nil
         preparation?.cancel()
+        preparation = nil
+        if reading == .preparing { reading = .off }
         stopWork()
         settings = nil
     }

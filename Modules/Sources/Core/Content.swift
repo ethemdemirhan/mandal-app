@@ -1,6 +1,6 @@
 import Foundation
 
-public enum ItemKind: String, Sendable, Codable, CaseIterable { case text, link, image }
+public enum ItemKind: String, Sendable, Codable, CodingKeyRepresentable, CaseIterable { case text, link, image }
 
 /// Uncompressed RGBA pixels. The app shows only these, so it never decodes a picture that someone else made.
 public struct RawPicture: Sendable, Equatable {
@@ -27,4 +27,22 @@ public enum Limits {
     public static let linkCharacters = 8_000
     public static let recognizedCharacters = 200_000
     public static let thumbnailSide = 360
+}
+
+/// Content that passed every check.
+public struct CapturedItem: Sendable, Equatable {
+    public let kind: ItemKind
+    /// The text or link. For pictures the text that was recognized in them.
+    public let text: String
+    public let picture: RawPicture?
+    public let sourceApp: String?
+    public let date: Date
+
+    public init(kind: ItemKind, text: String, picture: RawPicture? = nil, sourceApp: String?, date: Date) {
+        self.kind = kind
+        self.text = text
+        self.picture = picture
+        self.sourceApp = sourceApp
+        self.date = date
+    }
 }

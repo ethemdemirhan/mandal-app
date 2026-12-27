@@ -12,7 +12,7 @@ let package = Package(
     name: "Modules",
     platforms: [.macOS(.v14)],
     products: [
-        .library(name: "AppModules", targets: ["Capture", "Core", "FileSecurity", "Localization", "Observability", "PeerTrust", "ServiceBridge"]),
+        .library(name: "AppModules", targets: ["Capture", "Core", "FileSecurity", "Localization", "Observability", "PeerTrust", "ServiceBridge", "Storage"]),
         // The parser service must never contain the code that opens the archive.
         .library(name: "ServiceModules", targets: ["Core", "Observability", "Parsers", "PeerTrust", "ServiceBridge"]),
     ],
@@ -27,6 +27,8 @@ let package = Package(
         .target(name: "Capture", dependencies: ["Core", "FileSecurity", "Observability"], swiftSettings: strict),
         // Only the service links this: it touches data that others made.
         .target(name: "Parsers", dependencies: ["Core"], swiftSettings: strict),
+        .target(name: "Storage", dependencies: ["Core", "FileSecurity", "Observability"], swiftSettings: strict),
+        .testTarget(name: "StorageTests", dependencies: ["Core", "FileSecurity", "Observability", "Storage"], swiftSettings: strict),
         .testTarget(name: "CaptureTests", dependencies: ["Capture", "Core", "FileSecurity", "Observability"], swiftSettings: strict),
         .testTarget(name: "ParsersTests", dependencies: ["Core", "Parsers"], swiftSettings: strict),
         .testTarget(name: "ObservabilityTests", dependencies: ["Core", "Observability"], swiftSettings: strict),

@@ -52,6 +52,11 @@ Every text value comes from a closed enum (`Vocabulary.swift`, `ErrorCode.swift`
 | `settings_load.completed` | INFO | Protected settings are in use |
 | `settings_load.failed` | ERROR | Protected settings could not be used, so capture stays off |
 | `settings_load.cancelled` | INFO | Loading of protected settings was cancelled |
+| `archive.records_damaged` | WARN | Some records could not be decrypted and are hidden. recordCount is their number |
+| `archive_change.started` | INFO | A change of the archive started |
+| `archive_change.completed` | INFO | A change of the archive is complete |
+| `archive_change.failed` | ERROR | A change of the archive failed |
+| `archive_change.cancelled` | INFO | A change of the archive was cancelled |
 | `check.started` | INFO | Self check started |
 | `check.completed` | INFO | Self check completed |
 | `check.failed` | ERROR | Self check failed |
@@ -72,6 +77,11 @@ Every operation ends with exactly one result event: `completed`, `failed` or `ca
 | `record.open` | Data was decrypted and verified |
 | `content.scan` | Content was checked for sensitive data |
 | `content.save` | Content was handed to the archive |
+| `archive.open` | Archive was opened |
+| `archive.update` | Records were changed, moved to the trash or deleted |
+| `archive.read` | Content of a record was read |
+| `archive.clean` | Records past their time were removed |
+| `archive.erase` | Key, archive and settings were deleted |
 | `settings.load` | Protected settings were read and verified |
 | `settings.save` | Protected settings were encrypted and saved |
 | `picture.decode` | Service decoded the picture and drew it again |
@@ -121,6 +131,9 @@ Codes are permanent and are never used again for something else.
 | `CONTENT_UNSUPPORTED` | Copied content has a format that is not accepted | This format is not supported. |
 | `CONTENT_DAMAGED` | Copied content is damaged or does not match its declared type | The content is damaged. |
 | `OCR_FAILED` | Text recognition failed, so the picture could not be checked | The text in the picture could not be checked. |
+| `ARCHIVE_DAMAGED` | Archive database could not be opened or used | The archive cannot be opened. Nothing was changed. |
+| `ARCHIVE_TOO_NEW` | Archive was made by a newer version of the app | The archive was made by a newer version. Update the app. |
+| `RECORD_MISSING` | Record or its data does not exist | This copy no longer exists. |
 | `LOG_READ_FAILED` | Log files could not be read | The log could not be read. |
 | `LOG_WRITE_FAILED` | Log file could not be written | The log could not be written. |
 | `EXPORT_FAILED` | Diagnostics file could not be written | The file could not be saved. Choose a new name or another folder. |

@@ -52,6 +52,11 @@ Her metin değeri kapalı bir enum'dan gelir (`Vocabulary.swift`, `ErrorCode.swi
 | `settings_load.completed` | INFO | Korumalı ayarlar kullanımda |
 | `settings_load.failed` | ERROR | Korumalı ayarlar kullanılamadı, yakalama kapalı kalıyor |
 | `settings_load.cancelled` | INFO | Korumalı ayarların yüklenmesi iptal edildi |
+| `archive.records_damaged` | WARN | Bazı kayıtlar çözülemedi ve gizlendi. `recordCount` sayısıdır |
+| `archive_change.started` | INFO | Arşivde bir değişiklik başladı |
+| `archive_change.completed` | INFO | Arşivdeki değişiklik tamamlandı |
+| `archive_change.failed` | ERROR | Arşivdeki değişiklik başarısız |
+| `archive_change.cancelled` | INFO | Arşivdeki değişiklik iptal edildi |
 | `check.started` | INFO | Öz denetim başladı (yalnızca Debug derlemesi) |
 | `check.completed` | INFO | Öz denetim tamamlandı |
 | `check.failed` | ERROR | Öz denetim başarısız, nedeni `errorCode` içinde |
@@ -72,6 +77,11 @@ Her iş tek sonuç olayıyla biter: `completed`, `failed` veya `cancelled`.
 | `record.open` | Veri çözüldü ve doğrulandı |
 | `content.scan` | İçerikte hassas veri arandı |
 | `content.save` | İçerik arşive verildi |
+| `archive.open` | Arşiv açıldı |
+| `archive.update` | Kayıtlar değiştirildi, çöpe taşındı veya silindi |
+| `archive.read` | Bir kaydın içeriği okundu |
+| `archive.clean` | Süresi dolan kayıtlar kaldırıldı |
+| `archive.erase` | Anahtar, arşiv ve ayarlar silindi |
 | `settings.load` | Korumalı ayarlar okundu ve doğrulandı |
 | `settings.save` | Korumalı ayarlar şifrelenip kaydedildi |
 | `picture.decode` | Servis görseli çözüp yeniden çizdi |
@@ -121,6 +131,9 @@ Kodlar kalıcıdır, başka anlamda yeniden kullanılmaz.
 | `CONTENT_UNSUPPORTED` | Copied content has a format that is not accepted | Bu biçim desteklenmiyor. |
 | `CONTENT_DAMAGED` | Copied content is damaged or does not match its declared type | İçerik bozuk. |
 | `OCR_FAILED` | Text recognition failed, so the picture could not be checked | Görseldeki metin denetlenemedi. |
+| `ARCHIVE_DAMAGED` | Archive database could not be opened or used | Arşiv açılamıyor. Hiçbir şey değiştirilmedi. |
+| `ARCHIVE_TOO_NEW` | Archive was made by a newer version of the app | Arşiv daha yeni bir sürümle oluşturulmuş. Uygulamayı güncelle. |
+| `RECORD_MISSING` | Record or its data does not exist | Bu kopya artık yok. |
 | `LOG_READ_FAILED` | Log files could not be read | Günlük okunamadı. |
 | `LOG_WRITE_FAILED` | Log file could not be written | Günlük yazılamadı. |
 | `EXPORT_FAILED` | Diagnostics file could not be written | Dosya kaydedilemedi. Yeni bir ad veya başka bir klasör seç. |

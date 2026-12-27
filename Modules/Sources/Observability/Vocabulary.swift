@@ -25,6 +25,7 @@ public enum LogComponent: String, Sendable, Codable, CaseIterable {
     case capture = "Capture"
     case scanner = "Security.Scanner"
     case settings = "Security.Settings"
+    case archive = "Storage.Archive"
     case observability = "Observability"
 
     /// Components allowed to report from inside the parser service.
@@ -38,6 +39,11 @@ public enum LogStep: String, Sendable, Codable, CaseIterable {
     case recordOpen = "record.open"
     case contentScan = "content.scan"
     case contentSave = "content.save"
+    case archiveOpen = "archive.open"
+    case archiveUpdate = "archive.update"
+    case archiveRead = "archive.read"
+    case archiveClean = "archive.clean"
+    case archiveErase = "archive.erase"
     case settingsLoad = "settings.load"
     case settingsSave = "settings.save"
     case pictureDecode = "picture.decode"
@@ -54,6 +60,11 @@ public enum LogStep: String, Sendable, Codable, CaseIterable {
         case .recordOpen: "Data was decrypted and verified"
         case .contentScan: "Content was checked for sensitive data"
         case .contentSave: "Content was handed to the archive"
+        case .archiveOpen: "Archive was opened"
+        case .archiveUpdate: "Records were changed, moved to the trash or deleted"
+        case .archiveRead: "Content of a record was read"
+        case .archiveClean: "Records past their time were removed"
+        case .archiveErase: "Key, archive and settings were deleted"
         case .settingsLoad: "Protected settings were read and verified"
         case .settingsSave: "Protected settings were encrypted and saved"
         case .pictureDecode: "Service decoded the picture and drew it again"
@@ -119,6 +130,11 @@ public enum EventName: String, Sendable, Codable, CaseIterable {
     case settingsLoadCompleted = "settings_load.completed"
     case settingsLoadFailed = "settings_load.failed"
     case settingsLoadCancelled = "settings_load.cancelled"
+    case recordsDamaged = "archive.records_damaged"
+    case archiveChangeStarted = "archive_change.started"
+    case archiveChangeCompleted = "archive_change.completed"
+    case archiveChangeFailed = "archive_change.failed"
+    case archiveChangeCancelled = "archive_change.cancelled"
     case checkStarted = "check.started"
     case checkCompleted = "check.completed"
     case checkFailed = "check.failed"
@@ -129,8 +145,8 @@ public enum EventName: String, Sendable, Codable, CaseIterable {
 
     public var level: LogLevel {
         switch self {
-        case .checkFailed, .captureFailed, .ocrPrepareFailed, .settingsLoadFailed: .error
-        case .recordsDropped, .serviceEventRejected: .warn
+        case .checkFailed, .captureFailed, .ocrPrepareFailed, .settingsLoadFailed, .archiveChangeFailed: .error
+        case .recordsDropped, .recordsDamaged, .serviceEventRejected: .warn
         default: .info
         }
     }
@@ -155,6 +171,11 @@ public enum EventName: String, Sendable, Codable, CaseIterable {
         case .settingsLoadCompleted: "Protected settings are in use"
         case .settingsLoadFailed: "Protected settings could not be used, so capture stays off"
         case .settingsLoadCancelled: "Loading of protected settings was cancelled"
+        case .recordsDamaged: "Some records could not be decrypted and are hidden. recordCount is their number"
+        case .archiveChangeStarted: "A change of the archive started"
+        case .archiveChangeCompleted: "A change of the archive is complete"
+        case .archiveChangeFailed: "A change of the archive failed"
+        case .archiveChangeCancelled: "A change of the archive was cancelled"
         case .checkStarted: "Self check started"
         case .checkCompleted: "Self check completed"
         case .checkFailed: "Self check failed"

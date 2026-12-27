@@ -214,6 +214,20 @@ private let string = NSPasteboard.PasteboardType.string.rawValue
         #expect(bench.archive.items.count == 3)
     }
 
+    @Test func preparationStartsAgainAfterAStop() async throws {
+        let bench = try Bench { $0.enabledKinds = [.text] }
+        bench.parser.set(delay: .seconds(60))
+        var settings = CaptureSettings()
+        settings.enabledKinds = [.image]
+        try bench.controller.apply(settings)
+        try await bench.wait { bench.parser.calls == 1 }
+        bench.controller.stop()
+        #expect(bench.controller.reading == .off)
+        bench.parser.set()
+        try bench.controller.apply(settings)
+        try await bench.wait { bench.controller.reading == .ready }
+    }
+
     @Test func formattedTextIsReadByTheService() async throws {
         let bench = try Bench()
         try await bench.wait { bench.controller.reading == .ready }

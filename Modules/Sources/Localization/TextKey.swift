@@ -104,6 +104,14 @@ public enum TextKey: String, Sendable, CaseIterable {
     case resetDetail = "reset.detail"
     case actionReset = "action.reset"
     case actionCancel = "action.cancel"
+    case retentionTitle = "retention.title"
+    case retentionDay = "retention.day"
+    case retentionDays = "retention.days"
+    case retentionNote = "retention.note"
+    case actionErase = "action.erase"
+    case eraseTitle = "erase.title"
+    case eraseDetail = "erase.detail"
+    case eraseConfirm = "erase.confirm"
 
     public static func errorKey(_ code: ErrorCode) -> String { "error.\(code.rawValue)" }
 }
