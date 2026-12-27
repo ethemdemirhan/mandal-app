@@ -1,0 +1,7 @@
+// The only place that contains the product name.
+APP_DISPLAY_NAME = Mandal
+APP_TAGLINE = My Archive, Neatly Displayed And Locked
+
+// Neutral on purpose and never changed: stored data, permissions and settings are tied to them.
+APP_EXECUTABLE_NAME = PegLine
+APP_BUNDLE_ID = io.github.ethemdemirhan.pegline

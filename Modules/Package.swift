@@ -1,0 +1,32 @@
+// swift-tools-version: 6.0
+import PackageDescription
+
+// Async functions stay on the caller's executor unless marked @concurrent.
+let strict: [SwiftSetting] = [
+    .swiftLanguageMode(.v6),
+    .enableUpcomingFeature("NonisolatedNonsendingByDefault"),
+]
+
+// Third-party code needs explicit approval. scripts/lint.sh enforces this.
+let package = Package(
+    name: "Modules",
+    platforms: [.macOS(.v14)],
+    products: [
+        .library(name: "AppModules", targets: ["Core", "FileSecurity", "Localization", "Observability", "PeerTrust", "ServiceBridge"]),
+        // The parser service must never contain the code that opens the archive.
+        .library(name: "ServiceModules", targets: ["Core", "Observability", "PeerTrust", "ServiceBridge"]),
+    ],
+    targets: [
+        .target(name: "Core", swiftSettings: strict),
+        .target(name: "Observability", dependencies: ["Core"], swiftSettings: strict),
+        .target(name: "Localization", dependencies: ["Core"], swiftSettings: strict),
+        .target(name: "PeerTrust", swiftSettings: strict),
+        // Not called "Security": that name belongs to Apple's framework.
+        .target(name: "FileSecurity", dependencies: ["Core"], swiftSettings: strict),
+        .target(name: "ServiceBridge", dependencies: ["Core", "Observability"], swiftSettings: strict),
+        .testTarget(name: "ObservabilityTests", dependencies: ["Core", "Observability"], swiftSettings: strict),
+        .testTarget(name: "LocalizationTests", dependencies: ["Core", "Localization"], swiftSettings: strict),
+        .testTarget(name: "FileSecurityTests", dependencies: ["Core", "FileSecurity", "PeerTrust"], swiftSettings: strict),
+        .testTarget(name: "ServiceBridgeTests", dependencies: ["Core", "Observability", "ServiceBridge"], swiftSettings: strict),
+    ]
+)
