@@ -6,7 +6,8 @@ enum ClothesLine {
     static let headroom: CGFloat = 26
     /// How far below the top of the row the line is.
     static let ropeY: CGFloat = 12
-    static let pegSize = CGSize(width: 15, height: 36)
+    static let pegSize = CGSize(width: 19, height: 38)
+    static let rope = Color(red: 0.62, green: 0.53, blue: 0.40)
 }
 
 struct RopeView: View {
@@ -15,7 +16,7 @@ struct RopeView: View {
             var line = Path()
             line.move(to: CGPoint(x: 0, y: size.height / 2))
             line.addLine(to: CGPoint(x: size.width, y: size.height / 2))
-            context.stroke(line, with: .color(Color(red: 0.62, green: 0.53, blue: 0.40)), lineWidth: 3)
+            context.stroke(line, with: .color(ClothesLine.rope), lineWidth: 3)
             // Slanted strands make it look twisted.
             var strands = Path()
             for x in stride(from: CGFloat(0), to: size.width, by: 6) {
@@ -30,32 +31,38 @@ struct RopeView: View {
     }
 }
 
-struct PegView: View {
+/// One leg of a peg. The card and the line are between the two legs.
+struct PegLeg: View {
     let isPinned: Bool
+    let isFront: Bool
 
     var body: some View {
         let light = isPinned ? Color(red: 0.93, green: 0.36, blue: 0.30) : Color(red: 0.91, green: 0.74, blue: 0.50)
-        let dark = isPinned ? Color(red: 0.70, green: 0.20, blue: 0.17) : Color(red: 0.72, green: 0.52, blue: 0.30)
+        let dark = isPinned ? Color(red: 0.62, green: 0.17, blue: 0.14) : Color(red: 0.62, green: 0.44, blue: 0.25)
         Canvas { context, size in
-            let width = size.width, height = size.height, middle = width / 2
-            for side in [CGFloat(-1), 1] {
-                // The legs stand apart at the top and meet where they hold the card.
-                var leg = Path()
-                leg.move(to: CGPoint(x: middle + side * 2.5, y: 0.5))
-                leg.addLine(to: CGPoint(x: middle + side * (width / 2 - 0.5), y: 0.5))
-                leg.addLine(to: CGPoint(x: middle + side * (width / 2 - 1.5), y: height - 3))
-                leg.addQuadCurve(to: CGPoint(x: middle + side * 0.4, y: height - 0.5), control: CGPoint(x: middle + side * (width / 2 - 2), y: height - 0.5))
-                leg.addLine(to: CGPoint(x: middle + side * 0.4, y: height * 0.45))
-                leg.closeSubpath()
-                context.fill(leg, with: .color(side < 0 ? light : dark))
-                context.stroke(leg, with: .color(.black.opacity(0.35)), lineWidth: 0.6)
+            let height = size.height
+            // The back leg stands a little to the side, so that it can be seen above the card.
+            let left: CGFloat = isFront ? 2 : 6, width: CGFloat = 11
+            let leg = Path(roundedRect: CGRect(x: left, y: isFront ? 2 : 0.5, width: width, height: height - (isFront ? 2.5 : 1)), cornerRadius: 2.5)
+            context.fill(leg, with: .color(isFront ? light : dark))
+            context.stroke(leg, with: .color(.black.opacity(0.35)), lineWidth: 0.6)
+            guard isFront else {
+                // The line runs in front of the back leg.
+                context.fill(Path(CGRect(x: left, y: ClothesLine.ropeY - 1.5, width: width, height: 3)), with: .color(ClothesLine.rope))
+                return
             }
-            let spring = Path(roundedRect: CGRect(x: 0, y: height * 0.42, width: width, height: 5), cornerRadius: 2)
+            var grain = Path()
+            for x in [left + 3.5, left + 7] {
+                grain.move(to: CGPoint(x: x, y: 5))
+                grain.addLine(to: CGPoint(x: x, y: height - 5))
+            }
+            context.stroke(grain, with: .color(dark.opacity(0.35)), lineWidth: 0.6)
+            let spring = Path(roundedRect: CGRect(x: left - 1.5, y: height * 0.46, width: width + 3, height: 4), cornerRadius: 2)
             context.fill(spring, with: .color(Color(white: 0.80)))
             context.stroke(spring, with: .color(Color(white: 0.35)), lineWidth: 0.6)
         }
         .frame(width: ClothesLine.pegSize.width, height: ClothesLine.pegSize.height)
-        .shadow(color: .black.opacity(0.25), radius: 1, y: 1)
+        .shadow(color: .black.opacity(isFront ? 0.3 : 0), radius: 1, y: 1)
         .allowsHitTesting(false)
         .accessibilityHidden(true)
     }
@@ -75,7 +82,11 @@ struct Hanging<Card: View>: View {
     var body: some View {
         card
             .padding(.top, ClothesLine.headroom)
-            .overlay(alignment: .top) { PegView(isPinned: isPinned) }
+            .background(alignment: .top) {
+                // Cut at the edge of the card, because cards are not fully opaque.
+                PegLeg(isPinned: isPinned, isFront: false).frame(height: ClothesLine.headroom, alignment: .top).clipped()
+            }
+            .overlay(alignment: .top) { PegLeg(isPinned: isPinned, isFront: true) }
             .rotationEffect(.degrees(angle), anchor: UnitPoint(x: 0.5, y: 0.08))
             .onChange(of: opening) {
                 guard !isCalm else { return }
