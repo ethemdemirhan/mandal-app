@@ -46,4 +46,22 @@ scripts/test.sh            # all checks
 scripts/package.sh         # disk image and checksum in dist/
 ```
 
+## Update
+
+New versions will appear on the [Releases page](https://github.com/ethemdemirhan/mandal-app/releases). There is none yet. To hear about them, choose **Watch > Custom > Releases** on GitHub. The app never connects to a network, so it does not look for updates itself.
+
+Quit the app from its menu bar icon first. Saved cards, folders, tags and settings stay. The steps that ⌘Z could take back and picture markup that you have not saved are lost. macOS may ask for your login password afterwards: [why](docs/user-guide.md#update).
+
+**Disk image:** open the new one, drag the app to Applications and choose **Replace**. If macOS stops it, allow it as in the [first installation](docs/user-guide.md#install).
+
+**From source:** run this in the project folder. If the build fails, the installed app stays as it is.
+
+```sh
+git pull --ff-only &&
+  scripts/build.sh Release &&
+  rm -rf /Applications/Mandal.app &&
+  ditto .build/Release/Mandal.app /Applications/Mandal.app &&
+  open /Applications/Mandal.app
+```
+
 [Architecture](docs/architecture.md) · [Contributing](CONTRIBUTING.md) · [Changes](CHANGELOG.md) · [MIT License](LICENSE)

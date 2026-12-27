@@ -46,4 +46,22 @@ scripts/test.sh            # bütün denetimler
 scripts/package.sh         # dist/ içinde disk görüntüsü ve sağlama toplamı
 ```
 
+## Güncelleme
+
+Yeni sürümler [Releases sayfasında](https://github.com/ethemdemirhan/mandal-app/releases) yayımlanacak. Henüz sürüm yok. Haber almak için GitHub'da **Watch > Custom > Releases** seç. Uygulama hiçbir ağa bağlanmaz, bu yüzden güncellemeyi kendisi aramaz.
+
+Önce menü çubuğundaki simgesinden uygulamadan çık. Saklanan kartlar, klasörler, etiketler ve ayarlar durur. ⌘Z ile geri alınabilecek adımlar ve kaydetmediğin görsel işaretlemeleri kaybolur. macOS sonrasında oturum açma parolanı sorabilir: [nedeni](docs/tr/user-guide.md#güncelleme).
+
+**Disk görüntüsü:** yenisini aç, uygulamayı Uygulamalar klasörüne sürükle ve **Değiştir**'i seç. macOS durdurursa [ilk kurulumdaki](docs/tr/user-guide.md#kurulum) gibi izin ver.
+
+**Kaynaktan:** proje klasöründe şunu çalıştır. Derleme başarısız olursa kurulu uygulama olduğu gibi kalır.
+
+```sh
+git pull --ff-only &&
+  scripts/build.sh Release &&
+  rm -rf /Applications/Mandal.app &&
+  ditto .build/Release/Mandal.app /Applications/Mandal.app &&
+  open /Applications/Mandal.app
+```
+
 [Mimari](docs/tr/architecture.md) · [Katkı](docs/tr/CONTRIBUTING.md) · [Değişiklikler](docs/tr/CHANGELOG.md) · [MIT Lisansı](LICENSE)
