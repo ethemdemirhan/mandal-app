@@ -30,7 +30,7 @@ Date: 2026-12-27. The author of the code did this review. No independent person 
 ## Known limits
 
 - Programs of the same user can read the clipboard themselves. See section 6 of the threat model.
-- Text recognition can miss a number in a picture.
+- Text recognition can miss a number in a picture. Its results depend on the version of macOS: macOS 26 reads "İzmir" as "Izmir", macOS 27 reads it correctly. Search finds both.
 - Text starts, names, notes and tags are in memory while the app runs, also while it is locked.
 - Putting back an older archive or settings file is not detected. Deleting the settings file switches capture and the lock off.
 - Without a paid Apple membership there is no Developer ID signature and no notarization.

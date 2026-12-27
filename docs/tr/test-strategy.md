@@ -2,7 +2,7 @@
 
 [English](../test-strategy.md) · **Türkçe**
 
-`scripts/test.sh` hepsini yaklaşık bir dakikada çalıştırır. CI aynı betiği çalıştıracak biçimde hazır ama henüz hiç çalışmadı.
+`scripts/test.sh` hepsini yaklaşık bir dakikada çalıştırır. CI aynı betiği macOS 26 üzerinde çalıştırır.
 
 | Bölüm | Neyi kanıtlar |
 |---|---|

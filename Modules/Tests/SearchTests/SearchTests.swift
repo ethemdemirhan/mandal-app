@@ -16,7 +16,7 @@ private func find(_ query: String, _ mode: SearchMode = .fuzzy, in texts: [Strin
 
 @Suite struct SearchTests {
     @Test(arguments: [("ISPARTA", "ısparta"), ("isparta", "ISPARTA"), ("istanbul", "İSTANBUL"), ("İSTANBUL", "istanbul"),
-                      ("cagri", "Çağrı"), ("ÇAĞRI", "çağrı"), ("two one", "one and two"), ("exam", "https://example.com/page"),
+                      ("İzmir", "Izmir"), ("izmir", "Izmir"), ("Izmir", "İzmir"), ("cagri", "Çağrı"), ("ÇAĞRI", "çağrı"), ("two one", "one and two"), ("exam", "https://example.com/page"),
                       ("com/pa", "https://example.com/page")])
     func findsText(_ query: String, _ text: String) async throws {
         for mode in [SearchMode.fuzzy, .exact] where !query.contains(" ") {

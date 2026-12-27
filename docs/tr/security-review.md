@@ -30,7 +30,7 @@ Tarih: 2026-12-27. İncelemeyi kodu yazan yaptı. Bağımsız biri denetlemedi, 
 ## Bilinen sınırlar
 
 - Aynı kullanıcının programları panoyu kendileri okuyabilir. Tehdit modelinin 6. bölümüne bak.
-- Metin tanıma, görseldeki bir numarayı kaçırabilir.
+- Metin tanıma, görseldeki bir numarayı kaçırabilir. Sonucu macOS sürümüne bağlıdır: macOS 26 "İzmir"i "Izmir" okur, macOS 27 doğru okur. Arama ikisini de bulur.
 - Metinlerin başı, adlar, notlar ve etiketler uygulama çalışırken bellektedir, kilitliyken de.
 - Eski bir arşivin veya ayar dosyasının geri konması fark edilmez. Ayar dosyasını silmek yakalamayı ve kilidi kapatır.
 - Ücretli Apple üyeliği olmadığı için Developer ID imzası ve notarization yok.

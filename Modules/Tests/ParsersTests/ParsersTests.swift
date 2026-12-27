@@ -84,7 +84,9 @@ private func file(_ image: CGImage, _ type: String, _ properties: [CFString: Any
         let text = try TextReader.read(try PictureParser.redraw(image))
         #expect(text.contains("4111 1111 1111 1111"))
         #expect(text.replacing(" ", with: "").contains("TR330006100519786457841326"))
-        #expect(text.contains("Çağrı") && text.contains("İzmir"), "read as: \(text)")
+        #expect(text.contains("Çağrı şöyle dedi: ığdır"), "read as: \(text)")
+        // macOS 26 reads the dotted capital letter without its dot. SearchTests checks that both are found.
+        #expect(text.contains("İzmir") || text.contains("Izmir"), "read as: \(text)")
         #expect(try TextReader.read(try PictureParser.redraw(try drawing([]))).isEmpty)
     }
 }

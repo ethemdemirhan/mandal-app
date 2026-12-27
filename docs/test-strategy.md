@@ -2,7 +2,7 @@
 
 **English** · [Türkçe](tr/test-strategy.md)
 
-`scripts/test.sh` runs all of this in about a minute. CI is set up to run the same script but has not run yet.
+`scripts/test.sh` runs all of this in about a minute. CI runs the same script on macOS 26.
 
 | Part | What it proves |
 |---|---|
