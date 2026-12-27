@@ -34,13 +34,36 @@ enum MainMenu {
         return main
     }
 
-    static func makeStatus(_ text: Translator, target: AppDelegate) -> NSMenu {
-        menu("", [
+    /// Called each time the menu opens, so it always shows the current state.
+    static func fillStatus(_ menu: NSMenu, _ text: Translator, _ protection: ProtectionModel, target: AppDelegate) {
+        menu.removeAllItems()
+        var lines = [text.status(protection)]
+        switch protection.capture.reading {
+        case .preparing: lines.append(text(.statusReadingPreparing))
+        case .failed: lines.append(text(.statusReadingFailed))
+        case .off, .ready: break
+        }
+        if let notice = protection.capture.lastNotice { lines.append(text(notice)) }
+        for line in lines {
+            let item = NSMenuItem(title: line, action: nil, keyEquivalent: "")
+            item.isEnabled = false
+            menu.addItem(item)
+        }
+        menu.addItem(.separator())
+        if protection.state == .ready {
+            if protection.settings.enabledKinds.isEmpty {
+                menu.addItem(item(text(.menuSetUp), #selector(AppDelegate.showWelcome), target: target))
+            } else {
+                menu.addItem(item(text(protection.settings.isPaused ? .menuResume : .menuPause),
+                                  #selector(AppDelegate.togglePause), target: target))
+            }
+        }
+        for entry in [
             item(text(.menuLog), #selector(AppDelegate.showLog), target: target),
             item(text(.menuSettings), #selector(AppDelegate.showSettings), target: target),
             .separator(),
             item(text(.menuQuit, Brand.name), #selector(NSApplication.terminate(_:))),
-        ])
+        ] { menu.addItem(entry) }
     }
 
     private static func menu(_ title: String, _ items: [NSMenuItem]) -> NSMenu {

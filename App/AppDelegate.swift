@@ -2,12 +2,13 @@ import AppKit
 import SwiftUI
 
 @MainActor
-final class AppDelegate: NSObject, NSApplicationDelegate {
+final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private let environment: AppEnvironment
     private let logModel: LogModel
     private var statusItem: NSStatusItem?
     private var settingsWindow: NSWindow?
     private var logWindow: NSWindow?
+    private var welcomeWindow: NSWindow?
 
     init(environment: AppEnvironment) {
         self.environment = environment
@@ -21,6 +22,50 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         statusItem = item
         environment.language.onChange = { [weak self] in self?.applyLanguage() }
         applyLanguage()
+        watchStatus()
+        Task {
+            await environment.protection.load()
+            if environment.protection.state == .ready, !environment.protection.settings.hasSeenWelcome { showWelcome() }
+        }
+    }
+
+    // MARK: Status item
+
+    /// Runs again whenever something that the icon depends on changes.
+    private func watchStatus() {
+        withObservationTracking { updateIcon() } onChange: { [weak self] in
+            Task { @MainActor in self?.watchStatus() }
+        }
+    }
+
+    private func updateIcon() {
+        let protection = environment.protection
+        let symbol = switch protection.state {
+        case .failed: "exclamationmark.triangle"
+        case .loading, .ready: protection.capture.isWatching && protection.capture.isSecureInput ? "lock" : "clipboard"
+        }
+        let status = environment.language.text.status(protection)
+        statusItem?.button?.image = NSImage(systemSymbolName: symbol, accessibilityDescription: "\(Brand.name): \(status)")
+        statusItem?.button?.appearsDisabled = protection.state == .ready && !protection.capture.isWatching
+        statusItem?.button?.toolTip = "\(Brand.name): \(status)"
+    }
+
+    func menuNeedsUpdate(_ menu: NSMenu) {
+        MainMenu.fillStatus(menu, environment.language.text, environment.protection, target: self)
+    }
+
+    @objc func togglePause() { environment.protection.change { $0.isPaused.toggle() } }
+
+    // MARK: Windows
+
+    @objc func showWelcome() {
+        let window = welcomeWindow ?? makeWindow(
+            WelcomeView(language: environment.language, protection: environment.protection) { [weak self] in
+                self?.environment.protection.change { $0.hasSeenWelcome = true }
+                self?.welcomeWindow?.close()
+            }, resizable: false)
+        welcomeWindow = window
+        present(window, title: Brand.name)
     }
 
     /// The app keeps living in the menu bar.
@@ -28,7 +73,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     @objc func showSettings() {
         let window = settingsWindow ?? makeWindow(
-            SettingsView(language: environment.language, preferences: environment.preferences), resizable: false)
+            SettingsView(
+                language: environment.language, preferences: environment.preferences, protection: environment.protection), resizable: false)
         settingsWindow = window
         present(window, title: environment.language.text(.settingsTitle))
     }
@@ -43,8 +89,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private func applyLanguage() {
         let text = environment.language.text
         NSApp.mainMenu = MainMenu.make(text, target: self)
-        statusItem?.menu = MainMenu.makeStatus(text, target: self)
-        statusItem?.button?.toolTip = text(.statusTooltip, Brand.name)
+        let menu = NSMenu()
+        menu.autoenablesItems = false
+        menu.delegate = self
+        statusItem?.menu = menu
         settingsWindow?.title = text(.settingsTitle)
         logWindow?.title = text(.logTitle)
     }

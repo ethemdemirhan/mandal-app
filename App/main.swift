@@ -5,6 +5,14 @@ import Localization
 let preference = LanguagePreference(defaults: .standard)
 preference.applyToSystemPanels(preference.language)
 
+@MainActor
+func makeEnvironment() -> AppEnvironment {
+    #if DEBUG
+    if CommandLine.arguments.contains(Trial.argument) { return AppEnvironment(Trial.places()) }
+    #endif
+    return AppEnvironment()
+}
+
 let application = NSApplication.shared
 #if DEBUG
 if CommandLine.arguments.contains(SelfCheck.argument) {
@@ -19,7 +27,12 @@ if let index = CommandLine.arguments.firstIndex(of: WindowPicture.argument) {
     application.run()
 }
 #endif
-let delegate = AppDelegate(environment: AppEnvironment())
+#if DEBUG
+let isTrial = CommandLine.arguments.contains(Trial.argument)
+#else
+let isTrial = false
+#endif
+let delegate = AppDelegate(environment: makeEnvironment())
 application.delegate = delegate
-application.setActivationPolicy(.accessory)
+application.setActivationPolicy(isTrial ? .regular : .accessory)
 application.run()

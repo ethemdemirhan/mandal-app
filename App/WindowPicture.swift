@@ -1,10 +1,11 @@
 #if DEBUG
 import AppKit
+import FileSecurity
 import Localization
 import Observability
 import SwiftUI
 
-/// Debug builds only: `--picture <settings|log> <en|tr>` writes a PNG of the window's content to standard output,
+/// Debug builds only: `--picture <welcome|general|capture|privacy|log> <en|tr>` writes a PNG of the window's content to standard output,
 /// so its look can be reviewed without the screen. Uses made-up events and separate settings.
 enum WindowPicture {
     static let argument = "--picture"
@@ -17,13 +18,27 @@ enum WindowPicture {
               let defaults = UserDefaults(suiteName: name) else { return 2 }
         defer { defaults.removePersistentDomain(forName: name) }
         do {
-            let environment = AppEnvironment(defaults: defaults, folder: folder)
+            // Its own key, deleted at once, and its own clipboard.
+            let key = "\(Brand.identifier).\(name)"
+            let places = AppEnvironment.Places(
+                defaults: defaults, logs: folder.appending(path: "Logs"), archive: folder.appending(path: "Archive"), keyService: key,
+                pasteboard: NSPasteboard(name: .init(name)))
+            let environment = AppEnvironment(places)
             environment.language.selection = language
             let content: NSView
             switch options[0] {
-            case "settings":
-                content = NSHostingView(rootView: SettingsView(
-                    language: environment.language, preferences: environment.preferences).background(.windowBackground))
+            case "welcome", "general", "capture", "privacy":
+                await environment.protection.load()
+                try MasterKey(store: KeychainStore(service: key, account: "master-key")).destroy()
+                environment.protection.change { $0.customRules = ["PROJECT-[0-9]+"] }
+                if options[0] == "welcome" {
+                    content = NSHostingView(rootView: WelcomeView(
+                        language: environment.language, protection: environment.protection) {}.background(.windowBackground))
+                } else {
+                    content = NSHostingView(rootView: SettingsView(
+                        language: environment.language, preferences: environment.preferences, protection: environment.protection,
+                        page: SettingsView.Page(rawValue: options[0]) ?? .general).background(.windowBackground))
+                }
             case "log":
                 TraceContext.$current.withValue(.root()) {
                     environment.log.emit(.checkStarted, .app)
