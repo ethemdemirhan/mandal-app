@@ -7,7 +7,7 @@ import Observability
 import Shelves
 import SwiftUI
 
-/// Debug builds only: `--picture <welcome|general|capture|privacy|log|shelves> <en|tr>` writes a PNG of the window's content to standard output,
+/// Debug builds only: `--picture <welcome|general|capture|privacy|log|shelves> <en|tr> [light]` writes a PNG of the window's content to standard output,
 /// so its look can be reviewed without the screen. Uses made-up events and separate settings.
 enum WindowPicture {
     static let argument = "--picture"
@@ -16,7 +16,7 @@ enum WindowPicture {
     static func write(_ options: [String]) async -> Int32 {
         let name = "picture-\(UUID().uuidString)"
         let folder = FileManager.default.temporaryDirectory.appending(path: name)
-        guard options.count == 2, let language = AppLanguage(rawValue: options[1]),
+        guard options.count >= 2, let language = AppLanguage(rawValue: options[1]),
               let defaults = UserDefaults(suiteName: name) else { return 2 }
         defer { defaults.removePersistentDomain(forName: name) }
         do {
@@ -62,11 +62,12 @@ enum WindowPicture {
                 content = NSHostingView(rootView: ShelvesView(
                     language: environment.language, library: environment.library, preferences: environment.preferences, model: model,
                     results: SearchModel(library: environment.library, preferences: environment.preferences, log: environment.log), copy: {}, search: { _ in }, menu: {})
-                    .frame(width: 1_240, height: 600).background(.windowBackground))
+                    .frame(width: ShelfController.size.width, height: ShelfController.size.height).background(.windowBackground))
             default: return 2
             }
             let window = NSWindow(
                 contentRect: NSRect(origin: .zero, size: content.fittingSize), styleMask: [.titled], backing: .buffered, defer: false)
+            if options.last == "light" { window.appearance = NSAppearance(named: .aqua) }
             window.contentView = content
             // Lets SwiftUI finish its layout and tasks.
             try await Task.sleep(for: .seconds(1))

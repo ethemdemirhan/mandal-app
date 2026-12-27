@@ -42,7 +42,7 @@ Apple silicon bir Mac, macOS 27.3.1, optimize edilmemiş derleme, 25 kelimelik 1
 
 | Hedef | Sonuç |
 |---|---|
-| Raflar 100 ms altında açılır | 43-89 ms, on kez |
+| Raflar 100 ms altında açılır | 40-98 ms, on kez |
 | Arama 50 ms altında | 4-5 ms (optimize derleme, birim testi) |
 | Boşta işlemci %1 altında | 20 saniyede yaklaşık %0,15 |
 | Raflar kapalıyken bellek 100 MB altında | Açılıştan sonra 43 MB, rafları on kez açtıktan sonra 67 MB |

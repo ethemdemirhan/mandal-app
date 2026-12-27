@@ -42,7 +42,7 @@ One Apple silicon Mac, macOS 27.3.1, unoptimized build, 10,000 texts of 25 words
 
 | Goal | Result |
 |---|---|
-| Shelves open in under 100 ms | 43 to 89 ms, ten times |
+| Shelves open in under 100 ms | 40 to 98 ms, ten times |
 | Search in under 50 ms | 4 to 5 ms (optimized build, unit test) |
 | Idle processor use under 1 % | About 0.15 % over 20 s |
 | Memory under 100 MB with closed shelves | 43 MB after the start, 67 MB after opening the shelves ten times |

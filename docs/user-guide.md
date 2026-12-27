@@ -40,6 +40,8 @@ A record that is not pinned, tagged or in a folder moves to the trash after 7 da
 
 In Settings > Capture you can choose the folder where macOS puts screenshots. Only new screenshots are read. Your files are never changed or deleted.
 
+On the shelves your copies hang on a line. A red peg marks a pinned card.
+
 ## Privacy
 
 Settings > Privacy has the checks for sensitive data, your own rules, ignored apps, the lock and **Erase Everything**, which also destroys the key.

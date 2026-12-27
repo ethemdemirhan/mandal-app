@@ -66,8 +66,10 @@ struct ShelvesView: View {
             ScrollView(.horizontal, showsIndicators: false) {
                 LazyHStack(spacing: 10) {
                     ForEach(records) { record in
-                        CardView(record: record, language: language, library: library, isFocused: model.state.focus == record.id,
-                                 isSelected: model.state.selection.contains(record.id))
+                        Hanging(isPinned: record.isPinned, opening: model.opening, startsLeft: record.id.uuid.0.isMultiple(of: 2)) {
+                            CardView(record: record, language: language, library: library, isFocused: model.state.focus == record.id,
+                                     isSelected: model.state.selection.contains(record.id))
+                        }
                             .onTapGesture { clicked(record.id) }
                             .onDrag { library.dragged(record) }
                             .accessibilityAction { model.state.select(record.id); copy() }
@@ -75,7 +77,8 @@ struct ShelvesView: View {
                 }
                 .padding(3)
             }
-            .frame(maxHeight: 126)
+            .frame(maxHeight: 126 + ClothesLine.headroom)
+            .background(alignment: .top) { RopeView().offset(y: ClothesLine.ropeY) }
             .onChange(of: model.state.focus) { _, focus in
                 if let focus, records.contains(where: { $0.id == focus }) { proxy.scrollTo(focus) }
             }
@@ -141,6 +144,7 @@ struct CardView: View {
                 Text(verbatim: String(record.excerpt.prefix(300))).font(.callout).lineLimit(record.kind == .link ? 3 : 6)
             }
             .padding(10)
+            .padding(.top, 3)
             .padding(.trailing, record.isPinned ? 10 : 0)
         }
     }

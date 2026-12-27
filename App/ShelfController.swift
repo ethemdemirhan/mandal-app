@@ -30,6 +30,8 @@ final class ShelfModel {
     var state = ShelfState()
     /// The card shown large, with its full content.
     var preview: Preview?
+    /// Grows each time the shelves open. The cards swing then.
+    var opening = 0
     enum Preview { case text(String), picture(NSImage) }
 }
 
@@ -88,6 +90,8 @@ final class ShelfController: NSObject, NSWindowDelegate {
     /// While the window for Touch ID disappears, macOS gives the keyboard to the app that had it before.
     private var staysOpenUntil: ContinuousClock.Instant?
 
+    static let size = NSSize(width: 1_240, height: 680)
+
     private func open() {
         guard environment.protection.state == .ready, let screen = Self.pointerScreen() else { return }
         refresh()
@@ -97,12 +101,13 @@ final class ShelfController: NSObject, NSWindowDelegate {
         let panel = panel ?? makePanel()
         self.panel = panel
         let area = screen.visibleFrame
-        let size = NSSize(width: min(area.width - 40, 1_240), height: min(area.height - 40, 600))
+        let size = NSSize(width: min(area.width - 40, Self.size.width), height: min(area.height - 40, Self.size.height))
         let end = NSRect(x: area.midX - size.width / 2, y: area.maxY - size.height - 8, width: size.width, height: size.height)
         let isCalm = NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
         panel.setFrame(isCalm ? end : end.offsetBy(dx: 0, dy: 40), display: true)
         panel.alphaValue = isCalm ? 1 : 0
         panel.makeKeyAndOrderFront(nil)
+        model.opening += 1
         guard !isCalm else { return }
         NSAnimationContext.runAnimationGroup { context in
             context.duration = 0.16
