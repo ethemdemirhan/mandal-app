@@ -76,7 +76,17 @@ final class ShelfController: NSObject, NSWindowDelegate {
 
     // MARK: Opening
 
-    func toggle() { if panel?.isVisible == true { close() } else { environment.lock.whenOpen { [weak self] in self?.open() } } }
+    func toggle() {
+        if panel?.isVisible == true { return close() }
+        let isAsked = environment.lock.isLocked
+        environment.lock.whenOpen { [weak self] in
+            self?.staysOpenUntil = isAsked ? .now + .milliseconds(1_500) : nil
+            self?.open()
+        }
+    }
+
+    /// While the window for Touch ID disappears, macOS gives the keyboard to the app that had it before.
+    private var staysOpenUntil: ContinuousClock.Instant?
 
     private func open() {
         guard environment.protection.state == .ready, let screen = Self.pointerScreen() else { return }
@@ -103,13 +113,19 @@ final class ShelfController: NSObject, NSWindowDelegate {
     }
 
     func close() {
+        staysOpenUntil = nil
         model.preview = nil
         panel?.orderOut(nil)
     }
 
     func windowDidResignKey(_ notification: Notification) {
         // The menu of ⌘K also takes the keyboard for a moment.
-        if !isShowingMenu { close() }
+        if isShowingMenu { return }
+        guard let end = staysOpenUntil, .now < end else { return close() }
+        Task { [weak self] in
+            do { try await Task.sleep(for: .milliseconds(100)) } catch { return }
+            if let panel = self?.panel, panel.isVisible { panel.makeKeyAndOrderFront(nil) }
+        }
     }
 
     private static func pointerScreen() -> NSScreen? {

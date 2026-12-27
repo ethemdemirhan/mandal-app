@@ -270,7 +270,17 @@ enum SelfCheck {
         answer = .success(())
         shelves.toggle()
         try await expect(26) { shelves.isOpen && !lock.isLocked }
+        // The window for Touch ID gives the keyboard back to another app while it disappears.
+        let resign = Notification(name: NSWindow.didResignKeyNotification)
+        shelves.windowDidResignKey(resign)
+        try await Task.sleep(for: .milliseconds(300))
+        try await expect(28) { shelves.isOpen }
         shelves.close()
+        shelves.toggle()
+        try await expect(29) { shelves.isOpen }
+        // Without a question before, another window in front closes them at once.
+        shelves.windowDidResignKey(resign)
+        try await expect(30) { !shelves.isOpen }
         await lock.setEnabled(false)
         try await expect(27) { !protection.settings.locksViewing && !lock.isLocked }
     }

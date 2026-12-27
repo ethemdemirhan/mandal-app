@@ -33,9 +33,9 @@ Raflarda "deneme bir" kartını görüyorsan hazırsın.
 3. Mac'in ekranını kilitle: **Control + Command + Q**. Sonra parolanla geri gir.
 4. Rafları aç (⌃⌥V).
 
-- [ ] Kartlar görünmeden önce macOS parmak izi veya parola istedi.
-- [ ] **Vazgeç** deyince hiçbir kart görünmedi.
-- [ ] Yeniden açıp onaylayınca kartlar geldi.
+- [x] Kartlar görünmeden önce macOS parmak izi veya parola istedi.
+- [x] **Vazgeç** deyince hiçbir kart görünmedi.
+- [x] Yeniden açıp onaylayınca kartlar geldi.
 
 ## 2. Ekran kilitlenince Kitaplık gizleniyor mu?
 
@@ -44,8 +44,8 @@ Raflarda "deneme bir" kartını görüyorsan hazırsın.
 1. Kitaplık'ı aç ve açık bırak.
 2. **Control + Command + Q** ile ekranı kilitle, sonra geri gir.
 
-- [ ] Kitaplık penceresi artık görünmüyor.
-- [ ] Yeniden açmak isteyince parmak izi veya parola istiyor.
+- [x] Kitaplık penceresi artık görünmüyor.
+- [x] Yeniden açmak isteyince parmak izi veya parola istiyor.
 
 Bitince kilidi istersen aynı anahtardan kapat. Kapatırken de parmak izi ister, bu doğru.
 
@@ -56,6 +56,7 @@ Bitince kilidi istersen aynı anahtardan kapat. Kapatırken de parmak izi ister,
 
 - [ ] Hiçbir şeye basmadan pano simgesi sağ üstte göründü.
 - [ ] Rafları açınca eski kartların duruyor.
+- [x] Şu anda denemedim. Sonra deneyeceğim.
 
 ## 4. Kartı başka yere sürüklemek
 
@@ -63,8 +64,8 @@ Bitince kilidi istersen aynı anahtardan kapat. Kapatırken de parmak izi ister,
 2. Rafları aç. "deneme bir" kartına basılı tut, bırakmadan belgenin içine sürükle, orada bırak.
 3. Rafları yeniden aç. Bu kez bir görsel kartını masaüstüne sürükleyip bırak.
 
-- [ ] Yazı belgeye geldi.
-- [ ] Görsel masaüstünde bir dosya oldu ve açılıyor.
+- [x] Yazı belgeye geldi.
+- [x] Görsel masaüstünde bir dosya oldu ve açılıyor.
 
 ## 5. Klasör, etiket, silme, dışa aktarma
 
@@ -76,10 +77,10 @@ Kitaplık'ı aç.
 4. Bir karta sağ tıkla > **Dışa Aktar…**, bir klasör seç.
 5. "deneme iki" kartına sağ tıkla > **Sil**. Solda **Çöp Kutusu**'na gir, karta sağ tıkla > **Kalıcı Olarak Sil…**
 
-- [ ] Klasör ve etiket solda göründü, kart içlerinde.
-- [ ] Dışa aktarılan dosya seçtiğin klasörde ve açılıyor.
-- [ ] Kalıcı silmeden önce emin misin diye sordu. **Vazgeç** deyince kart yerinde kaldı.
-- [ ] Onaylayınca kart gitti.
+- [x] Klasör ve etiket solda göründü, kart içlerinde.
+- [x] Dışa aktarılan dosya seçtiğin klasörde ve açılıyor.
+- [x] Kalıcı silmeden önce emin misin diye sordu. **Vazgeç** deyince kart yerinde kaldı.
+- [x] sOnaylayınca kart gitti.
 
 ## 6. Ekran görüntüsü klasörü
 
@@ -87,18 +88,19 @@ Kitaplık'ı aç.
 2. Pano simgesi > en alttaki **… Uygulamasından Çık**. Uygulamayı Uygulamalar klasöründen yeniden aç.
 3. **Command + Shift + 3** ile ekran görüntüsü al. Yaklaşık 15 saniye bekle, rafları aç.
 
-- [ ] Ekran görüntüsü **Görseller** rafında.
-- [ ] Dosya kendi klasöründe de duruyor.
+- [x] Ekran görüntüsü **Görseller** rafında.
+- [x] Dosya kendi klasöründe de duruyor.
 
 Gelmediyse pano simgesine tıkla, menüde son kopyanın neden saklanmadığı yazar. Ekranda kart numarası gibi bir şey varsa saklanmaması doğrudur.
+
 
 ## 7. Tam ekran ve ikinci ekran
 
 1. Herhangi bir uygulamayı tam ekran yap (yeşil düğme). ⌃⌥V'ye bas.
 2. İkinci ekranın varsa imleci oraya götür, ⌃⌥V'ye bas.
 
-- [ ] Raflar tam ekran uygulamanın üstünde açıldı.
-- [ ] İkinci ekranda, imlecin olduğu yerde açıldı. (İkinci ekranın yoksa atla.)
+- [x] Raflar tam ekran uygulamanın üstünde açıldı.
+- [x] İkinci ekranda, imlecin olduğu yerde açıldı. (İkinci ekranın yoksa atla.)
 
 ## 8. Ekran paylaşımı
 
@@ -106,6 +108,7 @@ Gelmediyse pano simgesine tıkla, menüde son kopyanın neden saklanmadığı ya
 2. Rafları aç.
 
 - [ ] Sen rafları görüyorsun, karşıdaki görmüyor.
+- [x] Sonra test edilecek.
 
 ## 9. VoiceOver (isteğe bağlı)
 
@@ -116,10 +119,14 @@ VoiceOver, ekranı sesli okuyan macOS özelliğidir.
 3. Rafları aç, ok tuşlarıyla gezin, Enter ile kopyala. Aynı tuşlarla VoiceOver'ı kapat.
 
 - [ ] Üzerine geldiğin her kartı ve düğmeyi okudu.
+- [x] Sonra test edilecek.
 
 ## Bir şey ters giderse
 
 Deneme numarasını ve ne gördüğünü yaz, örneğin "4: görsel masaüstüne gelmedi". Hata penceresi çıktıysa yazısını da ekle.
+
+ İlk açılışta "Neyin saklanacağını seç" penceresi gelir. Üç anahtarı da aç, **Bitti**'ye bas. -- bu ekrana otomatik gelmedi. kendim gidip ayarladan seçip açtım.
+  Laptopu kitledim ve tekrar açtım. Sonra rafları açmak istediğimde touch id sordu. Touch id okuttum fakat raflar otomatik açılmadı. Tekrar rafları aç dediğimde açıldı.
 
 ## Daha önce denenenler
 

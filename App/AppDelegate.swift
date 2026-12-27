@@ -85,7 +85,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
                 self?.welcomeWindow?.close()
             }, resizable: false)
         welcomeWindow = window
+        // At the first start macOS may not let the app come to the front. Then the window would be behind others or at the side.
+        window.level = .floating
+        window.collectionBehavior = .moveToActiveSpace
         present(window, title: Brand.name)
+        window.orderFrontRegardless()
     }
 
     /// The app keeps living in the menu bar.
