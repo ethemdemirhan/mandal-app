@@ -2,17 +2,122 @@
 
 **English** · [Türkçe](tr/manual-tests.md)
 
-`scripts/test.sh` covers the rest. These need a person or real hardware. Use made-up data only. `--trial --samples` starts a Debug build with its own archive and clipboard.
+These need a person. `scripts/test.sh` covers the rest. All of them take about 20 minutes. The order does not matter, but do **Preparation** first.
 
-| Test | Expected | Last result |
-|---|---|---|
-| Switch on the lock, then open the shelves | macOS asks for Touch ID or the password. Cancel shows nothing | Not done |
-| Lock the screen while the Library is open | The Library is hidden and asks again | Not done |
-| Open when you log in: switch on, log out and in | The app is in the menu bar | Not done |
-| Drop a text card on a text editor and a picture on the Finder | The content arrives | Not done |
-| New folder, rename, tag, delete for good, export | Each window asks clearly, Cancel changes nothing | Not done |
-| VoiceOver: open the shelves, move, read, copy | Every card and button has a name | Not done |
-| Shelves above a full-screen app and on a second display | They open where the pointer is | Not done |
-| Choose the screenshot folder, quit, start, take a screenshot | It is saved | Without the restart: works, 2026-12-27 |
-| Every editor tool, crop, ⌘Z, save, close without saving | The new picture shows the marks, the original stays | Works, 2026-12-27 |
-| Share the screen with a video call while the shelves are open | The other side does not see them | Not done |
+Do not copy real passwords, card numbers or private things. Use made-up texts such as "test one".
+
+## Preparation
+
+1. Run `scripts/package.sh` if there is no `dist` folder. Open the `.dmg` file in `dist`.
+2. Drag the app to **Applications** and open it there. If macOS asks something, read it and allow it if you agree.
+3. The window "Choose what to save" appears. Switch on all three, then choose **Done**.
+4. The app has no Dock icon. A small **clipboard icon** appears in the menu bar at the upper right. Everything starts there.
+5. Write "test one" and "test two" in TextEdit and copy each with ⌘C. Also copy any picture.
+
+| To do this | Do this |
+|---|---|
+| Open the shelves | Press **Control (⌃) + Option (⌥) + V** together, or clipboard icon > **Open Shelves**. A window comes down from the top with your copies as cards |
+| Close the shelves | **Esc**, or the same keys again |
+| Open the Library | Clipboard icon > **Library…** |
+
+You are ready when the shelves show the card "test one".
+
+## 1. Lock (Touch ID)
+
+1. Clipboard icon > **Settings…** > **Privacy**. Switch on **Touch ID or password before showing saved content** and confirm.
+2. Lock the screen with **Control + Command + Q** and log in again.
+3. Open the shelves.
+
+- [ ] macOS asked for the fingerprint or password before any card was visible.
+- [ ] After **Cancel** no card was visible.
+- [ ] After confirming, the cards appeared.
+
+## 2. The Library hides when the screen locks
+
+Keep the lock of test 1 on.
+
+1. Open the Library and leave it open.
+2. Lock the screen with **Control + Command + Q** and log in again.
+
+- [ ] The Library window is gone.
+- [ ] Opening it asks for the fingerprint or password.
+
+Switch the lock off again if you like. That asks too, which is correct.
+
+## 3. Open at login
+
+1. **Settings…** > **General** > switch on **Open when you log in**. If a note appears, allow it where the note says.
+2. Save your work. Apple menu > **Log Out**, then log in again.
+
+- [ ] The clipboard icon appeared by itself.
+- [ ] The shelves still have the old cards.
+
+## 4. Drag a card
+
+1. Open an empty TextEdit document in the lower half of the screen.
+2. Open the shelves, drag the card "test one" into the document.
+3. Open the shelves again and drag a picture card to the desktop.
+
+- [ ] The text is in the document.
+- [ ] The picture is a file on the desktop and opens.
+
+## 5. Folder, tag, delete, export
+
+In the Library:
+
+1. Choose **New Folder…** on the left and name it "Test".
+2. Right-click a card > **Move to Folder** > Test.
+3. Right-click it > **Tags** > **New Tag…**, enter "important".
+4. Right-click a card > **Export…** and choose a folder.
+5. Right-click "test two" > **Delete**. Open **Trash** on the left, right-click the card > **Delete for Good…**
+
+- [ ] The folder and the tag are on the left and contain the card.
+- [ ] The exported file is in the folder and opens.
+- [ ] Deleting for good asked first. **Cancel** kept the card.
+- [ ] After confirming, the card was gone.
+
+## 6. Screenshot folder
+
+1. **Settings…** > **Capture** > **Choose Folder…**. Choose where macOS puts screenshots. If you never changed it, that is the Desktop.
+2. Quit the app from the clipboard icon and open it again.
+3. Take a screenshot with **Command + Shift + 3**. Wait about 15 seconds, then open the shelves.
+
+- [ ] The screenshot is on the **Pictures** shelf.
+- [ ] The file is still in its folder.
+
+If it is missing, the menu of the clipboard icon says why the last copy was not saved. Leaving it out is correct if something like a card number was on the screen.
+
+## 7. Full screen and second display
+
+1. Make any app full screen with its green button and press ⌃⌥V.
+2. With a second display, move the pointer there and press ⌃⌥V.
+
+- [ ] The shelves opened above the full-screen app.
+- [ ] They opened on the display with the pointer.
+
+## 8. Screen sharing
+
+1. Share your screen in a video call and ask the other person what they see.
+2. Open the shelves.
+
+- [ ] You see the shelves, the other person does not.
+
+## 9. VoiceOver (optional)
+
+1. Switch it on with **Command + F5**. On a keyboard with Touch ID, hold Command and press Touch ID three times.
+2. In **Settings…** > **General** > **Shortcut**, choose one without ⌃⌥, because VoiceOver uses these keys itself.
+3. Open the shelves, move with the arrow keys, copy with Enter. Switch VoiceOver off the same way.
+
+- [ ] Every card and button was read aloud.
+
+## If something goes wrong
+
+Write down the number of the test and what you saw, with the text of any error window.
+
+## Done before
+
+| Test | Result |
+|---|---|
+| Screenshot folder without opening the app again | Works, 2026-12-27 |
+| Every editor tool, crop, ⌘Z, save, close without saving | Works, 2026-12-27 |
+| 1 to 9 above | Not done yet |

@@ -2,17 +2,129 @@
 
 [English](../manual-tests.md) · **Türkçe**
 
-Gerisini `scripts/test.sh` dener. Bunlar bir insan veya gerçek donanım ister. Yalnızca uydurma veri kullan. `--trial --samples`, Debug derlemesini kendi arşivi ve panosuyla açar.
+Bunları bir insanın denemesi gerekiyor. Gerisini `scripts/test.sh` kendisi dener. Hepsi yaklaşık 20 dakika sürer. Sırayla gitmen gerekmez, ama önce **Hazırlık** bölümünü yap.
 
-| Deneme | Beklenen | Son sonuç |
-|---|---|---|
-| Kilidi aç, sonra rafları aç | macOS Touch ID veya parola ister. Vazgeçince hiçbir şey görünmez | Yapılmadı |
-| Kitaplık açıkken ekranı kilitle | Kitaplık gizlenir ve yeniden sorar | Yapılmadı |
-| Oturum açınca başlat: aç, oturumu kapatıp aç | Uygulama menü çubuğunda | Yapılmadı |
-| Metin kartını bir düzenleyiciye, görseli Finder'a bırak | İçerik gelir | Yapılmadı |
-| Yeni klasör, ad değiştirme, etiket, kalıcı silme, dışa aktarma | Her pencere açıkça sorar, vazgeçmek bir şey değiştirmez | Yapılmadı |
-| VoiceOver: rafları aç, gezin, oku, kopyala | Her kartın ve düğmenin adı var | Yapılmadı |
-| Tam ekran uygulama üstünde ve ikinci ekranda raflar | İmlecin olduğu yerde açılır | Yapılmadı |
-| Ekran görüntüsü klasörünü seç, çık, aç, görüntü al | Saklanır | Yeniden açmadan: çalışıyor, 2026-12-27 |
-| Düzenleyicinin her aracı, kırpma, ⌘Z, kaydetme, kaydetmeden kapatma | Yeni görselde işaretler var, orijinal duruyor | Çalışıyor, 2026-12-27 |
-| Raflar açıkken görüntülü görüşmede ekran paylaş | Karşı taraf rafları görmez | Yapılmadı |
+Denerken gerçek parola, kart numarası veya özel bilgi kopyalama. "deneme bir" gibi uydurma yazılar kullan.
+
+## Hazırlık
+
+1. Finder'da proje klasörünün içindeki `dist` klasörünü aç, `.dmg` dosyasına çift tıkla.
+2. Açılan pencerede uygulamayı **Applications** klasörüne sürükle.
+3. Uygulamalar klasöründen uygulamayı aç. macOS bir şey sorarsa oku ve kabul ediyorsan izin ver.
+4. İlk açılışta "Neyin saklanacağını seç" penceresi gelir. Üç anahtarı da aç, **Bitti**'ye bas.
+5. Uygulamanın Dock'ta simgesi yoktur. Ekranın sağ üstünde, saatin olduğu çubukta küçük bir **pano simgesi** belirir. Her şeye oradan ulaşırsın. Aşağıda buna "pano simgesi" diyorum.
+6. Uygulama İngilizce açıldıysa: pano simgesi > **Settings…** > **General** > **Language** > Türkçe.
+7. TextEdit'e "deneme bir", "deneme iki" yaz. Her birini seçip ⌘C ile kopyala. Bir de herhangi bir görseli açıp kopyala.
+
+**Sık gereken üç hareket**
+
+| Ne | Nasıl |
+|---|---|
+| Rafları açmak | Klavyede **Control (⌃) + Option (⌥) + V** tuşlarına birlikte bas. Ya da pano simgesi > **Rafları Aç**. Ekranın üstünden bir pencere iner, kopyaladıkların kart olarak görünür |
+| Rafları kapatmak | **Esc** tuşu veya aynı tuşlara yeniden basmak |
+| Kitaplık'ı açmak | Pano simgesi > **Kitaplık…** |
+
+Raflarda "deneme bir" kartını görüyorsan hazırsın.
+
+## 1. Kilit (Touch ID)
+
+1. Pano simgesi > **Ayarlar…** > **Gizlilik** sekmesi.
+2. En üstteki **Saklananları göstermeden önce Touch ID veya parola iste** anahtarını aç. macOS parmak izi veya parola ister, onayla.
+3. Mac'in ekranını kilitle: **Control + Command + Q**. Sonra parolanla geri gir.
+4. Rafları aç (⌃⌥V).
+
+- [ ] Kartlar görünmeden önce macOS parmak izi veya parola istedi.
+- [ ] **Vazgeç** deyince hiçbir kart görünmedi.
+- [ ] Yeniden açıp onaylayınca kartlar geldi.
+
+## 2. Ekran kilitlenince Kitaplık gizleniyor mu?
+
+Önce 1. denemeyi yap, kilit açık kalsın.
+
+1. Kitaplık'ı aç ve açık bırak.
+2. **Control + Command + Q** ile ekranı kilitle, sonra geri gir.
+
+- [ ] Kitaplık penceresi artık görünmüyor.
+- [ ] Yeniden açmak isteyince parmak izi veya parola istiyor.
+
+Bitince kilidi istersen aynı anahtardan kapat. Kapatırken de parmak izi ister, bu doğru.
+
+## 3. Mac açılınca kendiliğinden başlıyor mu?
+
+1. Pano simgesi > **Ayarlar…** > **Genel** > **Oturum açınca başlat** anahtarını aç. Bir uyarı çıkarsa yazdığı yerden izin ver.
+2. Açık işlerini kaydet. Sol üstteki elma menüsü > **Oturumu Kapat**, sonra yeniden gir.
+
+- [ ] Hiçbir şeye basmadan pano simgesi sağ üstte göründü.
+- [ ] Rafları açınca eski kartların duruyor.
+
+## 4. Kartı başka yere sürüklemek
+
+1. TextEdit'te boş bir belge aç, ekranın alt yarısına koy.
+2. Rafları aç. "deneme bir" kartına basılı tut, bırakmadan belgenin içine sürükle, orada bırak.
+3. Rafları yeniden aç. Bu kez bir görsel kartını masaüstüne sürükleyip bırak.
+
+- [ ] Yazı belgeye geldi.
+- [ ] Görsel masaüstünde bir dosya oldu ve açılıyor.
+
+## 5. Klasör, etiket, silme, dışa aktarma
+
+Kitaplık'ı aç.
+
+1. Soldaki **Yeni Klasör…**'e bas, ad olarak "Deneme" yaz, kaydet.
+2. Bir karta sağ tıkla > **Klasöre Taşı** > Deneme.
+3. Aynı karta sağ tıkla > **Etiketler** > **Yeni Etiket…**, "önemli" yaz.
+4. Bir karta sağ tıkla > **Dışa Aktar…**, bir klasör seç.
+5. "deneme iki" kartına sağ tıkla > **Sil**. Solda **Çöp Kutusu**'na gir, karta sağ tıkla > **Kalıcı Olarak Sil…**
+
+- [ ] Klasör ve etiket solda göründü, kart içlerinde.
+- [ ] Dışa aktarılan dosya seçtiğin klasörde ve açılıyor.
+- [ ] Kalıcı silmeden önce emin misin diye sordu. **Vazgeç** deyince kart yerinde kaldı.
+- [ ] Onaylayınca kart gitti.
+
+## 6. Ekran görüntüsü klasörü
+
+1. Pano simgesi > **Ayarlar…** > **Yakalama** > **Klasör Seç…**. macOS'in ekran görüntülerini koyduğu klasörü seç. Değiştirmediysen bu Masaüstü'dür.
+2. Pano simgesi > en alttaki **… Uygulamasından Çık**. Uygulamayı Uygulamalar klasöründen yeniden aç.
+3. **Command + Shift + 3** ile ekran görüntüsü al. Yaklaşık 15 saniye bekle, rafları aç.
+
+- [ ] Ekran görüntüsü **Görseller** rafında.
+- [ ] Dosya kendi klasöründe de duruyor.
+
+Gelmediyse pano simgesine tıkla, menüde son kopyanın neden saklanmadığı yazar. Ekranda kart numarası gibi bir şey varsa saklanmaması doğrudur.
+
+## 7. Tam ekran ve ikinci ekran
+
+1. Herhangi bir uygulamayı tam ekran yap (yeşil düğme). ⌃⌥V'ye bas.
+2. İkinci ekranın varsa imleci oraya götür, ⌃⌥V'ye bas.
+
+- [ ] Raflar tam ekran uygulamanın üstünde açıldı.
+- [ ] İkinci ekranda, imlecin olduğu yerde açıldı. (İkinci ekranın yoksa atla.)
+
+## 8. Ekran paylaşımı
+
+1. Bir görüntülü görüşmede ekranını paylaş ve karşıdakinden ne gördüğünü söylemesini iste.
+2. Rafları aç.
+
+- [ ] Sen rafları görüyorsun, karşıdaki görmüyor.
+
+## 9. VoiceOver (isteğe bağlı)
+
+VoiceOver, ekranı sesli okuyan macOS özelliğidir.
+
+1. **Command + F5** ile aç. Touch ID'li klavyede Command'e basılı tutup Touch ID düğmesine üç kez bas.
+2. Ayarlar > **Genel** > **Kısayol**'dan ⌃⌥ içermeyen bir kısayol seç, çünkü VoiceOver bu iki tuşu kendisi kullanır.
+3. Rafları aç, ok tuşlarıyla gezin, Enter ile kopyala. Aynı tuşlarla VoiceOver'ı kapat.
+
+- [ ] Üzerine geldiğin her kartı ve düğmeyi okudu.
+
+## Bir şey ters giderse
+
+Deneme numarasını ve ne gördüğünü yaz, örneğin "4: görsel masaüstüne gelmedi". Hata penceresi çıktıysa yazısını da ekle.
+
+## Daha önce denenenler
+
+| Deneme | Sonuç |
+|---|---|
+| Ekran görüntüsü klasörü, uygulamayı yeniden açmadan | Çalışıyor, 2026-12-27 |
+| Görsel düzenleyicinin her aracı, kırpma, ⌘Z, kaydetme, kaydetmeden kapatma | Çalışıyor, 2026-12-27 |
+| Yukarıdaki 1-9 | Henüz yapılmadı |
