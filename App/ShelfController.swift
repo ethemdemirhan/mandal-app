@@ -40,6 +40,8 @@ final class ShelfController: NSObject, NSWindowDelegate {
     let model = ShelfModel()
     private let hotKey = HotKey()
     private var panel: ShelfPanel?
+    private lazy var actions = RecordActions(library: environment.library, language: environment.language)
+    var onLibrary: (() -> Void)?
     private var edgeMonitor: Any?
     private var edgeTimer: Task<Void, Never>?
     private var library: LibraryModel { environment.library }
@@ -115,7 +117,7 @@ final class ShelfController: NSObject, NSWindowDelegate {
         panel.hidesOnDeactivate = false
         panel.isReleasedWhenClosed = false
         // Asks macOS to leave the shelves out of screen sharing.
-        panel.sharingType = Self.isTrial ? .readOnly : .none
+        panel.sharingType = Self.sharing
         panel.title = Brand.name
         panel.delegate = self
         panel.onKey = { [weak self] in self?.handle($0) ?? false }
@@ -133,6 +135,9 @@ final class ShelfController: NSObject, NSWindowDelegate {
         false
         #endif
     }
+
+    /// Also for the Library, which shows the same content.
+    static var sharing: NSWindow.SharingType { isTrial ? .readOnly : .none }
 
     // MARK: Pointer at the top edge
 
@@ -261,14 +266,43 @@ final class ShelfController: NSObject, NSWindowDelegate {
         add(.actionCopy, #selector(menuCopy), !records.isEmpty)
         add(.actionPreview, #selector(menuPreview), !records.isEmpty)
         add(!records.isEmpty && records.allSatisfy(\.isPinned) ? .actionUnpin : .actionPin, #selector(menuPin), !records.isEmpty)
+        func submenu(_ title: TextKey, _ entries: [(name: String, isOn: Bool, action: () -> Void)], _ last: TextKey, _ action: @escaping () -> Void) {
+            let list = NSMenu()
+            list.autoenablesItems = false
+            for entry in entries { list.addItem(ActionItem(entry.name, isOn: entry.isOn, entry.action)) }
+            list.addItem(.separator())
+            list.addItem(ActionItem(text(last), isOn: false, action))
+            let item = NSMenuItem(title: text(title), action: nil, keyEquivalent: "")
+            item.submenu = list
+            item.isEnabled = !records.isEmpty
+            menu.addItem(item)
+        }
+        let ids = Set(records.map(\.id)), actions = actions
+        var library = LibraryState()
+        library.show(self.library.records, folders: self.library.folders)
+        submenu(.actionMove, [(text(.folderNone), records.allSatisfy { $0.folder == nil }, { actions.move(ids, to: nil) })] + library.tree.map { entry in
+            (String(repeating: "    ", count: entry.depth) + entry.folder.name, records.allSatisfy { $0.folder == entry.folder.id },
+             { actions.move(ids, to: entry.folder.id) })
+        }, .folderNew) { actions.newFolder(for: ids) }
+        submenu(.libraryTags, library.tags.map { tag in
+            let isOn = records.allSatisfy { $0.has(tag) }
+            return (tag, isOn, { actions.setTag(tag, !isOn, on: ids) })
+        }, .tagNew) { actions.newTag(for: ids) }
         add(.actionDelete, #selector(menuDelete), !records.isEmpty)
         menu.addItem(.separator())
         add(.actionSelectShelf, #selector(menuSelectAll), !records.isEmpty)
-        add(.actionUndo, #selector(menuUndo), library.canUndo)
+        add(.actionUndo, #selector(menuUndo), self.library.canUndo)
+        menu.addItem(.separator())
+        add(.menuLibrary, #selector(menuLibrary), true)
         isShowingMenu = true
         menu.popUp(positioning: menu.items.first, at: NSPoint(x: view.bounds.midX - 100, y: view.isFlipped ? 60 : view.bounds.maxY - 60), in: view)
         isShowingMenu = false
         panel?.makeKey()
+    }
+
+    @objc private func menuLibrary() {
+        close()
+        onLibrary?()
     }
 
     @objc private func menuCopy() { copySelection() }
@@ -277,4 +311,21 @@ final class ShelfController: NSObject, NSWindowDelegate {
     @objc private func menuSelectAll() { model.state.selectAll() }
     @objc private func menuUndo() { Task { await library.undo() } }
     @objc private func menuPin() { let records = model.state.selected; Task { await library.togglePin(records) } }
+}
+
+/// A menu item that runs a closure.
+private final class ActionItem: NSMenuItem {
+    private let run: () -> Void
+
+    init(_ title: String, isOn: Bool, _ run: @escaping () -> Void) {
+        self.run = run
+        super.init(title: title, action: #selector(chosen), keyEquivalent: "")
+        target = self
+        state = isOn ? .on : .off
+    }
+
+    @available(*, unavailable)
+    required init(coder: NSCoder) { fatalError("Not used") }
+
+    @objc private func chosen() { run() }
 }

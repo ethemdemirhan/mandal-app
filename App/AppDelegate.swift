@@ -8,6 +8,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var statusItem: NSStatusItem?
     private var settingsWindow: NSWindow?
     private var logWindow: NSWindow?
+    private var libraryWindow: NSWindow?
+    private let libraryModel = LibraryWindowModel()
     private var welcomeWindow: NSWindow?
     private lazy var shelves = ShelfController(environment: environment)
 
@@ -24,6 +26,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         environment.language.onChange = { [weak self] in self?.applyLanguage() }
         applyLanguage()
         watchStatus()
+        shelves.onLibrary = { [weak self] in self?.showLibrary() }
         shelves.start()
         Task {
             await environment.protection.load()
@@ -86,6 +89,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         present(window, title: environment.language.text(.settingsTitle))
     }
 
+    @objc func showLibrary() {
+        let actions = RecordActions(library: environment.library, language: environment.language)
+        let window = libraryWindow ?? makeWindow(
+            LibraryView(language: environment.language, library: environment.library, model: libraryModel, actions: actions), resizable: true,
+            size: NSSize(width: 1_180, height: 680))
+        window.sharingType = ShelfController.sharing
+        libraryWindow = window
+        present(window, title: environment.language.text(.libraryTitle))
+    }
+
     @objc func showLog() {
         let window = logWindow ?? makeWindow(LogView(language: environment.language, model: logModel), resizable: true)
         logWindow = window
@@ -102,15 +115,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         statusItem?.menu = menu
         settingsWindow?.title = text(.settingsTitle)
         logWindow?.title = text(.logTitle)
+        libraryWindow?.title = text(.libraryTitle)
     }
 
-    private func makeWindow(_ view: some View, resizable: Bool) -> NSWindow {
+    private func makeWindow(_ view: some View, resizable: Bool, size: NSSize? = nil) -> NSWindow {
         let window = NSWindow(contentViewController: NSHostingController(rootView: view))
         window.styleMask = resizable ? [.titled, .closable, .miniaturizable, .resizable] : [.titled, .closable]
         window.isReleasedWhenClosed = false
         // Without its final size the window would be centered as if it were empty.
         window.layoutIfNeeded()
-        if let size = window.contentView?.fittingSize { window.setContentSize(size) }
+        if let size = size ?? window.contentView?.fittingSize { window.setContentSize(size) }
+        window.layoutIfNeeded()
         window.center()
         return window
     }

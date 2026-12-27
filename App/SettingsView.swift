@@ -157,7 +157,7 @@ struct SettingsView: View {
         } header: { Text(verbatim: text(.settingsRules)) } footer: { note(text(.settingsRulesNote)) }
         .disabled(protection.state != .ready)
         Section {
-            let apps = protection.settings.excludedApps.map { (id: $0, name: Self.appName($0)) }
+            let apps = protection.settings.excludedApps.map { (id: $0, name: AppNames.name($0)) }
             ForEach(apps.filter { $0.name != nil }, id: \.id) { appRow($0.id, $0.name ?? $0.id, text) }
             let missing = apps.filter { $0.name == nil }
             if !missing.isEmpty {
@@ -197,12 +197,5 @@ struct SettingsView: View {
         protection.change { settings in
             settings.excludedApps += apps.filter { !settings.excludedApps.contains($0) }
         }
-    }
-
-    /// Nil when the app is not installed.
-    private static func appName(_ identifier: String) -> String? {
-        guard let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: identifier) else { return nil }
-        let name = FileManager.default.displayName(atPath: url.path)
-        return name.hasSuffix(".app") ? String(name.dropLast(4)) : name
     }
 }

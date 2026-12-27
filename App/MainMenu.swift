@@ -39,6 +39,7 @@ enum MainMenu {
         menu.removeAllItems()
         if protection.state == .ready {
             menu.addItem(item(text(.menuShelves), #selector(AppDelegate.toggleShelves), target: target))
+            menu.addItem(item(text(.menuLibrary), #selector(AppDelegate.showLibrary), target: target))
             menu.addItem(.separator())
         }
         var lines = [text.status(protection)]

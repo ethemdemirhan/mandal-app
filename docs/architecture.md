@@ -8,7 +8,7 @@ App (menu bar, windows)
  ├─ Capture        clipboard, exclusions, order of the checks
  ├─ FileSecurity   master key, encryption, search for sensitive data
  ├─ Storage        encrypted archive, folders, cleaning
- ├─ Shelves        what the shelves show, focus and selection, no interface code
+ ├─ Shelves        what shelves and Library show, filters, selection, export names; no interface code
  ├─ ServiceBridge  XPC client ──► parser service (separate process, own sandbox)
  ├─ PeerTrust      code-signing requirement for both ends
  ├─ Observability  trace, log files, log reader
@@ -54,6 +54,11 @@ On a Mac without a Secure Enclave the keychain holds the master key itself. If e
 - `ShelfController` owns the panel, the global shortcut, the wait at the top edge and all keys. The panel takes the keyboard without making the app active, so the user's app stays in front.
 - `ShelfState` decides what is shown, focused and selected. `LibraryModel` changes the archive first and then reads it again. Undo puts back the earlier details of the changed records.
 - Each shelf shows at most 200 cards. Older ones are found by typing.
+
+## Library
+
+- `LibraryState` applies section, filters and search and owns the selection. `RecordActions` asks for names, confirmations and the export folder; the shelves use the same actions.
+- A folder shows what is in the folders inside it too. Deleting a folder moves its content one level up.
 
 ## Checks
 

@@ -198,6 +198,31 @@ enum SelfCheck {
             let isRight = kind == .image ? NSBitmapImageRep(data: data) != nil : String(decoding: data, as: UTF8.self).hasPrefix(record.excerpt)
             guard isRight else { throw CodedError(.recordDamaged) }
         }
+        try await checkExport(library)
+    }
+
+    /// Exports twice into the same folder: everything arrives readable and nothing is overwritten.
+    @MainActor
+    private static func checkExport(_ library: LibraryModel) async throws {
+        let folder = FileManager.default.temporaryDirectory.appending(path: "export-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: false)
+        do {
+            for round in 1...2 {
+                await library.export(library.records, to: folder, fallback: [:])
+                let files = try FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)
+                guard library.lastError == nil, files.count == round * library.records.count else { throw CodedError(.exportFailed) }
+                let texts = try files.filter { $0.pathExtension == "txt" }.map { try String(contentsOf: $0, encoding: .utf8) }
+                guard library.records.filter({ $0.kind != .image }).allSatisfy({ record in texts.contains { $0.hasPrefix(record.excerpt) } }) else {
+                    throw CodedError(.exportFailed)
+                }
+            }
+            await library.export(library.records, to: folder.appending(path: "missing"), fallback: [:])
+            guard library.lastError == .exportFailed else { throw CodedError(.internalError) }
+        } catch {
+            try FileManager.default.removeItem(at: folder)
+            throw error
+        }
+        try FileManager.default.removeItem(at: folder)
     }
 
     /// What another app receives when a card is dropped on it.

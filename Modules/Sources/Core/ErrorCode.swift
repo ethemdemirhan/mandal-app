@@ -49,7 +49,7 @@ public enum ErrorCode: String, Sendable, Codable, CaseIterable {
         case .recordMissing: "Record or its data does not exist"
         case .logReadFailed: "Log files could not be read"
         case .logWriteFailed: "Log file could not be written"
-        case .exportFailed: "Diagnostics file could not be written"
+        case .exportFailed: "Exported file could not be written"
         case .serviceCrashed: "Parser service stopped before it finished"
         case .serviceTimeout: "Parser service did not finish within the time limit"
         case .serviceProtocolError: "Parser service sent or received an invalid message"

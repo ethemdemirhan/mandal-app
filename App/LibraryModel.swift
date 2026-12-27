@@ -4,6 +4,7 @@ import Core
 import ImageIO
 import Observability
 import Observation
+import Shelves
 import Storage
 
 /// The archive as the interface sees it. Every change goes to the disk first and is then read back.
@@ -14,6 +15,8 @@ final class LibraryModel {
     private(set) var folders: [Folder] = []
     private(set) var lastError: ErrorCode?
     private(set) var canUndo = false
+    /// Goes up whenever records or folders were read again.
+    private(set) var version = 0
     @ObservationIgnored var onChange: (() -> Void)?
     @ObservationIgnored private var undoSteps: [[Record]] = []
     @ObservationIgnored private let protection: ProtectionModel
@@ -36,11 +39,13 @@ final class LibraryModel {
             undoSteps = []
             canUndo = false
             thumbnails.removeAllObjects()
+            version += 1
             onChange?()
             return
         }
         records = await archive.allRecords()
         folders = await archive.allFolders()
+        version += 1
         onChange?()
     }
 
@@ -105,6 +110,30 @@ final class LibraryModel {
         case .failure(let error):
             lastError = error.code
             return nil
+        }
+    }
+
+    // MARK: Exporting
+
+    func export(_ records: [Record], to folder: URL, fallback: [ItemKind: String]) async {
+        guard let archive = protection.archive else { return }
+        let result = await protection.perform(.archiveExport) { try await Self.write(records, of: archive, to: folder, fallback) }
+        if case .failure(let error) = result { lastError = error.code } else { lastError = nil }
+    }
+
+    @concurrent
+    nonisolated private static func write(_ records: [Record], of archive: Archive, to folder: URL, _ fallback: [ItemKind: String]) async throws {
+        var names: ExportNames
+        do { names = ExportNames(existing: try FileManager.default.contentsOfDirectory(atPath: folder.path)) } catch { throw CodedError(.exportFailed) }
+        for record in records {
+            try Task.checkCancellation()
+            let data: Data
+            if record.kind == .image {
+                guard let png = await png(try await archive.picture(of: record.id)) else { throw CodedError(.exportFailed) }
+                data = png
+            } else { data = Data(try await archive.text(of: record.id).utf8) }
+            let file = folder.appending(path: names.next(for: record, fallback: fallback[record.kind] ?? "Item"), directoryHint: .notDirectory)
+            do { try data.write(to: file, options: .withoutOverwriting) } catch { throw CodedError(.exportFailed) }
         }
     }
 

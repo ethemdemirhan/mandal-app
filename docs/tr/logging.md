@@ -80,6 +80,7 @@ Her iş tek sonuç olayıyla biter: `completed`, `failed` veya `cancelled`.
 | `archive.open` | Arşiv açıldı |
 | `archive.update` | Kayıtlar değiştirildi, çöpe taşındı veya silindi |
 | `archive.read` | Bir kaydın içeriği okundu |
+| `archive.export` | Kayıtlar, kullanıcının seçtiği klasöre okunabilir dosyalar olarak yazıldı |
 | `archive.clean` | Süresi dolan kayıtlar kaldırıldı |
 | `archive.erase` | Anahtar, arşiv ve ayarlar silindi |
 | `settings.load` | Korumalı ayarlar okundu ve doğrulandı |
@@ -136,7 +137,7 @@ Kodlar kalıcıdır, başka anlamda yeniden kullanılmaz.
 | `RECORD_MISSING` | Record or its data does not exist | Bu kopya artık yok. |
 | `LOG_READ_FAILED` | Log files could not be read | Günlük okunamadı. |
 | `LOG_WRITE_FAILED` | Log file could not be written | Günlük yazılamadı. |
-| `EXPORT_FAILED` | Diagnostics file could not be written | Dosya kaydedilemedi. Yeni bir ad veya başka bir klasör seç. |
+| `EXPORT_FAILED` | Exported file could not be written | Dosya kaydedilemedi. Yeni bir ad veya başka bir klasör seç. |
 | `SERVICE_CRASHED` | Parser service stopped before it finished | İçeriği okuyan bölüm beklenmedik biçimde durdu. |
 | `SERVICE_TIMEOUT` | Parser service did not finish within the time limit | İçeriği okumak çok uzun sürdü ve durduruldu. |
 | `SERVICE_PROTOCOL_ERROR` | Parser service sent or received an invalid message | İçeriği okuyan bölüm geçersiz bir yanıt verdi. |

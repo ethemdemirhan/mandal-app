@@ -8,7 +8,7 @@ App (menü çubuğu, pencereler)
  ├─ Capture        pano, dışlamalar, denetim sırası
  ├─ FileSecurity   ana anahtar, şifreleme, hassas veri arama
  ├─ Storage        şifreli arşiv, klasörler, temizlik
- ├─ Shelves        raflarda ne göründüğü, odak ve seçim, arayüz kodu yok
+ ├─ Shelves        raflarda ve Kitaplık'ta ne göründüğü, süzgeçler, seçim, dışa aktarma adları; arayüz kodu yok
  ├─ ServiceBridge  XPC istemcisi ──► ayrıştırma servisi (ayrı süreç, ayrı sandbox)
  ├─ PeerTrust      iki uç için kod imzası şartı
  ├─ Observability  trace, log dosyaları, log okuyucu
@@ -54,6 +54,11 @@ Secure Enclave'i olmayan Mac'te keychain ana anahtarın kendisini tutar. Şifrel
 - `ShelfController` paneli, genel kısayolu, üst kenarda beklemeyi ve bütün tuşları yönetir. Panel, uygulamayı öne geçirmeden klavyeyi alır; kullanıcının uygulaması önde kalır.
 - `ShelfState` neyin göründüğüne, odağa ve seçime karar verir. `LibraryModel` önce arşivi değiştirir, sonra yeniden okur. Geri alma, değişen kayıtların önceki ayrıntılarını geri koyar.
 - Her raf en fazla 200 kart gösterir. Daha eskiler yazarak bulunur.
+
+## Kitaplık
+
+- `LibraryState` bölümü, süzgeçleri ve aramayı uygular, seçimi tutar. `RecordActions` ad, onay ve dışa aktarma klasörü sorar; raflar da aynı işlemleri kullanır.
+- Klasör, içindeki klasörlerin kayıtlarını da gösterir. Silinen klasörün içindekiler bir üst düzeye taşınır.
 
 ## Denetimler
 

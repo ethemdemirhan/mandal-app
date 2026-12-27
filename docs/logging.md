@@ -80,6 +80,7 @@ Every operation ends with exactly one result event: `completed`, `failed` or `ca
 | `archive.open` | Archive was opened |
 | `archive.update` | Records were changed, moved to the trash or deleted |
 | `archive.read` | Content of a record was read |
+| `archive.export` | Records were written as readable files to a folder the user chose |
 | `archive.clean` | Records past their time were removed |
 | `archive.erase` | Key, archive and settings were deleted |
 | `settings.load` | Protected settings were read and verified |
@@ -136,7 +137,7 @@ Codes are permanent and are never used again for something else.
 | `RECORD_MISSING` | Record or its data does not exist | This copy no longer exists. |
 | `LOG_READ_FAILED` | Log files could not be read | The log could not be read. |
 | `LOG_WRITE_FAILED` | Log file could not be written | The log could not be written. |
-| `EXPORT_FAILED` | Diagnostics file could not be written | The file could not be saved. Choose a new name or another folder. |
+| `EXPORT_FAILED` | Exported file could not be written | The file could not be saved. Choose a new name or another folder. |
 | `SERVICE_CRASHED` | Parser service stopped before it finished | The part that reads content stopped unexpectedly. |
 | `SERVICE_TIMEOUT` | Parser service did not finish within the time limit | Reading the content took too long and was stopped. |
 | `SERVICE_PROTOCOL_ERROR` | Parser service sent or received an invalid message | The part that reads content gave an invalid answer. |

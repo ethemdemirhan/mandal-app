@@ -96,7 +96,8 @@ struct ShelvesView: View {
     }
 }
 
-private struct CardView: View {
+struct CardView: View {
+    static let size = CGSize(width: 176, height: 118)
     let record: Record
     let language: LanguageModel
     let library: LibraryModel
@@ -106,7 +107,7 @@ private struct CardView: View {
 
     var body: some View {
         content
-            .frame(width: 176, height: 118, alignment: .topLeading)
+            .frame(width: Self.size.width, height: Self.size.height, alignment: .topLeading)
             .background(.background.opacity(0.7), in: shape)
             .clipShape(shape)
             .overlay { shape.strokeBorder(isSelected ? Color.accentColor : .primary.opacity(0.12), lineWidth: isFocused ? 3 : isSelected ? 2 : 1) }

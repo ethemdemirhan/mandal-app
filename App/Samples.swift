@@ -25,6 +25,10 @@ enum Samples {
         }
         let records = await archive.allRecords()
         if let pinned = records.last(where: { $0.kind == .text }) { try await archive.update([pinned.id]) { $0.isPinned = true } }
+        let outer = Folder(name: "Projects"), inner = Folder(name: "Garden", parent: outer.id)
+        try await archive.save(outer)
+        try await archive.save(inner)
+        if let link = records.first(where: { $0.kind == .link }) { try await archive.update([link.id]) { $0.folder = inner.id; $0.tags = ["Read later"] } }
     }
 
     private static func gradient(_ width: Int, _ height: Int, _ blue: UInt8) -> RawPicture? {

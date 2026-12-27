@@ -46,11 +46,8 @@ public struct ShelfState: Sendable {
 
     private mutating func rebuild() {
         let oldPlace = focus.flatMap(place)
-        let words = query.split(whereSeparator: \.isWhitespace).map { Self.folded(String($0)) }
-        let found = words.isEmpty ? records : records.filter { record in
-            let text = Self.folded(([record.name, record.note, record.excerpt] + record.tags).joined(separator: "\n"))
-            return words.allSatisfy(text.contains)
-        }
+        let words = Self.words(query)
+        let found = words.isEmpty ? records : records.filter { Self.matches($0, words) }
         shelves = kinds.compactMap { kind in
             let own = found.filter { $0.kind == kind }
             // Pinned cards come first and keep their order.
@@ -67,6 +64,15 @@ public struct ShelfState: Sendable {
         let shown = Set(shelves.flatMap { $0.records.map(\.id) })
         selection.formIntersection(shown)
         if let focus, !selection.contains(focus) { selection = [focus] }
+    }
+
+    static func words(_ query: String) -> [String] { query.split(whereSeparator: \.isWhitespace).map { folded(String($0)) } }
+
+    /// Every word must appear somewhere in the text, name, note or tags.
+    static func matches(_ record: Record, _ words: [String]) -> Bool {
+        guard !words.isEmpty else { return true }
+        let text = folded(([record.name, record.note, record.excerpt] + record.tags).joined(separator: "\n"))
+        return words.allSatisfy(text.contains)
     }
 
     /// Turkish and English readers both find what they mean: I, ı, İ and i are the same letter here, and accents do not matter.
