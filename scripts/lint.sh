@@ -1,0 +1,37 @@
+#!/bin/bash
+# Source rules from CONTRIBUTING.md that the compiler does not enforce.
+set -uo pipefail
+cd "$(dirname "$0")/.."
+failures=0
+deny() { # description, regex, paths...
+  local description="$1" pattern="$2" hits; shift 2
+  hits=$(grep -rnE --include='*.swift' "$pattern" "$@" | grep -vE '^[^:]+:[0-9]+: *//')
+  [ -z "$hits" ] || { echo "FAIL: $description"; echo "$hits"; failures=$((failures + 1)); }
+}
+code=(App Service Modules/Sources)
+deny "print and NSLog are forbidden" '(^|[^A-Za-z_.])(print|debugPrint|dump|NSLog)\(' "${code[@]}"
+deny "try! and as! are forbidden" '(try|as)!' "${code[@]}"
+deny "force unwrap is forbidden" '[A-Za-z0-9_)\]]!([.,;)\[ ]|$)' "${code[@]}"
+deny "empty catch is forbidden" 'catch[^{]*\{ *\}' "${code[@]}"
+deny "try? hides a failure" 'try\?' "${code[@]}"
+deny "launching processes is forbidden" '(^|[^A-Za-z])(Process\(|NSTask|posix_spawn|system\(|popen\()' "${code[@]}"
+deny "networking is forbidden" 'URLSession|import Network|NWConnection|CFNetwork|WKWebView|import WebKit' "${code[@]}"
+deny "only Observability may use system logging" 'Logger\(|os_log|OSLog' App Service Modules/Sources/{Core,FileSecurity,Localization,PeerTrust,ServiceBridge}
+deny "raw error text must not be used" 'localizedDescription' "${code[@]}"
+deny "unsafe pointers belong in FileSecurity" 'withUnsafe|Unsafe[A-Z]' App Service Modules/Sources/{Core,Localization,Observability,PeerTrust,ServiceBridge}
+deny "the service must not open the archive" 'import FileSecurity' Service Modules/Sources/{Core,Observability,PeerTrust,ServiceBridge}
+deny "tests must not touch the real clipboard or keychain" 'NSPasteboard\.general|KeychainStore\(' Modules/Tests
+deny "tests must not be disabled" '\.disabled\(|XCTSkip|withKnownIssue' Modules/Tests
+
+# Third-party code needs approval first.
+if grep -q '\.package(' Modules/Package.swift || grep -rq 'XCRemoteSwiftPackageReference' PegLine.xcodeproj || [ -e Modules/Package.resolved ]; then
+  echo "FAIL: third-party dependency found"; failures=$((failures + 1)); fi
+# Every CI action must be pinned to a full commit SHA.
+if grep -rhE '^ *(- )?uses:' .github/workflows | grep -vE '@[0-9a-f]{40}( |$)'; then
+  echo "FAIL: CI action is not pinned"; failures=$((failures + 1)); fi
+# Secrets, in tracked and new files.
+if git ls-files -co --exclude-standard -z | xargs -0 grep -nIE \
+  'BEGIN [A-Z ]*PRIVATE KEY|AKIA[0-9A-Z]{16}|gh[pousr]_[A-Za-z0-9]{36}|xox[baprs]-[A-Za-z0-9-]{10,}|(password|secret|api_?key) *[=:] *"[^"]{8,}"' -- ; then
+  echo "FAIL: possible secret found"; failures=$((failures + 1)); fi
+[ "$failures" -eq 0 ] && echo "Source check passed"
+exit $((failures > 0))
