@@ -57,6 +57,11 @@ Every text value comes from a closed enum (`Vocabulary.swift`, `ErrorCode.swift`
 | `archive_access.completed` | INFO | Work with the archive is complete |
 | `archive_access.failed` | ERROR | Work with the archive failed |
 | `archive_access.cancelled` | INFO | Work with the archive was cancelled |
+| `unlock.started` | INFO | The user was asked to unlock viewing |
+| `unlock.completed` | INFO | Viewing was unlocked |
+| `unlock.failed` | WARN | The user could not be verified, so viewing stays locked |
+| `unlock.cancelled` | INFO | Unlocking was cancelled |
+| `viewing.locked` | INFO | Viewing was locked |
 | `search.completed` | INFO | Search is complete |
 | `search.failed` | WARN | Search stopped: the expression is not valid or took too long |
 | `search.cancelled` | INFO | Search was replaced by a newer one |
@@ -145,4 +150,5 @@ Codes are permanent and are never used again for something else.
 | `SERVICE_CRASHED` | Parser service stopped before it finished | The part that reads content stopped unexpectedly. |
 | `SERVICE_TIMEOUT` | Parser service did not finish within the time limit | Reading the content took too long and was stopped. |
 | `SERVICE_PROTOCOL_ERROR` | Parser service sent or received an invalid message | The part that reads content gave an invalid answer. |
+| `UNLOCK_FAILED` | The user could not be verified, so nothing was shown | You could not be verified, so nothing was shown. Try again. |
 | `INTERNAL_ERROR` | An unexpected internal error stopped the operation | Something unexpected went wrong. |

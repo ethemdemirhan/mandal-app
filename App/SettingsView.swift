@@ -13,6 +13,8 @@ struct SettingsView: View {
     @Bindable var language: LanguageModel
     @Bindable var preferences: PreferencesModel
     let protection: ProtectionModel
+    let lock: AppLock
+    @Bindable var loginStart: LoginStart
     @State var page = Page.general
     @State private var newRule = ""
     @State private var isResetting = false
@@ -46,6 +48,12 @@ struct SettingsView: View {
                 ForEach(AppLanguage.allCases) { Text(verbatim: $0.nativeName).tag($0) }
             }
         } footer: { note(text(.settingsLanguageNote)) }
+        Section {
+            Toggle(text(.loginTitle), isOn: Binding { loginStart.isOn } set: { loginStart.set($0) })
+            if loginStart.needsApproval { note(text(.loginApproval)) }
+            if loginStart.hasFailed { Label(text(.loginFailed), systemImage: "exclamationmark.triangle") }
+        }
+        .onAppear { loginStart.refresh() }
         Section {
             ForEach(ItemKind.shelfOrder, id: \.self) { kind in
                 Toggle(text(kind.shelfName), isOn: Binding { preferences.shelves.contains(kind) } set: { isOn in
@@ -167,6 +175,11 @@ struct SettingsView: View {
     // MARK: Privacy
 
     @ViewBuilder private func privacy(_ text: Translator) -> some View {
+        Section {
+            Toggle(text(.lockTitle), isOn: Binding { protection.settings.locksViewing } set: { isOn in Task { await lock.setEnabled(isOn) } })
+                .disabled(protection.state != .ready || lock.isAsking)
+            if let error = lock.error { Label(text.explanation(error), systemImage: "exclamationmark.triangle") }
+        } footer: { note(text(.lockNote)) }
         Section {
             ForEach(SensitiveKind.builtIn, id: \.self) { kind in
                 Toggle(text(kind.name), isOn: protection.contains(kind, in: \.sensitiveKinds))

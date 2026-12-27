@@ -57,6 +57,11 @@ Her metin değeri kapalı bir enum'dan gelir (`Vocabulary.swift`, `ErrorCode.swi
 | `archive_access.completed` | INFO | Arşivle ilgili iş tamamlandı |
 | `archive_access.failed` | ERROR | Arşivle ilgili iş başarısız |
 | `archive_access.cancelled` | INFO | Arşivle ilgili iş iptal edildi |
+| `unlock.started` | INFO | Kullanıcıdan görüntüleme kilidini açması istendi |
+| `unlock.completed` | INFO | Görüntüleme kilidi açıldı |
+| `unlock.failed` | WARN | Kullanıcı doğrulanamadı, görüntüleme kilitli kaldı |
+| `unlock.cancelled` | INFO | Kilit açma iptal edildi |
+| `viewing.locked` | INFO | Görüntüleme kilitlendi |
 | `search.completed` | INFO | Arama tamamlandı |
 | `search.failed` | WARN | Arama durdu: ifade geçersiz veya çok uzun sürdü |
 | `search.cancelled` | INFO | Aramanın yerini daha yenisi aldı |
@@ -145,4 +150,5 @@ Kodlar kalıcıdır, başka anlamda yeniden kullanılmaz.
 | `SERVICE_CRASHED` | Parser service stopped before it finished | İçeriği okuyan bölüm beklenmedik biçimde durdu. |
 | `SERVICE_TIMEOUT` | Parser service did not finish within the time limit | İçeriği okumak çok uzun sürdü ve durduruldu. |
 | `SERVICE_PROTOCOL_ERROR` | Parser service sent or received an invalid message | İçeriği okuyan bölüm geçersiz bir yanıt verdi. |
+| `UNLOCK_FAILED` | The user could not be verified, so nothing was shown | Kimliğin doğrulanamadı, bu yüzden hiçbir şey gösterilmedi. Yeniden dene. |
 | `INTERNAL_ERROR` | An unexpected internal error stopped the operation | Beklenmeyen bir sorun oluştu. |

@@ -25,6 +25,7 @@ public enum ErrorCode: String, Sendable, Codable, CaseIterable {
     case serviceCrashed = "SERVICE_CRASHED"
     case serviceTimeout = "SERVICE_TIMEOUT"
     case serviceProtocolError = "SERVICE_PROTOCOL_ERROR"
+    case unlockFailed = "UNLOCK_FAILED"
     case internalError = "INTERNAL_ERROR"
 
     /// Text in the log. The interface uses the String Catalog instead.
@@ -55,6 +56,7 @@ public enum ErrorCode: String, Sendable, Codable, CaseIterable {
         case .serviceCrashed: "Parser service stopped before it finished"
         case .serviceTimeout: "Parser service did not finish within the time limit"
         case .serviceProtocolError: "Parser service sent or received an invalid message"
+        case .unlockFailed: "The user could not be verified, so nothing was shown"
         case .internalError: "An unexpected internal error stopped the operation"
         }
     }

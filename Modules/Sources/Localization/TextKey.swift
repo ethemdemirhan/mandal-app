@@ -219,6 +219,12 @@ public enum TextKey: String, Sendable, CaseIterable {
     case screenshotsFailed = "screenshots.failed"
     case screenshotsMessage = "screenshots.message"
     case screenshotsNote = "screenshots.note"
+    case lockTitle = "lock.title"
+    case lockNote = "lock.note"
+    case lockReason = "lock.reason"
+    case loginTitle = "login.title"
+    case loginApproval = "login.approval"
+    case loginFailed = "login.failed"
 
     public static func errorKey(_ code: ErrorCode) -> String { "error.\(code.rawValue)" }
 }

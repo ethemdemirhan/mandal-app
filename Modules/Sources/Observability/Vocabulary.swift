@@ -138,6 +138,11 @@ public enum EventName: String, Sendable, Codable, CaseIterable {
     case archiveAccessCompleted = "archive_access.completed"
     case archiveAccessFailed = "archive_access.failed"
     case archiveAccessCancelled = "archive_access.cancelled"
+    case unlockStarted = "unlock.started"
+    case unlockCompleted = "unlock.completed"
+    case unlockFailed = "unlock.failed"
+    case unlockCancelled = "unlock.cancelled"
+    case viewingLocked = "viewing.locked"
     case searchCompleted = "search.completed"
     case searchFailed = "search.failed"
     case searchCancelled = "search.cancelled"
@@ -152,7 +157,7 @@ public enum EventName: String, Sendable, Codable, CaseIterable {
     public var level: LogLevel {
         switch self {
         case .checkFailed, .captureFailed, .ocrPrepareFailed, .settingsLoadFailed, .archiveAccessFailed: .error
-        case .recordsDropped, .recordsDamaged, .serviceEventRejected, .searchFailed: .warn
+        case .recordsDropped, .recordsDamaged, .serviceEventRejected, .searchFailed, .unlockFailed: .warn
         default: .info
         }
     }
@@ -182,6 +187,11 @@ public enum EventName: String, Sendable, Codable, CaseIterable {
         case .archiveAccessCompleted: "Work with the archive is complete"
         case .archiveAccessFailed: "Work with the archive failed"
         case .archiveAccessCancelled: "Work with the archive was cancelled"
+        case .unlockStarted: "The user was asked to unlock viewing"
+        case .unlockCompleted: "Viewing was unlocked"
+        case .unlockFailed: "The user could not be verified, so viewing stays locked"
+        case .unlockCancelled: "Unlocking was cancelled"
+        case .viewingLocked: "Viewing was locked"
         case .searchCompleted: "Search is complete"
         case .searchFailed: "Search stopped: the expression is not valid or took too long"
         case .searchCancelled: "Search was replaced by a newer one"

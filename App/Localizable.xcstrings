@@ -1327,6 +1327,23 @@
         }
       }
     },
+    "error.UNLOCK_FAILED": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You could not be verified, so nothing was shown. Try again."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kimliğin doğrulanamadı, bu yüzden hiçbir şey gösterilmedi. Yeniden dene."
+          }
+        }
+      }
+    },
     "export.cancel": {
       "extractionState": "manual",
       "localizations": {
@@ -1871,6 +1888,57 @@
         }
       }
     },
+    "lock.note": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Asks again after 5 minutes without use and when the screen locks. Saving goes on while it is locked. Programs that run under your user account are not stopped by this."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "5 dakika kullanılmayınca ve ekran kilitlenince yeniden sorar. Kilitliyken saklama sürer. Senin hesabında çalışan programları durdurmaz."
+          }
+        }
+      }
+    },
+    "lock.reason": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "show what you saved"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "sakladıklarını göstermek"
+          }
+        }
+      }
+    },
+    "lock.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Touch ID or password before showing saved content"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saklananları göstermeden önce Touch ID veya parola iste"
+          }
+        }
+      }
+    },
     "log.duration": {
       "extractionState": "manual",
       "localizations": {
@@ -2071,6 +2139,57 @@
           "stringUnit": {
             "state": "translated",
             "value": "İzleme kimliği"
+          }
+        }
+      }
+    },
+    "login.approval": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Allow it in System Settings > General > Login Items."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sistem Ayarları > Genel > Açılış Öğeleri bölümünden izin ver."
+          }
+        }
+      }
+    },
+    "login.failed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS did not accept this change."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS bu değişikliği kabul etmedi."
+          }
+        }
+      }
+    },
+    "login.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open when you log in"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oturum açınca başlat"
           }
         }
       }

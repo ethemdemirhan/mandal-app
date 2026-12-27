@@ -19,6 +19,7 @@ final class AppEnvironment {
         var pasteboard = NSPasteboard.general
         var moment: (@MainActor () -> CaptureMoment)?
         var extraSinks: [any LogSink] = []
+        var ask: AppLock.Ask = AppLock.askMacOS
     }
 
     let log: EventLog
@@ -27,6 +28,8 @@ final class AppEnvironment {
     let logReader: LogReader
     let protection: ProtectionModel
     let library: LibraryModel
+    let lock: AppLock
+    let loginStart = LoginStart()
     private let frontmost = FrontmostApps()
 
     init(_ places: Places = Places()) {
@@ -43,6 +46,7 @@ final class AppEnvironment {
         protection = ProtectionModel(
             key: MasterKey(store: KeychainStore(service: places.keyService, account: "master-key")),
             folder: places.archive, gate: gate, capture: capture, log: log)
+        lock = AppLock(protection: protection, language: language, log: log, ask: places.ask)
         library = LibraryModel(protection: protection, saves: saves, pasteboard: places.pasteboard)
     }
 

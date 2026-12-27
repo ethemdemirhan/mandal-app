@@ -38,7 +38,7 @@ enum WindowPicture {
                         language: environment.language, protection: environment.protection, preferences: environment.preferences) {}.background(.windowBackground))
                 } else {
                     content = NSHostingView(rootView: SettingsView(
-                        language: environment.language, preferences: environment.preferences, protection: environment.protection,
+                        language: environment.language, preferences: environment.preferences, protection: environment.protection, lock: environment.lock, loginStart: environment.loginStart,
                         page: SettingsView.Page(rawValue: options[0]) ?? .general).background(.windowBackground))
                 }
             case "log":

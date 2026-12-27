@@ -76,7 +76,7 @@ final class ShelfController: NSObject, NSWindowDelegate {
 
     // MARK: Opening
 
-    func toggle() { if panel?.isVisible == true { close() } else { open() } }
+    func toggle() { if panel?.isVisible == true { close() } else { environment.lock.whenOpen { [weak self] in self?.open() } } }
 
     private func open() {
         guard environment.protection.state == .ready, let screen = Self.pointerScreen() else { return }
@@ -150,13 +150,14 @@ final class ShelfController: NSObject, NSWindowDelegate {
 
     // MARK: Pointer at the top edge
 
+    /// A resting pointer never brings up the question for Touch ID.
     private func pointerMoved() {
         edgeTimer?.cancel()
         edgeTimer = nil
         guard environment.preferences.opensAtEdge, panel?.isVisible != true, Self.isAtEdge() else { return }
         edgeTimer = Task { [weak self] in
             do { try await Task.sleep(for: .milliseconds(600)) } catch { return }
-            if Self.isAtEdge(), NSEvent.pressedMouseButtons == 0 { self?.open() }
+            if Self.isAtEdge(), NSEvent.pressedMouseButtons == 0, let self, !self.environment.lock.isLocked { self.toggle() }
         }
     }
 

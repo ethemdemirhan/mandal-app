@@ -226,10 +226,16 @@ final class EditorWindows: NSObject, NSWindowDelegate {
         actions = RecordActions(library: environment.library, language: environment.language)
     }
 
+    /// Unsaved drawings are kept while they are hidden.
+    func hide() { for window in models.keys { window.orderOut(nil) } }
+    func showAgain() { for window in models.keys where !window.isVisible { window.orderFront(nil) } }
+
     func open(_ record: Record) {
         guard record.kind == .image else { return }
         Task {
             guard let picture = await environment.library.picture(of: record.id) else { return }
+            // It may have been locked while the picture was read.
+            guard !environment.lock.isLocked else { return }
             do { show(try EditorModel(picture: picture, capture: environment.protection.capture)) } catch {
                 environment.library.report(.internalError)
             }
@@ -245,6 +251,7 @@ final class EditorWindows: NSObject, NSWindowDelegate {
             close: { [weak window] in window?.performClose(nil) }))
         window.title = environment.language.text(.editorTitle)
         window.isReleasedWhenClosed = false
+        window.isRestorable = false
         window.sharingType = ShelfController.sharing
         window.delegate = self
         window.onUndo = { model.markup.undo() }

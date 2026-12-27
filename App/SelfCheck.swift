@@ -67,6 +67,9 @@ enum SelfCheck {
         throw CodedError(.internalError)
     }
 
+    /// What the made-up Touch ID window answers. The real one needs a person.
+    @MainActor private static var answer: Result<Void, any Error> = .success(())
+
     /// Copies made-up content to a private clipboard and follows it through the real service and text recognition.
     @MainActor
     private static func checkCapture() async throws {
@@ -77,7 +80,8 @@ enum SelfCheck {
         let environment = AppEnvironment(.init(
             defaults: defaults, logs: folder.appending(path: "Logs"), archive: folder.appending(path: "Archive"),
             keyService: "\(Brand.identifier).\(name)", pasteboard: board,
-            moment: { CaptureMoment(apps: [], frontmost: nil, isSecureInput: false) }, extraSinks: [OutputSink()]))
+            moment: { CaptureMoment(apps: [], frontmost: nil, isSecureInput: false) }, extraSinks: [OutputSink()],
+            ask: { _ in try answer.get() }))
         let key = MasterKey(store: KeychainStore(service: "\(Brand.identifier).\(name)", account: "master-key"))
         defer {
             environment.protection.capture.stop()
@@ -86,6 +90,7 @@ enum SelfCheck {
         }
         do {
             try await captureSamples(environment, board)
+            try checkFiles(folder)
         } catch {
             try key.destroy()
             try FileManager.default.removeItem(at: folder)
@@ -202,6 +207,72 @@ enum SelfCheck {
         }
         try await checkExport(library)
         try await checkEditor(environment, expect)
+        try await checkLock(environment, shelves, expect)
+    }
+
+    /// Looks for the made-up texts in every file that this app can write: archive, logs, preferences, caches, saved windows.
+    private static func checkFiles(_ folder: URL) throws {
+        let texts = ["made-up", "https://example.com/", "blue folder", "Tasarım", "Read later", "Garden", "sample picture", "tasrim"]
+        let needles = texts.flatMap { text in [Data(text.utf8), text.data(using: .utf16LittleEndian) ?? Data(text.utf8)] }
+        // Proves that the search works: the log has this in plain text.
+        let control = Data("step.finished".utf8)
+        var files = 0, hasControl = false
+        for root in [URL(filePath: NSHomeDirectory()), FileManager.default.temporaryDirectory] {
+            guard let list = FileManager.default.enumerator(
+                at: root, includingPropertiesForKeys: [.isRegularFileKey], errorHandler: { _, _ in true }) else { throw CodedError(.fileReadFailed) }
+            for case let url as URL in list where try url.resourceValues(forKeys: [.isRegularFileKey]).isRegularFile == true {
+                let data = try Data(contentsOf: url, options: .mappedIfSafe)
+                files += 1
+                if data.range(of: control) != nil { hasControl = true }
+                if needles.contains(where: { data.range(of: $0) != nil }) {
+                    try FileHandle.standardError.write(contentsOf: Data("files: plain text in \(url.lastPathComponent)\n".utf8))
+                    throw CodedError(.internalError)
+                }
+            }
+        }
+        guard files > 3, hasControl else { throw CodedError(.fileReadFailed) }
+        guard let own = FileManager.default.enumerator(at: folder, includingPropertiesForKeys: nil) else { throw CodedError(.fileReadFailed) }
+        for case let url as URL in own {
+            let mode = try FileManager.default.attributesOfItem(atPath: url.path)[.posixPermissions] as? Int ?? 0o777
+            guard mode & 0o077 == 0 else {
+                try FileHandle.standardError.write(contentsOf: Data("files: open to others: \(url.lastPathComponent)\n".utf8))
+                throw CodedError(.internalError)
+            }
+        }
+        try FileHandle.standardError.write(contentsOf: Data("files: \(files) searched\n".utf8))
+    }
+
+    /// Nothing opens without the right answer, and locking hides what is open.
+    @MainActor
+    private static func checkLock(
+        _ environment: AppEnvironment, _ shelves: ShelfController, _ expect: (Int, () -> Bool) async throws -> Void
+    ) async throws {
+        let lock = environment.lock, protection = environment.protection
+        lock.onLock = { shelves.close() }
+        answer = .failure(CodedError(.unlockFailed))
+        await lock.setEnabled(true)
+        try await expect(20) { !protection.settings.locksViewing && lock.error == .unlockFailed }
+        answer = .success(())
+        await lock.setEnabled(true)
+        try await expect(21) { protection.settings.locksViewing && !lock.isLocked && lock.error == nil }
+        shelves.toggle()
+        try await expect(22) { shelves.isOpen }
+        lock.lock()
+        try await expect(23) { !shelves.isOpen && lock.isLocked }
+        for refusal in [CancellationError(), CodedError(.unlockFailed)] as [any Error] {
+            answer = .failure(refusal)
+            shelves.toggle()
+            try await Task.sleep(for: .milliseconds(200))
+            try await expect(24) { !shelves.isOpen && lock.isLocked && !lock.isAsking }
+        }
+        await lock.setEnabled(false)
+        try await expect(25) { protection.settings.locksViewing }
+        answer = .success(())
+        shelves.toggle()
+        try await expect(26) { shelves.isOpen && !lock.isLocked }
+        shelves.close()
+        await lock.setEnabled(false)
+        try await expect(27) { !protection.settings.locksViewing && !lock.isLocked }
     }
 
     /// Draws on a picture, undoes it with the menu command and saves the result as a new record.

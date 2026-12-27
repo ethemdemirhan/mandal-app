@@ -31,10 +31,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         shelves.onLibrary = { [weak self] in self?.showLibrary() }
         shelves.onEdit = { [weak self] in self?.editors.open($0) }
         shelves.start()
+        environment.lock.onLock = { [weak self] in
+            self?.shelves.close()
+            self?.libraryWindow?.orderOut(nil)
+            self?.editors.hide()
+        }
+        environment.lock.start()
         Task {
             await environment.protection.load()
             #if DEBUG
             await Trial.addSamples(environment)
+            await Trial.measure(shelves, environment)
             #endif
             if environment.protection.state == .ready, !environment.protection.settings.hasSeenWelcome { showWelcome() }
         }
@@ -87,12 +94,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     @objc func showSettings() {
         let window = settingsWindow ?? makeWindow(
             SettingsView(
-                language: environment.language, preferences: environment.preferences, protection: environment.protection), resizable: false)
+                language: environment.language, preferences: environment.preferences, protection: environment.protection,
+                lock: environment.lock, loginStart: environment.loginStart), resizable: false)
         settingsWindow = window
         present(window, title: environment.language.text(.settingsTitle))
     }
 
     @objc func showLibrary() {
+        environment.lock.whenOpen { [weak self] in
+            self?.openLibrary()
+            self?.editors.showAgain()
+        }
+    }
+
+    private func openLibrary() {
         let actions = RecordActions(library: environment.library, language: environment.language)
         let window = libraryWindow ?? makeWindow(
             LibraryView(language: environment.language, library: environment.library, model: libraryModel, actions: actions,
@@ -126,6 +141,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let window = NSWindow(contentViewController: NSHostingController(rootView: view))
         window.styleMask = resizable ? [.titled, .closable, .miniaturizable, .resizable] : [.titled, .closable]
         window.isReleasedWhenClosed = false
+        // macOS would otherwise write the state of the window to disk.
+        window.isRestorable = false
         // Without its final size the window would be centered as if it were empty.
         window.layoutIfNeeded()
         if let size = size ?? window.contentView?.fittingSize { window.setContentSize(size) }

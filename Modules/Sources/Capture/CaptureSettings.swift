@@ -12,6 +12,8 @@ public struct CaptureSettings: Sendable, Codable, Equatable {
     public var customRules: [String] = []
     public var excludedApps = Self.passwordManagers
     public var hasSeenWelcome = false
+    /// Ask who is there before saved content is shown.
+    public var locksViewing = false
     /// Permission for the folder with screenshots. Contains its path, so it is kept only here, encrypted.
     public var screenshotFolder: Data?
     /// Days until a record that is not pinned, tagged or in a folder goes to the trash.
@@ -35,6 +37,7 @@ public struct CaptureSettings: Sendable, Codable, Equatable {
         customRules = try value(.customRules, standard.customRules)
         excludedApps = try value(.excludedApps, standard.excludedApps)
         hasSeenWelcome = try value(.hasSeenWelcome, standard.hasSeenWelcome)
+        locksViewing = try value(.locksViewing, standard.locksViewing)
         screenshotFolder = try values.decodeIfPresent(Data.self, forKey: .screenshotFolder)
         retentionDays = try value(.retentionDays, standard.retentionDays).filter { Self.retentionChoices.contains($0.value) }
             .merging(standard.retentionDays) { own, _ in own }
