@@ -142,12 +142,21 @@ struct SettingsView: View {
         } header: { Text(verbatim: text(.settingsRules)) } footer: { note(text(.settingsRulesNote)) }
         .disabled(protection.state != .ready)
         Section {
-            ForEach(protection.settings.excludedApps, id: \.self) { app in
-                row(Text(verbatim: Self.appName(app)), text) { protection.change { $0.excludedApps.removeAll { $0 == app } } }
+            let apps = protection.settings.excludedApps.map { (id: $0, name: Self.appName($0)) }
+            ForEach(apps.filter { $0.name != nil }, id: \.id) { appRow($0.id, $0.name ?? $0.id, text) }
+            let missing = apps.filter { $0.name == nil }
+            if !missing.isEmpty {
+                DisclosureGroup(text(.settingsAppsMissing, "\(missing.count)")) {
+                    ForEach(missing, id: \.id) { appRow($0.id, $0.id, text) }
+                }
             }
             Button(text(.actionAddApp), action: addApp)
         } header: { Text(verbatim: text(.settingsApps)) } footer: { note(text(.settingsAppsNote)) }
         .disabled(protection.state != .ready)
+    }
+
+    private func appRow(_ app: String, _ name: String, _ text: Translator) -> some View {
+        row(Text(verbatim: name), text) { protection.change { $0.excludedApps.removeAll { $0 == app } } }
     }
 
     private func row(_ title: Text, _ text: Translator, remove: @escaping () -> Void) -> some View {
@@ -175,9 +184,10 @@ struct SettingsView: View {
         }
     }
 
-    /// The identifier is shown for apps that are not installed.
-    private static func appName(_ identifier: String) -> String {
-        guard let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: identifier) else { return identifier }
-        return FileManager.default.displayName(atPath: url.path)
+    /// Nil when the app is not installed.
+    private static func appName(_ identifier: String) -> String? {
+        guard let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: identifier) else { return nil }
+        let name = FileManager.default.displayName(atPath: url.path)
+        return name.hasSuffix(".app") ? String(name.dropLast(4)) : name
     }
 }

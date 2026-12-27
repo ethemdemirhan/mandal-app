@@ -112,6 +112,7 @@ public enum TextKey: String, Sendable, CaseIterable {
     case eraseTitle = "erase.title"
     case eraseDetail = "erase.detail"
     case eraseConfirm = "erase.confirm"
+    case settingsAppsMissing = "settings.appsMissing"
 
     public static func errorKey(_ code: ErrorCode) -> String { "error.\(code.rawValue)" }
 }

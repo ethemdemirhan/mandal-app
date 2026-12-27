@@ -101,6 +101,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let window = NSWindow(contentViewController: NSHostingController(rootView: view))
         window.styleMask = resizable ? [.titled, .closable, .miniaturizable, .resizable] : [.titled, .closable]
         window.isReleasedWhenClosed = false
+        // Without its final size the window would be centered as if it were empty.
+        window.layoutIfNeeded()
+        if let size = window.contentView?.fittingSize { window.setContentSize(size) }
         window.center()
         return window
     }

@@ -78,6 +78,8 @@ enum MainMenu {
     ) -> NSMenuItem {
         let item = NSMenuItem(title: title, action: action, keyEquivalent: key)
         item.keyEquivalentModifierMask = modifiers
+        // On a Turkish keyboard macOS would turn ⌘, into ⌘Ö.
+        item.allowsAutomaticKeyEquivalentLocalization = false
         item.target = target
         return item
     }

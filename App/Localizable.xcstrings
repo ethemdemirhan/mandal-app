@@ -1582,6 +1582,23 @@
         }
       }
     },
+    "settings.appsMissing": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not installed: %@"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kurulu olmayanlar: %@"
+          }
+        }
+      }
+    },
     "settings.appsNote": {
       "extractionState": "manual",
       "localizations": {

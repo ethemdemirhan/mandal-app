@@ -91,7 +91,7 @@ struct LogView: View {
                         cell(entry.record.fields.step?.rawValue ?? entry.record.event.rawValue)
                             .help(entry.record.message)
                     }
-                    .width(min: 140)
+                    .width(min: 200)
                     TableColumn(Text(verbatim: text(.logResult))) { entry in
                         cell(entry.record.fields.errorCode?.rawValue ?? entry.record.fields.outcome?.rawValue)
                     }
