@@ -46,18 +46,20 @@ public final class ServiceClient: Sendable {
         self.makeConnection = makeConnection
     }
 
-    public func perform(_ action: ServiceAction, timeout: Duration) async throws {
-        try await log.span(.serviceRequest, .serviceClient) {
+    @discardableResult
+    public func perform(_ action: ServiceAction, payload: Data = Data(), timeout: Duration) async throws -> ServiceResult {
+        guard payload.count <= action.maximumPayloadBytes else { throw CodedError(.contentTooLarge) }
+        return try await log.span(.serviceRequest, .serviceClient) {
             let trace = TraceContext.current ?? .root()
-            try await self.send(ServiceRequest(action: action, trace: trace), timeout: timeout)
+            return try await self.send(ServiceRequest(action: action, trace: trace), payload: payload, timeout: timeout)
         }
     }
 
-    private func send(_ request: ServiceRequest, timeout: Duration) async throws {
+    private func send(_ request: ServiceRequest, payload: Data, timeout: Duration) async throws -> ServiceResult {
         try Task.checkCancellation()
         let message = try Wire.encode(request)
         let gate = ServiceEventGate(trace: request.trace, log: log)
-        let reply = OneShot<Data>()
+        let reply = OneShot<(Data, Data)>()
 
         let connection = makeConnection()
         if let requirement { connection.setCodeSigningRequirement(requirement) }
@@ -73,7 +75,7 @@ public final class ServiceClient: Sendable {
 
         let proxy = connection.remoteObjectProxyWithErrorHandler { @Sendable _ in stopped() }
         guard let service = proxy as? any ParserServiceXPC else { throw CodedError(.serviceProtocolError) }
-        service.perform(message) { @Sendable data in reply.finish(.success(data)) }
+        service.perform(message, payload: payload) { @Sendable in reply.finish(.success(($0, $1))) }
 
         let timer = Task {
             do { try await Task.sleep(for: timeout) } catch { return }
@@ -86,9 +88,10 @@ public final class ServiceClient: Sendable {
         } onCancel: {
             reply.finish(.failure(CancellationError()))
         }
-        let response = try Wire.response(answer)
+        let response = try Wire.response(answer.0)
         await gate.waitForEvents(response.eventCount)
         if response.wasCancelled { throw CancellationError() }
         if let code = response.errorCode { throw CodedError(code) }
+        return try response.result(payload: answer.1)
     }
 }

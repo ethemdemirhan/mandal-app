@@ -25,7 +25,7 @@ private final class ForwardingSink: LogSink {
 
 /// Service side of the XPC border.
 public final class ServiceHost: NSObject, NSXPCListenerDelegate, Sendable {
-    public typealias Handler = @Sendable (ServiceRequest, EventLog) async throws -> Void
+    public typealias Handler = @Sendable (ServiceRequest, Data, EventLog) async throws -> ServiceResult
 
     private let requirement: String?
     private let localSinks: [any LogSink]
@@ -67,16 +67,23 @@ private final class Endpoint: NSObject, ParserServiceXPC, Sendable {
 
     func cancel() { for task in tasks.withLock({ $0 }) { task.cancel() } }
 
-    func perform(_ request: Data, reply: @escaping @Sendable (Data) -> Void) {
-        let task = Task { [self] in reply(await respond(to: request)) }
+    func perform(_ request: Data, payload: Data, reply: @escaping @Sendable (Data, Data) -> Void) {
+        let task = Task { [self] in
+            let (response, pixels) = await respond(to: request, payload)
+            reply(response, pixels)
+        }
         tasks.withLock { $0.append(task) }
     }
 
-    private func respond(to message: Data) async -> Data {
+    private func respond(to message: Data, _ payload: Data) async -> (Data, Data) {
         var response = ServiceResponse()
+        var pixels = Data()
         do {
             let request = try Wire.request(message)
-            try await TraceContext.$current.withValue(request.trace) { try await handler(request, log) }
+            guard payload.count <= request.action.maximumPayloadBytes else { throw CodedError(.contentTooLarge) }
+            let result = try await TraceContext.$current.withValue(request.trace) { try await handler(request, payload, log) }
+            response = ServiceResponse(result: result)
+            pixels = result.picture?.pixels ?? Data()
         } catch is CancellationError {
             response = ServiceResponse(wasCancelled: true)
         } catch {
@@ -84,6 +91,6 @@ private final class Endpoint: NSObject, ParserServiceXPC, Sendable {
         }
         response.eventCount = sentCount()
         // An empty reply is read as SERVICE_PROTOCOL_ERROR by the client.
-        do { return try Wire.encode(response) } catch { return Data() }
+        do { return (try Wire.encode(response), pixels) } catch { return (Data(), Data()) }
     }
 }
