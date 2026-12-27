@@ -5,21 +5,30 @@
 ```
 App (menu bar, windows)
  ├─ Localization   interface texts, English and Turkish
- ├─ FileSecurity   master key, encryption
+ ├─ Capture        clipboard, exclusions, order of the checks
+ ├─ FileSecurity   master key, encryption, search for sensitive data
  ├─ ServiceBridge  XPC client ──► parser service (separate process, own sandbox)
  ├─ PeerTrust      code-signing requirement for both ends
  ├─ Observability  trace, log files, log reader
  └─ Core           error codes and shared types
 ```
 
-`Capture`, `Storage` and `Search` are added in the phases that need them. Feature modules never import each other. `App` connects them.
+`Storage` and `Search` are added in the phases that need them. Feature modules never import each other. `App` connects them.
 
 ## Rules
 
-- `Core` depends on nothing. `Observability`, `Localization` and `FileSecurity` depend only on `Core`.
-- The parser service links only `Core`, `Observability`, `PeerTrust` and `ServiceBridge`. It has no code that reads the key.
+- `Core` depends on nothing. `Observability`, `Localization` and `FileSecurity` depend only on `Core`. `Capture` uses `FileSecurity` for the checks and gets the parser and the archive as protocols.
+- The parser service links only `Core`, `Observability`, `Parsers`, `PeerTrust` and `ServiceBridge`. Only the service links `Parsers`. It has no code that reads the key.
 - Errors cross module borders only as `CodedError`. System error texts are dropped, because they may contain paths.
 - Every operation has one `traceId`. Each step is a child span with one `step.finished` event. See [logging.md](logging.md).
+
+## Way of a copy
+
+1. `CaptureController` looks at the change count of the clipboard about every 0.4 seconds.
+2. `ClipboardReader` checks marks, secure input and ignored apps, then reads one representation.
+3. Pictures, RTF and HTML go to the parser service. It returns plain pixels and text.
+4. `SensitiveScanner` checks the text. A match, an error or a timeout means: not saved.
+5. The archive receives exactly what was checked.
 
 ## Key and encryption
 
@@ -32,4 +41,4 @@ On a Mac without a Secure Enclave the keychain holds the master key itself. If e
 
 ## Checks
 
-`scripts/test.sh` runs everything: source rules, product name, unit tests, release bundle and a self-check with the real keychain, Secure Enclave and XPC service. `App --picture <settings|log> <en|tr>` in a Debug build writes a picture of a window.
+`scripts/test.sh` runs everything: source rules, product name, unit tests, release bundle and a self-check with the real keychain, Secure Enclave and XPC service. In a Debug build, `--picture <welcome|general|capture|privacy|log> <en|tr>` writes a picture of a window and `--trial` starts the app with its own empty archive, key and clipboard.

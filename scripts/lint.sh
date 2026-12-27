@@ -16,10 +16,11 @@ deny "empty catch is forbidden" 'catch[^{]*\{ *\}' "${code[@]}"
 deny "try? hides a failure" 'try\?' "${code[@]}"
 deny "launching processes is forbidden" '(^|[^A-Za-z])(Process\(|NSTask|posix_spawn|system\(|popen\()' "${code[@]}"
 deny "networking is forbidden" 'URLSession|import Network|NWConnection|CFNetwork|WKWebView|import WebKit' "${code[@]}"
-deny "only Observability may use system logging" 'Logger\(|os_log|OSLog' App Service Modules/Sources/{Core,FileSecurity,Localization,PeerTrust,ServiceBridge}
+deny "only Observability may use system logging" 'Logger\(|os_log|OSLog' App Service Modules/Sources/{Capture,Core,FileSecurity,Localization,Parsers,PeerTrust,ServiceBridge}
 deny "raw error text must not be used" 'localizedDescription' "${code[@]}"
-deny "unsafe pointers belong in FileSecurity" 'withUnsafe|Unsafe[A-Z]' App Service Modules/Sources/{Core,Localization,Observability,PeerTrust,ServiceBridge}
-deny "the service must not open the archive" 'import FileSecurity' Service Modules/Sources/{Core,Observability,PeerTrust,ServiceBridge}
+deny "unsafe pointers belong in FileSecurity" 'withUnsafe|Unsafe[A-Z]' App Service Modules/Sources/{Capture,Core,Localization,Observability,Parsers,PeerTrust,ServiceBridge}
+deny "the service must not open the archive" 'import FileSecurity' Service Modules/Sources/{Core,Observability,Parsers,PeerTrust,ServiceBridge}
+deny "only the service may parse foreign content" 'import Parsers|import Vision|NSAttributedString\((data|rtf|html)|NSImage\(data|CGImageSource' App Modules/Sources/{Capture,Core,FileSecurity,Localization,Observability,PeerTrust,ServiceBridge}
 deny "tests must not touch the real clipboard or keychain" 'NSPasteboard\.general|KeychainStore\(' Modules/Tests
 deny "tests must not be disabled" '\.disabled\(|XCTSkip|withKnownIssue' Modules/Tests
 

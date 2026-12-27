@@ -2,7 +2,7 @@
 
 Türkçe: [tr/threat-model.md](tr/threat-model.md)
 
-Status: phase 3, 2026-12-27. Controls are **planned** unless section 9 lists them as built. Section 8 lists what a throwaway probe has measured. Update this file whenever an input, permission or process is added.
+Status: phase 4, 2026-12-27. Controls are **planned** unless section 9 lists them as built. Section 8 lists what a throwaway probe has measured. Update this file whenever an input, permission or process is added.
 
 Method: STRIDE per trust boundary. NIST SSDF and OWASP ASVS are used as references; no certification or complete security is claimed.
 
@@ -188,12 +188,21 @@ macOS 27.3.1, Apple silicon, one Mac. The probe used fake data and did not read 
 | Capture exclusion | The panel was on screen but absent from screenshots taken with one capture tool; other tools were not tried |
 | Global shortcut, secure-input flag, concealed marker | Work under the sandbox |
 
-Still open: pasting after a manual grant, capture exclusion with other tools, memory use on oversized data.
+Still open: pasting after a manual grant, capture exclusion with other tools.
 
 ## 9. Built so far
 
 | Threat | Built | Checked by |
 |---|---|---|
+| T01, T02 | Marks and ignored apps are checked before content is read. Every app that was in front since the last look counts, and helpers of an ignored app count as that app | Unit tests with a private pasteboard |
+| T03, T04, T05 | Change count compared after reading; copies made during secure input, a pause or on another device are never picked up later | Unit tests |
+| T06 | Limits for each kind, at most 20 waiting copies and 100 MB. A 20 megapixel picture took 0.33 s and about 690 MB in a test process that also made the picture | Unit tests, one measurement |
+| T07 | Only types that the app itself offered are read. macOS also offers plain text made from RTF, and asking for it would parse RTF inside the app. The service accepts five picture formats, checks the pixel count before decoding, and reads RTF and HTML with small Swift readers instead of system parsers | Unit tests with damaged files, self-check with the real service |
+| T08 | Everything is off until the user decides on the first screen | Unit tests |
+| T10, T12 | Seven kinds of data and own rules; foreign digits, invisible characters and percent signs do not hide a number; own rules stop after 250 ms and then nothing is saved | Unit tests |
+| T11 | Pictures are saved only after text recognition has worked once, and any error means not saved | Unit tests, self-check with real recognition |
+| T13, T14 | Only the checked plain text goes on; the notice names the kind, the log does not | Unit tests |
+| T73 | Settings are sealed. Damage keeps capture off. Deleting the file only switches everything off. Putting back an older settings file is **not** detected | Unit tests |
 | T20 | Code-signing requirement on both ends, set per connection | Unit tests, self-check with the real service |
 | T21, T22 | Size limit, version check, time limit and cancellation for messages; service events pass a gate | Unit tests |
 | T40, T41 | AES-GCM with a new nonce, one key per purpose, place authenticated. Nothing is stored yet | Unit tests |

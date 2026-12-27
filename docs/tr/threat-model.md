@@ -2,7 +2,7 @@
 
 English: [../threat-model.md](../threat-model.md)
 
-Durum: 3. aşama, 2026-12-27. Bölüm 9'da yapıldı denmeyen önlemler **planlanmıştır**. Atılabilir denemeyle ölçülenler bölüm 8'dedir. Yeni girdi, izin veya süreç eklendiğinde bu dosya güncellenir.
+Durum: 4. aşama, 2026-12-27. Bölüm 9'da yapıldı denmeyen önlemler **planlanmıştır**. Atılabilir denemeyle ölçülenler bölüm 8'dedir. Yeni girdi, izin veya süreç eklendiğinde bu dosya güncellenir.
 
 Yöntem: her güven sınırı için STRIDE. NIST SSDF ve OWASP ASVS referans alınır; sertifika veya tam güvenlik iddiası yoktur.
 
@@ -194,6 +194,15 @@ Açık kalanlar: elle izinden sonra yapıştırma, başka araçlarla yakalamadan
 
 | Tehdit | Yapılan | Denetleyen |
 |---|---|---|
+| T01, T02 | İşaretler ve yok sayılan uygulamalar içerik okunmadan denetlenir. Son bakıştan beri öne gelen her uygulama sayılır, yok sayılan uygulamanın yardımcıları da o uygulama sayılır | Özel panoyla birim testleri |
+| T03, T04, T05 | Okumadan sonra değişim sayacı karşılaştırılır; güvenli girişte, duraklatmada veya başka cihazda yapılan kopyalar sonradan da alınmaz | Birim testleri |
+| T06 | Tür başına sınır, en çok 20 bekleyen kopya ve 100 MB. 20 megapiksellik görsel, görseli de üreten bir test sürecinde 0,33 sn ve yaklaşık 690 MB tuttu | Birim testleri, tek ölçüm |
+| T07 | Yalnızca uygulamanın kendi koyduğu türler okunur. macOS, RTF'den ürettiği düz metni de sunar ve onu istemek RTF'yi uygulamanın içinde ayrıştırırdı. Servis beş görsel biçimi kabul eder, çözmeden önce piksel sayısına bakar, RTF ve HTML'yi sistem ayrıştırıcısı yerine küçük Swift okuyucularla okur | Bozuk dosyalarla birim testleri, gerçek servisle öz denetim |
+| T08 | Kullanıcı ilk ekranda karar verene kadar her şey kapalı | Birim testleri |
+| T10, T12 | Yedi veri türü ve kullanıcı kuralları; yabancı rakamlar, görünmez karakterler ve yüzde işaretleri numarayı gizleyemez; kullanıcı kuralı 250 ms sonra durur ve o zaman hiçbir şey saklanmaz | Birim testleri |
+| T11 | Görseller ancak metin tanıma bir kez çalıştıktan sonra saklanır, her hata "saklanmadı" demektir | Birim testleri, gerçek tanımayla öz denetim |
+| T13, T14 | Yalnızca denetlenen düz metin ilerler; bildirim türü söyler, log söylemez | Birim testleri |
+| T73 | Ayarlar şifreli. Bozulursa yakalama kapalı kalır. Dosyayı silmek yalnızca her şeyi kapatır. Eski bir ayar dosyasının geri konması fark **edilmez** | Birim testleri |
 | T20 | İki uçta da kod imzası şartı, her bağlantıya ayrı | Birim testleri, gerçek servisle öz denetim |
 | T21, T22 | İletilerde boyut sınırı, sürüm denetimi, süre sınırı ve iptal; servis olayları kapıdan geçer | Birim testleri |
 | T40, T41 | Her seferinde yeni nonce ile AES-GCM, amaca göre ayrı anahtar, yer bilgisi doğrulanır. Henüz hiçbir şey saklanmıyor | Birim testleri |
