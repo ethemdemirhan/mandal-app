@@ -84,7 +84,7 @@ private func file(_ image: CGImage, _ type: String, _ properties: [CFString: Any
         let text = try TextReader.read(try PictureParser.redraw(image))
         #expect(text.contains("4111 1111 1111 1111"))
         #expect(text.replacing(" ", with: "").contains("TR330006100519786457841326"))
-        #expect(text.contains("Çağrı") && text.contains("İzmir"))
+        #expect(text.contains("Çağrı") && text.contains("İzmir"), "read as: \(text)")
         #expect(try TextReader.read(try PictureParser.redraw(try drawing([]))).isEmpty)
     }
 }
