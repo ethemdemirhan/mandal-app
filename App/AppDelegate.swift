@@ -9,6 +9,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var settingsWindow: NSWindow?
     private var logWindow: NSWindow?
     private var welcomeWindow: NSWindow?
+    private lazy var shelves = ShelfController(environment: environment)
 
     init(environment: AppEnvironment) {
         self.environment = environment
@@ -23,8 +24,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         environment.language.onChange = { [weak self] in self?.applyLanguage() }
         applyLanguage()
         watchStatus()
+        shelves.start()
         Task {
             await environment.protection.load()
+            #if DEBUG
+            await Trial.addSamples(environment)
+            #endif
             if environment.protection.state == .ready, !environment.protection.settings.hasSeenWelcome { showWelcome() }
         }
     }
@@ -54,13 +59,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         MainMenu.fillStatus(menu, environment.language.text, environment.protection, target: self)
     }
 
+    @objc func toggleShelves() { shelves.toggle() }
+
     @objc func togglePause() { environment.protection.change { $0.isPaused.toggle() } }
 
     // MARK: Windows
 
     @objc func showWelcome() {
         let window = welcomeWindow ?? makeWindow(
-            WelcomeView(language: environment.language, protection: environment.protection) { [weak self] in
+            WelcomeView(language: environment.language, protection: environment.protection, preferences: environment.preferences) { [weak self] in
                 self?.environment.protection.change { $0.hasSeenWelcome = true }
                 self?.welcomeWindow?.close()
             }, resizable: false)

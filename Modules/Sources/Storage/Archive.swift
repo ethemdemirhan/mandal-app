@@ -181,6 +181,15 @@ public actor Archive {
         })
     }
 
+    /// Undo: gives records their earlier details back. Records that are gone for good are left out.
+    public func revert(to earlier: [Record]) throws {
+        try write(earlier.filter { records[$0.id] != nil }.map { old in
+            var record = old
+            if let folder = record.folder, folders[folder] == nil { record.folder = nil }
+            return record
+        })
+    }
+
     public func deleteForever(_ ids: Set<UUID>) throws {
         let ids = ids.filter { records[$0] != nil }
         try database.transaction { for id in ids { try database.rows("DELETE FROM record WHERE id = ?", [.blob(Self.bytes(id))]) } }

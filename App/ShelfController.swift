@@ -1,0 +1,280 @@
+import AppKit
+import Core
+import Localization
+import Shelves
+import Storage
+import SwiftUI
+
+extension ItemKind {
+    static let shelfOrder: [ItemKind] = [.image, .text, .link]
+    var shelfName: TextKey { switch self { case .image: .shelfImages; case .text: .shelfTexts; case .link: .shelfLinks } }
+}
+
+/// Takes the keyboard without making this app the active one, so the user's app stays in front.
+private final class ShelfPanel: NSPanel {
+    var onKey: ((NSEvent) -> Bool)?
+    override var canBecomeKey: Bool { true }
+
+    override func sendEvent(_ event: NSEvent) {
+        if event.type == .keyDown, onKey?(event) == true { return }
+        super.sendEvent(event)
+    }
+
+    /// ⌘ combinations arrive here first.
+    override func performKeyEquivalent(with event: NSEvent) -> Bool { onKey?(event) == true || super.performKeyEquivalent(with: event) }
+}
+
+@MainActor
+@Observable
+final class ShelfModel {
+    var state = ShelfState()
+    /// The card shown large, with its full content.
+    var preview: Preview?
+    enum Preview { case text(String), picture(NSImage) }
+}
+
+/// Opens, closes and controls the shelves.
+@MainActor
+final class ShelfController: NSObject, NSWindowDelegate {
+    private let environment: AppEnvironment
+    let model = ShelfModel()
+    private let hotKey = HotKey()
+    private var panel: ShelfPanel?
+    private var edgeMonitor: Any?
+    private var edgeTimer: Task<Void, Never>?
+    private var library: LibraryModel { environment.library }
+
+    init(environment: AppEnvironment) { self.environment = environment }
+
+    func start() {
+        library.onChange = { [weak self] in self?.refresh() }
+        environment.preferences.onShortcutChange = { [weak self] in self?.registerShortcut() }
+        registerShortcut()
+        edgeMonitor = NSEvent.addGlobalMonitorForEvents(matching: .mouseMoved) { [weak self] _ in
+            MainActor.assumeIsolated { self?.pointerMoved() }
+        }
+    }
+
+    private func registerShortcut() {
+        let isFree = hotKey.use(environment.preferences.shortcut) { [weak self] in self?.toggle() }
+        environment.preferences.isShortcutTaken = !isFree
+    }
+
+    private func refresh() {
+        model.state.show(library.records, kinds: ItemKind.shelfOrder.filter(environment.preferences.shelves.contains))
+    }
+
+    // MARK: Opening
+
+    func toggle() { if panel?.isVisible == true { close() } else { open() } }
+
+    private func open() {
+        guard environment.protection.state == .ready, let screen = Self.pointerScreen() else { return }
+        refresh()
+        model.state.reset()
+        model.preview = nil
+        let panel = panel ?? makePanel()
+        self.panel = panel
+        let area = screen.visibleFrame
+        let size = NSSize(width: min(area.width - 40, 1_240), height: min(area.height - 40, 600))
+        let end = NSRect(x: area.midX - size.width / 2, y: area.maxY - size.height - 8, width: size.width, height: size.height)
+        let isCalm = NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
+        panel.setFrame(isCalm ? end : end.offsetBy(dx: 0, dy: 40), display: true)
+        panel.alphaValue = isCalm ? 1 : 0
+        panel.makeKeyAndOrderFront(nil)
+        guard !isCalm else { return }
+        NSAnimationContext.runAnimationGroup { context in
+            context.duration = 0.16
+            context.timingFunction = CAMediaTimingFunction(name: .easeOut)
+            panel.animator().setFrame(end, display: true)
+            panel.animator().alphaValue = 1
+        }
+    }
+
+    func close() {
+        model.preview = nil
+        panel?.orderOut(nil)
+    }
+
+    func windowDidResignKey(_ notification: Notification) {
+        // The menu of ⌘K also takes the keyboard for a moment.
+        if !isShowingMenu { close() }
+    }
+
+    private static func pointerScreen() -> NSScreen? {
+        NSScreen.screens.first { NSMouseInRect(NSEvent.mouseLocation, $0.frame, false) } ?? NSScreen.main
+    }
+
+    private func makePanel() -> ShelfPanel {
+        let panel = ShelfPanel(contentRect: .zero, styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: true)
+        panel.level = .popUpMenu
+        panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .stationary]
+        panel.isOpaque = false
+        panel.backgroundColor = .clear
+        panel.hasShadow = true
+        panel.hidesOnDeactivate = false
+        panel.isReleasedWhenClosed = false
+        // Asks macOS to leave the shelves out of screen sharing.
+        panel.sharingType = Self.isTrial ? .readOnly : .none
+        panel.title = Brand.name
+        panel.delegate = self
+        panel.onKey = { [weak self] in self?.handle($0) ?? false }
+        panel.contentView = NSHostingView(rootView: ShelvesView(
+            language: environment.language, library: library, model: model, copy: { [weak self] in self?.copySelection() },
+            search: { [weak self] in self?.search($0) }, menu: { [weak self] in self?.showMenu() }))
+        return panel
+    }
+
+    /// Trials can be photographed, unless `--private` asks for the real behavior.
+    private static var isTrial: Bool {
+        #if DEBUG
+        CommandLine.arguments.contains(Trial.argument) && !CommandLine.arguments.contains("--private")
+        #else
+        false
+        #endif
+    }
+
+    // MARK: Pointer at the top edge
+
+    private func pointerMoved() {
+        edgeTimer?.cancel()
+        edgeTimer = nil
+        guard environment.preferences.opensAtEdge, panel?.isVisible != true, Self.isAtEdge() else { return }
+        edgeTimer = Task { [weak self] in
+            do { try await Task.sleep(for: .milliseconds(600)) } catch { return }
+            if Self.isAtEdge(), NSEvent.pressedMouseButtons == 0 { self?.open() }
+        }
+    }
+
+    /// Not while a full-screen app hides the menu bar.
+    private static func isAtEdge() -> Bool {
+        guard let screen = pointerScreen(), screen.visibleFrame.maxY < screen.frame.maxY else { return false }
+        return NSEvent.mouseLocation.y >= screen.frame.maxY - 2
+    }
+
+    // MARK: Keyboard
+
+    /// Returns true when the key was used here. Everything else reaches the search field.
+    private func handle(_ event: NSEvent) -> Bool {
+        let flags = event.modifierFlags.intersection([.command, .option, .control, .shift])
+        if flags == .command {
+            switch event.charactersIgnoringModifiers?.lowercased() {
+            case "k": showMenu()
+            case "c": copySelection(closing: false)
+            case "z": Task { await library.undo() }
+            case "a": model.state.selectAll()
+            default: return false
+            }
+            return true
+        }
+        guard flags.isEmpty || flags == .shift else { return false }
+        let isTyping = !model.state.query.isEmpty
+        switch event.specialKey {
+        case .leftArrow?: move(.left, flags)
+        case .rightArrow?: move(.right, flags)
+        case .upArrow?: move(.up, flags)
+        case .downArrow?: move(.down, flags)
+        case .carriageReturn?, .enter?: copySelection()
+        case .delete? where !isTyping, .deleteForward? where !isTyping: trash()
+        default:
+            switch event.keyCode {
+            case 53: back()
+            case 49 where !isTyping || model.preview != nil: togglePreview()
+            default: return false
+            }
+        }
+        return true
+    }
+
+    private func move(_ direction: ShelfState.Direction, _ flags: NSEvent.ModifierFlags) {
+        model.state.move(direction, extending: flags == .shift)
+        if model.preview != nil { showPreview() }
+    }
+
+    /// Esc: closes the preview, then empties the search, then closes the shelves.
+    private func back() {
+        if model.preview != nil { model.preview = nil } else if !model.state.query.isEmpty { model.state.search("") } else { close() }
+    }
+
+    func search(_ text: String) {
+        // SwiftUI may report the same text again, for example when the field gets the focus.
+        guard text != model.state.query else { return }
+        model.preview = nil
+        model.state.search(text)
+    }
+
+    #if DEBUG
+    /// The self-check presses keys without the real keyboard.
+    var isOpen: Bool { panel?.isVisible == true }
+
+    func press(_ event: NSEvent) {
+        if event.modifierFlags.contains(.command) { _ = panel?.performKeyEquivalent(with: event) } else { panel?.sendEvent(event) }
+    }
+    #endif
+
+    // MARK: Actions
+
+    /// Not named `copy`: NSObject has a method with that name and a call would reach it instead.
+    private func copySelection(closing: Bool = true) {
+        let records = model.state.selected
+        guard !records.isEmpty else { return }
+        Task { if await library.copy(records), closing { close() } }
+    }
+
+    private func trash() {
+        let ids = model.state.selection
+        guard !ids.isEmpty else { return }
+        model.preview = nil
+        Task { await library.trash(ids) }
+    }
+
+    private func togglePreview() { if model.preview == nil { showPreview() } else { model.preview = nil } }
+
+    private func showPreview() {
+        guard let record = model.state.focused else { return }
+        Task {
+            var preview: ShelfModel.Preview?
+            if record.kind == .image {
+                if let picture = await library.picture(of: record.id) {
+                    do { preview = .picture(NSImage(cgImage: try picture.image(), size: .zero)) } catch { preview = nil }
+                }
+            } else { preview = await library.text(of: record.id).map { .text($0) } }
+            // The user may have moved on meanwhile.
+            if model.state.focus == record.id { model.preview = preview }
+        }
+    }
+
+    // MARK: Menu of ⌘K
+
+    private var isShowingMenu = false
+
+    private func showMenu() {
+        guard let view = panel?.contentView else { return }
+        let text = environment.language.text, records = model.state.selected, menu = NSMenu()
+        menu.autoenablesItems = false
+        func add(_ title: TextKey, _ action: Selector, _ isEnabled: Bool) {
+            let item = NSMenuItem(title: text(title), action: action, keyEquivalent: "")
+            item.target = self
+            item.isEnabled = isEnabled
+            menu.addItem(item)
+        }
+        add(.actionCopy, #selector(menuCopy), !records.isEmpty)
+        add(.actionPreview, #selector(menuPreview), !records.isEmpty)
+        add(!records.isEmpty && records.allSatisfy(\.isPinned) ? .actionUnpin : .actionPin, #selector(menuPin), !records.isEmpty)
+        add(.actionDelete, #selector(menuDelete), !records.isEmpty)
+        menu.addItem(.separator())
+        add(.actionSelectShelf, #selector(menuSelectAll), !records.isEmpty)
+        add(.actionUndo, #selector(menuUndo), library.canUndo)
+        isShowingMenu = true
+        menu.popUp(positioning: menu.items.first, at: NSPoint(x: view.bounds.midX - 100, y: view.isFlipped ? 60 : view.bounds.maxY - 60), in: view)
+        isShowingMenu = false
+        panel?.makeKey()
+    }
+
+    @objc private func menuCopy() { copySelection() }
+    @objc private func menuPreview() { showPreview() }
+    @objc private func menuDelete() { trash() }
+    @objc private func menuSelectAll() { model.state.selectAll() }
+    @objc private func menuUndo() { Task { await library.undo() } }
+    @objc private func menuPin() { let records = model.state.selected; Task { await library.togglePin(records) } }
+}

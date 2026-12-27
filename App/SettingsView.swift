@@ -47,6 +47,21 @@ struct SettingsView: View {
             }
         } footer: { note(text(.settingsLanguageNote)) }
         Section {
+            ForEach(ItemKind.shelfOrder, id: \.self) { kind in
+                Toggle(text(kind.shelfName), isOn: Binding { preferences.shelves.contains(kind) } set: { isOn in
+                    if isOn { preferences.shelves.insert(kind) } else { preferences.shelves.remove(kind) }
+                })
+            }
+            Picker(text(.settingsShortcut), selection: $preferences.shortcut) {
+                ForEach(Shortcut.allCases, id: \.self) { Text(verbatim: $0.label).tag($0) }
+            }
+            if preferences.isShortcutTaken { Label(text(.settingsShortcutTaken), systemImage: "exclamationmark.triangle") }
+            if NSWorkspace.shared.isVoiceOverEnabled, preferences.shortcut.collidesWithVoiceOver {
+                Label(text(.settingsShortcutVoiceOver), systemImage: "exclamationmark.triangle")
+            }
+            Toggle(text(.settingsHover), isOn: $preferences.opensAtEdge)
+        } header: { Text(verbatim: text(.settingsShelves)) }
+        Section {
             Stepper(text(.settingsLogDays, "\(preferences.logDays)"), value: $preferences.logDays, in: PreferencesModel.daysRange)
             Stepper(text(.settingsLogSize, "\(preferences.logMegabytes)"),
                     value: $preferences.logMegabytes, in: PreferencesModel.megabytesRange)

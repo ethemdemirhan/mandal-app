@@ -8,6 +8,7 @@ App (menu bar, windows)
  ├─ Capture        clipboard, exclusions, order of the checks
  ├─ FileSecurity   master key, encryption, search for sensitive data
  ├─ Storage        encrypted archive, folders, cleaning
+ ├─ Shelves        what the shelves show, focus and selection, no interface code
  ├─ ServiceBridge  XPC client ──► parser service (separate process, own sandbox)
  ├─ PeerTrust      code-signing requirement for both ends
  ├─ Observability  trace, log files, log reader
@@ -48,6 +49,12 @@ On a Mac without a Secure Enclave the keychain holds the master key itself. If e
 - Memory changes only after the disk did. A picture file without a record is removed at the next start.
 - Damaged records are hidden and counted, never deleted.
 
+## Shelves
+
+- `ShelfController` owns the panel, the global shortcut, the wait at the top edge and all keys. The panel takes the keyboard without making the app active, so the user's app stays in front.
+- `ShelfState` decides what is shown, focused and selected. `LibraryModel` changes the archive first and then reads it again. Undo puts back the earlier details of the changed records.
+- Each shelf shows at most 200 cards. Older ones are found by typing.
+
 ## Checks
 
-`scripts/test.sh` runs everything: source rules, product name, unit tests, release bundle and a self-check with the real keychain, Secure Enclave and XPC service. In a Debug build, `--picture <welcome|general|capture|privacy|log> <en|tr>` writes a picture of a window and `--trial` starts the app with its own empty archive, key and clipboard.
+`scripts/test.sh` runs everything: source rules, product name, unit tests, release bundle and a self-check with the real keychain, Secure Enclave and XPC service. In a Debug build, `--picture <welcome|general|capture|privacy|log|shelves> <en|tr>` writes a picture of a window and `--trial` starts the app with its own empty archive, key and clipboard. `--trial --samples` adds made-up copies. The self-check also presses every key of the shelves.

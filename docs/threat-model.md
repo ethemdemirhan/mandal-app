@@ -209,6 +209,8 @@ Still open: pasting after a manual grant, capture exclusion with other tools.
 | T42, T43 | Key wrapped by the Secure Enclave; a missing or damaged key is never replaced | Unit tests, self-check with the real keychain |
 | T44 | "Erase Everything" destroys the key first, then the files. Deleted database rows are overwritten (`secure_delete`); picture files are only removed, and what an SSD keeps of them stays encrypted | Unit tests, self-check |
 | T46 | Not solved: starts of texts (20,000 characters each), names, notes and tags stay in memory while the app runs, because lists and search need them | None |
+| T50 | Copies made by the app carry its own mark, so they are not saved again, and stay on this Mac (`currentHostOnly`). Dragged content is prepared in memory when another app takes it; the app writes no file. What macOS or the other app stores was not measured | Self-check |
+| T54 | The shelves ask macOS to leave them out of captures. They were open and absent from a full-screen screenshot of one capture tool. Settings and the event log are not excluded | One measurement |
 | T60, T63 | Closed vocabulary, `0600` files, limits on size and age | Unit tests |
 | T71 | No network entitlement; source and bundle checks | `scripts/lint.sh`, `scripts/verify-bundle.sh` and its own test |
 

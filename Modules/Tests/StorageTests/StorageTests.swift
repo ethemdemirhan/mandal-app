@@ -64,6 +64,18 @@ private func picture(_ text: String = "", width: Int = 800, height: Int = 500, s
         #expect(try await archive.add(text("same")).id != first.id)
     }
 
+    @Test func undoBringsBackTheOldDetails() async throws {
+        let bench = Bench(), archive = try bench.open()
+        let a = try await archive.add(text("a", date: Date(timeIntervalSinceNow: -500))), b = try await archive.add(text("b"))
+        let before = await archive.allRecords()
+        try await archive.moveToTrash([a.id, b.id])
+        try await archive.revert(to: before)
+        #expect(await archive.allRecords() == before)
+        try await archive.deleteForever([a.id])
+        try await archive.revert(to: before)
+        #expect(await archive.allRecords().map(\.id) == [b.id])
+    }
+
     @Test func nothingReadableIsOnDisk() async throws {
         let bench = Bench(), archive = try bench.open()
         let words = ["unmistakable", "com.example.editor", "secretname", "secretnote", "secrettag", "secretfolder"]

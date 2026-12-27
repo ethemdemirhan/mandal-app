@@ -1,0 +1,150 @@
+import AppKit
+import Core
+import Localization
+import Shelves
+import Storage
+import SwiftUI
+
+struct ShelvesView: View {
+    let language: LanguageModel
+    let library: LibraryModel
+    let model: ShelfModel
+    let copy: () -> Void
+    let search: (String) -> Void
+    let menu: () -> Void
+    @FocusState private var isSearching: Bool
+
+    var body: some View {
+        let text = language.text
+        VStack(spacing: 12) {
+            HStack {
+                Image(systemName: "magnifyingglass").foregroundStyle(.secondary).accessibilityHidden(true)
+                TextField(text(.shelfSearch), text: Binding { model.state.query } set: { search($0) })
+                    .textFieldStyle(.plain).font(.title3).focused($isSearching)
+                if model.state.selection.count > 1 {
+                    Text(verbatim: text(.shelfSelected, "\(model.state.selection.count)")).foregroundStyle(.secondary)
+                }
+                Button(action: menu) { Image(systemName: "ellipsis.circle") }.buttonStyle(.borderless).accessibilityLabel(text(.actionsMore))
+            }
+            ZStack {
+                shelves(text).opacity(model.preview == nil ? 1 : 0).accessibilityHidden(model.preview != nil)
+                if let preview = model.preview { large(preview) }
+            }
+            .frame(maxHeight: .infinity)
+            if let error = library.lastError { Label(text.explanation(error), systemImage: "exclamationmark.triangle") }
+            Text(verbatim: text(.shelfHint)).font(.callout).foregroundStyle(.secondary)
+        }
+        .padding(16)
+        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 18))
+        .onAppear { isSearching = true }
+        .environment(\.locale, language.selection.locale)
+    }
+
+    @ViewBuilder private func shelves(_ text: Translator) -> some View {
+        if model.state.shelves.isEmpty {
+            Text(verbatim: text(.shelfNoResults)).foregroundStyle(.secondary).frame(maxWidth: .infinity, maxHeight: .infinity)
+        } else {
+            VStack(alignment: .leading, spacing: 10) {
+                ForEach(model.state.shelves, id: \.kind) { shelf in
+                    Text(verbatim: text(shelf.kind.shelfName)).font(.headline).accessibilityAddTraits(.isHeader)
+                    if shelf.records.isEmpty {
+                        Text(verbatim: text(.shelfEmpty)).foregroundStyle(.secondary).frame(maxWidth: .infinity, minHeight: 60, alignment: .leading)
+                    } else { row(shelf.records) }
+                }
+                Spacer(minLength: 0)
+            }
+        }
+    }
+
+    private func row(_ records: [Record]) -> some View {
+        ScrollViewReader { proxy in
+            ScrollView(.horizontal, showsIndicators: false) {
+                LazyHStack(spacing: 10) {
+                    ForEach(records) { record in
+                        CardView(record: record, language: language, library: library, isFocused: model.state.focus == record.id,
+                                 isSelected: model.state.selection.contains(record.id))
+                            .onTapGesture { clicked(record.id) }
+                            .onDrag { library.dragged(record) }
+                            .accessibilityAction { model.state.select(record.id); copy() }
+                    }
+                }
+                .padding(3)
+            }
+            .frame(maxHeight: 126)
+            .onChange(of: model.state.focus) { _, focus in
+                if let focus, records.contains(where: { $0.id == focus }) { proxy.scrollTo(focus) }
+            }
+        }
+    }
+
+    /// A plain click copies. With ⌘ or ⇧ it selects.
+    private func clicked(_ id: UUID) {
+        // The keys at the moment of the click, not the ones held by now.
+        let flags = NSApp.currentEvent?.modifierFlags ?? NSEvent.modifierFlags
+        if flags.contains(.command) { model.state.toggle(id) } else if flags.contains(.shift) { model.state.extend(to: id) } else {
+            model.state.select(id)
+            copy()
+        }
+    }
+
+    @ViewBuilder private func large(_ preview: ShelfModel.Preview) -> some View {
+        switch preview {
+        case .text(let text):
+            ScrollView { Text(verbatim: String(text.prefix(100_000))).textSelection(.enabled).frame(maxWidth: .infinity, alignment: .leading).padding() }
+        case .picture(let image): Image(nsImage: image).resizable().scaledToFit().frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
+    }
+}
+
+private struct CardView: View {
+    let record: Record
+    let language: LanguageModel
+    let library: LibraryModel
+    let isFocused: Bool
+    let isSelected: Bool
+    @State private var image: NSImage?
+
+    var body: some View {
+        content
+            .frame(width: 176, height: 118, alignment: .topLeading)
+            .background(.background.opacity(0.7), in: shape)
+            .clipShape(shape)
+            .overlay { shape.strokeBorder(isSelected ? Color.accentColor : .primary.opacity(0.12), lineWidth: isFocused ? 3 : isSelected ? 2 : 1) }
+            .overlay(alignment: .topTrailing) {
+                if record.isPinned { Image(systemName: "pin.fill").font(.caption).padding(6).accessibilityHidden(true) }
+            }
+            .contentShape(shape)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(label)
+            .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
+    }
+
+    private var shape: RoundedRectangle { RoundedRectangle(cornerRadius: 10) }
+
+    @ViewBuilder private var content: some View {
+        if record.kind == .image {
+            Group {
+                if let image { Image(nsImage: image).resizable().scaledToFit() } else { Color.clear }
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .task(id: record.id) { image = await library.thumbnail(of: record.id) }
+        } else {
+            VStack(alignment: .leading, spacing: 4) {
+                if !record.name.isEmpty { Text(verbatim: record.name).font(.callout.bold()).lineLimit(1) }
+                if record.kind == .link { Text(verbatim: host).font(.callout.bold()).lineLimit(1) }
+                Text(verbatim: String(record.excerpt.prefix(300))).font(.callout).lineLimit(record.kind == .link ? 3 : 6)
+            }
+            .padding(10)
+            .padding(.trailing, record.isPinned ? 10 : 0)
+        }
+    }
+
+    /// The real host, so a long address cannot hide where it leads.
+    private var host: String { URLComponents(string: record.excerpt)?.host ?? "" }
+
+    private var label: String {
+        let text = language.text, start = record.name.isEmpty ? String(record.excerpt.prefix(200)) : record.name
+        let main = record.kind == .image ? text(.shelfPictureOf, start) : "\(text(record.kind.name)), \(start)"
+        return record.isPinned ? "\(text(.shelfPinned)), \(main)" : main
+    }
+}

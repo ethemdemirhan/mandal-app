@@ -28,7 +28,9 @@ final class ProtectionModel {
     @ObservationIgnored private let gate: ArchiveGate
     @ObservationIgnored private var cleaner: Task<Void, Never>?
     /// Nil while the archive is closed.
-    private(set) var archive: Archive?
+    private(set) var archive: Archive? { didSet { onArchiveChange?() } }
+    /// The lists read the archive again after this.
+    @ObservationIgnored var onArchiveChange: (() -> Void)?
 
     init(key: MasterKey, folder: URL, gate: ArchiveGate, capture: CaptureController, log: EventLog) {
         self.key = key
@@ -93,17 +95,17 @@ final class ProtectionModel {
     @discardableResult
     func perform<Value: Sendable>(_ step: LogStep, _ body: @Sendable () async throws -> Value) async -> Result<Value, CodedError> {
         let trace = TraceContext.root(), start = ContinuousClock.now
-        log.emit(.archiveChangeStarted, .archive, trace: trace)
+        log.emit(.archiveAccessStarted, .archive, trace: trace)
         do {
             let value = try await TraceContext.$current.withValue(trace) { try await log.span(step, .archive, body) }
-            log.emit(.archiveChangeCompleted, .archive, trace: trace, fields: LogFields(durationMs: milliseconds(since: start)))
+            log.emit(.archiveAccessCompleted, .archive, trace: trace, fields: LogFields(durationMs: milliseconds(since: start)))
             return .success(value)
         } catch is CancellationError {
-            log.emit(.archiveChangeCancelled, .archive, trace: trace, fields: LogFields(durationMs: milliseconds(since: start)))
+            log.emit(.archiveAccessCancelled, .archive, trace: trace, fields: LogFields(durationMs: milliseconds(since: start)))
             return .failure(CodedError(.internalError))
         } catch {
             let error = error as? CodedError ?? CodedError(.internalError)
-            log.emit(.archiveChangeFailed, .archive, trace: trace,
+            log.emit(.archiveAccessFailed, .archive, trace: trace,
                      fields: LogFields(errorCode: error.code, durationMs: milliseconds(since: start)))
             return .failure(error)
         }
@@ -116,6 +118,7 @@ final class ProtectionModel {
                 if let self, let archive {
                     let days = settings.retentionDays
                     await perform(.archiveClean) { _ = try await archive.clean(days) }
+                    onArchiveChange?()
                 }
                 do { try await Task.sleep(for: .seconds(3_600), tolerance: .seconds(300)) } catch { return }
             }
@@ -205,6 +208,7 @@ struct ServiceParser: ContentParser {
 
 /// Passes checked content on to the archive that is open at that moment.
 final class ArchiveGate: CaptureArchive {
+    private let onSave: @Sendable () -> Void
     private let archive = OSAllocatedUnfairLock<Archive?>(initialState: nil)
 
     func use(_ archive: Archive?) { self.archive.withLock { $0 = archive } }
@@ -212,5 +216,8 @@ final class ArchiveGate: CaptureArchive {
     func save(_ item: CapturedItem) async throws {
         guard let archive = archive.withLock({ $0 }) else { throw CodedError(.archiveDamaged) }
         try await archive.add(item)
+        onSave()
     }
+
+    init(onSave: @escaping @Sendable () -> Void) { self.onSave = onSave }
 }

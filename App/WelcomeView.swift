@@ -1,3 +1,4 @@
+import AppKit
 import Capture
 import Core
 import Localization
@@ -7,6 +8,7 @@ import SwiftUI
 struct WelcomeView: View {
     let language: LanguageModel
     let protection: ProtectionModel
+    @Bindable var preferences: PreferencesModel
     let done: () -> Void
 
     var body: some View {
@@ -15,6 +17,12 @@ struct WelcomeView: View {
             Text(verbatim: text(.welcomeTitle)).font(.title2.bold()).accessibilityAddTraits(.isHeader)
             Text(verbatim: text(.welcomeIntro, Brand.name))
             KindToggles(language: language, protection: protection)
+            if NSWorkspace.shared.isVoiceOverEnabled {
+                Label(text(.settingsShortcutVoiceOver), systemImage: "keyboard")
+                Picker(text(.settingsShortcut), selection: $preferences.shortcut) {
+                    ForEach(Shortcut.allCases.filter { !$0.collidesWithVoiceOver }, id: \.self) { Text(verbatim: $0.label).tag($0) }
+                }
+            }
             Label(text(.welcomeLocal), systemImage: "lock")
             Label(text(.welcomeChecks), systemImage: "eye.slash")
             HStack {

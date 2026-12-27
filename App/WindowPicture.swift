@@ -1,11 +1,13 @@
 #if DEBUG
 import AppKit
+import Core
 import FileSecurity
 import Localization
 import Observability
+import Shelves
 import SwiftUI
 
-/// Debug builds only: `--picture <welcome|general|capture|privacy|log> <en|tr>` writes a PNG of the window's content to standard output,
+/// Debug builds only: `--picture <welcome|general|capture|privacy|log|shelves> <en|tr>` writes a PNG of the window's content to standard output,
 /// so its look can be reviewed without the screen. Uses made-up events and separate settings.
 enum WindowPicture {
     static let argument = "--picture"
@@ -33,7 +35,7 @@ enum WindowPicture {
                 environment.protection.change { $0.customRules = ["PROJECT-[0-9]+"] }
                 if options[0] == "welcome" {
                     content = NSHostingView(rootView: WelcomeView(
-                        language: environment.language, protection: environment.protection) {}.background(.windowBackground))
+                        language: environment.language, protection: environment.protection, preferences: environment.preferences) {}.background(.windowBackground))
                 } else {
                     content = NSHostingView(rootView: SettingsView(
                         language: environment.language, preferences: environment.preferences, protection: environment.protection,
@@ -49,6 +51,17 @@ enum WindowPicture {
                 await model.load()
                 content = NSHostingView(rootView: LogView(
                     language: environment.language, model: model).background(.windowBackground))
+            case "shelves":
+                await environment.protection.load()
+                try MasterKey(store: KeychainStore(service: key, account: "master-key")).destroy()
+                guard let archive = environment.protection.archive else { return 1 }
+                try await Samples.add(to: archive)
+                await environment.library.reload()
+                let model = ShelfModel()
+                model.state.show(environment.library.records, kinds: ItemKind.shelfOrder)
+                content = NSHostingView(rootView: ShelvesView(
+                    language: environment.language, library: environment.library, model: model, copy: {}, search: { _ in }, menu: {})
+                    .frame(width: 1_240, height: 600).background(.windowBackground))
             default: return 2
             }
             let window = NSWindow(

@@ -8,6 +8,7 @@ App (menü çubuğu, pencereler)
  ├─ Capture        pano, dışlamalar, denetim sırası
  ├─ FileSecurity   ana anahtar, şifreleme, hassas veri arama
  ├─ Storage        şifreli arşiv, klasörler, temizlik
+ ├─ Shelves        raflarda ne göründüğü, odak ve seçim, arayüz kodu yok
  ├─ ServiceBridge  XPC istemcisi ──► ayrıştırma servisi (ayrı süreç, ayrı sandbox)
  ├─ PeerTrust      iki uç için kod imzası şartı
  ├─ Observability  trace, log dosyaları, log okuyucu
@@ -48,6 +49,12 @@ Secure Enclave'i olmayan Mac'te keychain ana anahtarın kendisini tutar. Şifrel
 - Bellek ancak disk değiştikten sonra değişir. Kaydı olmayan görsel dosyası sonraki açılışta silinir.
 - Bozuk kayıtlar gizlenir ve sayılır, asla silinmez.
 
+## Raflar
+
+- `ShelfController` paneli, genel kısayolu, üst kenarda beklemeyi ve bütün tuşları yönetir. Panel, uygulamayı öne geçirmeden klavyeyi alır; kullanıcının uygulaması önde kalır.
+- `ShelfState` neyin göründüğüne, odağa ve seçime karar verir. `LibraryModel` önce arşivi değiştirir, sonra yeniden okur. Geri alma, değişen kayıtların önceki ayrıntılarını geri koyar.
+- Her raf en fazla 200 kart gösterir. Daha eskiler yazarak bulunur.
+
 ## Denetimler
 
-`scripts/test.sh` hepsini çalıştırır: kaynak kuralları, ürün adı, birim testleri, yayın paketi ve gerçek keychain, Secure Enclave ve XPC servisiyle öz denetim. Debug derlemesinde `--picture <welcome|general|capture|privacy|log> <en|tr>` bir pencerenin resmini yazar, `--trial` uygulamayı kendi boş arşivi, anahtarı ve panosuyla başlatır.
+`scripts/test.sh` hepsini çalıştırır: kaynak kuralları, ürün adı, birim testleri, yayın paketi ve gerçek keychain, Secure Enclave ve XPC servisiyle öz denetim. Debug derlemesinde `--picture <welcome|general|capture|privacy|log|shelves> <en|tr>` bir pencerenin resmini yazar, `--trial` uygulamayı kendi boş arşivi, anahtarı ve panosuyla başlatır. `--trial --samples` uydurma kopyalar ekler. Öz denetim rafların bütün tuşlarına da basar.

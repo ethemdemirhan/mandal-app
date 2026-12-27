@@ -1,3 +1,4 @@
+import Core
 import Foundation
 import Observability
 import Observation
@@ -13,6 +14,12 @@ final class PreferencesModel {
 
     var logDays: Int { didSet { if logDays != oldValue { store() } } }
     var logMegabytes: Int { didSet { if logMegabytes != oldValue { store() } } }
+    var shelves: Set<ItemKind> { didSet { if shelves != oldValue { store() } } }
+    var shortcut: Shortcut { didSet { if shortcut != oldValue { store(); onShortcutChange?() } } }
+    var opensAtEdge: Bool { didSet { if opensAtEdge != oldValue { store() } } }
+    /// Set by the owner of the shortcut when macOS refuses it.
+    var isShortcutTaken = false
+    @ObservationIgnored var onShortcutChange: (() -> Void)?
     @ObservationIgnored private let defaults: UserDefaults
     @ObservationIgnored private let sink: FileLogSink
     @ObservationIgnored private let log: EventLog
@@ -25,6 +32,9 @@ final class PreferencesModel {
         logDays = Self.value(defaults, Self.daysKey, in: Self.daysRange) ?? standard.retentionDays
         logMegabytes = Self.value(defaults, Self.megabytesKey, in: Self.megabytesRange)
             ?? standard.maximumFileBytes / 1_000_000
+        shelves = Set((defaults.stringArray(forKey: "shelves") ?? ItemKind.allCases.map(\.rawValue)).compactMap(ItemKind.init))
+        shortcut = defaults.string(forKey: "shortcut").flatMap(Shortcut.init) ?? .controlOptionV
+        opensAtEdge = defaults.object(forKey: "opensAtEdge") as? Bool ?? true
         apply()
     }
 
@@ -40,6 +50,9 @@ final class PreferencesModel {
     private func store() {
         defaults.set(logDays, forKey: Self.daysKey)
         defaults.set(logMegabytes, forKey: Self.megabytesKey)
+        defaults.set(shelves.map(\.rawValue).sorted(), forKey: "shelves")
+        defaults.set(shortcut.rawValue, forKey: "shortcut")
+        defaults.set(opensAtEdge, forKey: "opensAtEdge")
         apply()
         log.emit(.logPolicyChanged, .app, trace: nil)
     }

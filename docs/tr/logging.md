@@ -36,7 +36,7 @@ Her metin değeri kapalı bir enum'dan gelir (`Vocabulary.swift`, `ErrorCode.swi
 |---|---|---|
 | `app.started` | INFO | Uygulama başladı |
 | `settings.language_changed` | INFO | Arayüz dili değişti |
-| `settings.log_changed` | INFO | Günlük boyutu veya saklama süresi değişti |
+| `settings.preferences_changed` | INFO | Günlük, raf veya kısayol ayarları değişti |
 | `settings.security_changed` | INFO | Korumalı ayarlar değişti |
 | `capture.started` | INFO | Panoda yeni içerik görüldü |
 | `capture.completed` | INFO | Pano içeriği işlendi. `result` saklanıp saklanmadığını söyler |
@@ -53,10 +53,10 @@ Her metin değeri kapalı bir enum'dan gelir (`Vocabulary.swift`, `ErrorCode.swi
 | `settings_load.failed` | ERROR | Korumalı ayarlar kullanılamadı, yakalama kapalı kalıyor |
 | `settings_load.cancelled` | INFO | Korumalı ayarların yüklenmesi iptal edildi |
 | `archive.records_damaged` | WARN | Bazı kayıtlar çözülemedi ve gizlendi. `recordCount` sayısıdır |
-| `archive_change.started` | INFO | Arşivde bir değişiklik başladı |
-| `archive_change.completed` | INFO | Arşivdeki değişiklik tamamlandı |
-| `archive_change.failed` | ERROR | Arşivdeki değişiklik başarısız |
-| `archive_change.cancelled` | INFO | Arşivdeki değişiklik iptal edildi |
+| `archive_access.started` | INFO | Arşivle ilgili bir iş başladı |
+| `archive_access.completed` | INFO | Arşivle ilgili iş tamamlandı |
+| `archive_access.failed` | ERROR | Arşivle ilgili iş başarısız |
+| `archive_access.cancelled` | INFO | Arşivle ilgili iş iptal edildi |
 | `check.started` | INFO | Öz denetim başladı (yalnızca Debug derlemesi) |
 | `check.completed` | INFO | Öz denetim tamamlandı |
 | `check.failed` | ERROR | Öz denetim başarısız, nedeni `errorCode` içinde |

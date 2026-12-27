@@ -209,6 +209,8 @@ Açık kalanlar: elle izinden sonra yapıştırma, başka araçlarla yakalamadan
 | T42, T43 | Anahtar Secure Enclave ile sarılı; kayıp veya bozuk anahtarın yerine yenisi konmaz | Birim testleri, gerçek keychain ile öz denetim |
 | T44 | "Her Şeyi Sil" önce anahtarı, sonra dosyaları yok eder. Silinen veritabanı satırlarının üzerine yazılır (`secure_delete`); görsel dosyaları yalnızca silinir, SSD'de kalabilecek izleri şifrelidir | Birim testleri, öz denetim |
 | T46 | Çözülmedi: metinlerin başı (her biri 20.000 karakter), adlar, notlar ve etiketler uygulama çalışırken bellekte durur, çünkü listeler ve arama bunlara muhtaç | Yok |
+| T50 | Uygulamanın yaptığı kopyalar kendi işaretini taşır, bu yüzden yeniden saklanmaz ve bu Mac'te kalır (`currentHostOnly`). Sürüklenen içerik, başka uygulama aldığı anda bellekte hazırlanır; uygulama dosya yazmaz. macOS'in veya diğer uygulamanın ne sakladığı ölçülmedi | Öz denetim |
+| T54 | Raflar macOS'ten yakalamaların dışında tutulmasını ister. Açık oldukları halde bir yakalama aracının tam ekran görüntüsünde yer almadılar. Ayarlar ve olay günlüğü bunun dışında değildir | Tek ölçüm |
 | T60, T63 | Kapalı sözlük, `0600` dosyalar, boyut ve yaş sınırı | Birim testleri |
 | T71 | Ağ entitlement'ı yok; kaynak ve paket denetimi | `scripts/lint.sh`, `scripts/verify-bundle.sh` ve onun testi |
 

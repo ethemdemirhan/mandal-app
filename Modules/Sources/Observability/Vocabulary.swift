@@ -114,7 +114,7 @@ public enum SizeBucket: String, Sendable, Codable, CaseIterable {
 public enum EventName: String, Sendable, Codable, CaseIterable {
     case appStarted = "app.started"
     case languageChanged = "settings.language_changed"
-    case logPolicyChanged = "settings.log_changed"
+    case logPolicyChanged = "settings.preferences_changed"
     case securitySettingsChanged = "settings.security_changed"
     case captureStarted = "capture.started"
     case captureCompleted = "capture.completed"
@@ -131,10 +131,10 @@ public enum EventName: String, Sendable, Codable, CaseIterable {
     case settingsLoadFailed = "settings_load.failed"
     case settingsLoadCancelled = "settings_load.cancelled"
     case recordsDamaged = "archive.records_damaged"
-    case archiveChangeStarted = "archive_change.started"
-    case archiveChangeCompleted = "archive_change.completed"
-    case archiveChangeFailed = "archive_change.failed"
-    case archiveChangeCancelled = "archive_change.cancelled"
+    case archiveAccessStarted = "archive_access.started"
+    case archiveAccessCompleted = "archive_access.completed"
+    case archiveAccessFailed = "archive_access.failed"
+    case archiveAccessCancelled = "archive_access.cancelled"
     case checkStarted = "check.started"
     case checkCompleted = "check.completed"
     case checkFailed = "check.failed"
@@ -145,7 +145,7 @@ public enum EventName: String, Sendable, Codable, CaseIterable {
 
     public var level: LogLevel {
         switch self {
-        case .checkFailed, .captureFailed, .ocrPrepareFailed, .settingsLoadFailed, .archiveChangeFailed: .error
+        case .checkFailed, .captureFailed, .ocrPrepareFailed, .settingsLoadFailed, .archiveAccessFailed: .error
         case .recordsDropped, .recordsDamaged, .serviceEventRejected: .warn
         default: .info
         }
@@ -155,7 +155,7 @@ public enum EventName: String, Sendable, Codable, CaseIterable {
         switch self {
         case .appStarted: "Application started"
         case .languageChanged: "Interface language was changed"
-        case .logPolicyChanged: "Size or storage time of the log was changed"
+        case .logPolicyChanged: "Log, shelf or shortcut settings were changed"
         case .securitySettingsChanged: "Protected settings were changed"
         case .captureStarted: "New clipboard content was noticed"
         case .captureCompleted: "Clipboard content was handled"
@@ -172,10 +172,10 @@ public enum EventName: String, Sendable, Codable, CaseIterable {
         case .settingsLoadFailed: "Protected settings could not be used, so capture stays off"
         case .settingsLoadCancelled: "Loading of protected settings was cancelled"
         case .recordsDamaged: "Some records could not be decrypted and are hidden. recordCount is their number"
-        case .archiveChangeStarted: "A change of the archive started"
-        case .archiveChangeCompleted: "A change of the archive is complete"
-        case .archiveChangeFailed: "A change of the archive failed"
-        case .archiveChangeCancelled: "A change of the archive was cancelled"
+        case .archiveAccessStarted: "Work with the archive started"
+        case .archiveAccessCompleted: "Work with the archive is complete"
+        case .archiveAccessFailed: "Work with the archive failed"
+        case .archiveAccessCancelled: "Work with the archive was cancelled"
         case .checkStarted: "Self check started"
         case .checkCompleted: "Self check completed"
         case .checkFailed: "Self check failed"

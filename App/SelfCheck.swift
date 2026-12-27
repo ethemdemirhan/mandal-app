@@ -124,6 +124,90 @@ enum SelfCheck {
             guard capture.lastNotice == expected else { throw CodedError(.internalError) }
         }
         try await checkArchive(protection)
+        try await checkShelves(environment, board)
+    }
+
+    /// Presses every key of the shelves and looks at what happened, with made-up copies.
+    @MainActor
+    private static func checkShelves(_ environment: AppEnvironment, _ board: NSPasteboard) async throws {
+        guard let archive = environment.protection.archive else { throw CodedError(.archiveDamaged) }
+        try await Samples.add(to: archive)
+        await environment.library.reload()
+        let library = environment.library, total = library.records.count
+        let shelves = ShelfController(environment: environment), model = shelves.model
+
+        func press(_ code: UInt16, _ characters: String, _ flags: NSEvent.ModifierFlags = []) throws {
+            guard let event = NSEvent.keyEvent(
+                with: .keyDown, location: .zero, modifierFlags: flags, timestamp: 0, windowNumber: 0, context: nil,
+                characters: characters, charactersIgnoringModifiers: characters, isARepeat: false, keyCode: code) else {
+                throw CodedError(.internalError)
+            }
+            shelves.press(event)
+        }
+        func expect(_ step: Int, _ condition: () -> Bool) async throws {
+            for _ in 0..<40 where !condition() { try await Task.sleep(for: .milliseconds(50)) }
+            guard condition() else {
+                try FileHandle.standardError.write(contentsOf: Data("shelves: step \(step) failed\n".utf8))
+                throw CodedError(.internalError)
+            }
+        }
+        let right = "\u{F703}", down = "\u{F701}"
+        shelves.toggle()
+        try await expect(1) { shelves.isOpen && model.state.focused != nil }
+        let first = model.state.focus
+        try press(124, right)
+        try await expect(2) { model.state.focus != first }
+        try press(125, down)
+        try await expect(3) { model.state.focused?.kind == .link }
+        try press(49, " ")
+        try await expect(4) { model.preview != nil }
+        try press(53, "\u{1B}")
+        try await expect(5) { model.preview == nil && shelves.isOpen }
+        try press(49, " ")
+        try await expect(6) { model.preview != nil }
+        shelves.search("isparta")
+        try await expect(7) { model.preview == nil && model.state.selected.count == 1 }
+        try press(53, "\u{1B}")
+        try await expect(8) { model.state.query.isEmpty && shelves.isOpen }
+        try press(0, "a", .command)
+        try await expect(9) { model.state.selected.count > 1 }
+        let deleted = model.state.selected.count
+        try press(51, "\u{7F}")
+        try await expect(10) { library.records.filter { $0.trashedAt == nil }.count == total - deleted }
+        try press(6, "z", .command)
+        try await expect(11) { library.records.filter { $0.trashedAt == nil }.count == total }
+        shelves.search("isparta")
+        guard let expected = model.state.focused?.excerpt else { throw CodedError(.recordMissing) }
+        try press(8, "c", .command)
+        try await expect(12) { board.string(forType: .string) == expected && shelves.isOpen }
+        board.clearContents()
+        try press(36, "\r")
+        try await expect(13) { !shelves.isOpen && board.string(forType: .string) == expected }
+        // Its own copy must not come back as a new record.
+        try await Task.sleep(for: .seconds(1))
+        let isMarked = board.types?.contains(ClipboardReader.ownMark) == true
+        try await expect(14) { isMarked && library.records.count == total }
+        shelves.toggle()
+        try await expect(15) { shelves.isOpen && model.state.query.isEmpty }
+        try press(53, "\u{1B}")
+        try await expect(16) { !shelves.isOpen }
+
+        for (kind, type) in [(ItemKind.text, "public.utf8-plain-text"), (.image, "public.png")] {
+            guard let record = library.records.first(where: { $0.kind == kind }) else { throw CodedError(.recordMissing) }
+            let data = try await dragged(library.dragged(record), type)
+            let isRight = kind == .image ? NSBitmapImageRep(data: data) != nil : String(decoding: data, as: UTF8.self).hasPrefix(record.excerpt)
+            guard isRight else { throw CodedError(.recordDamaged) }
+        }
+    }
+
+    /// What another app receives when a card is dropped on it.
+    @MainActor
+    private static func dragged(_ provider: NSItemProvider, _ type: String) async throws -> Data {
+        try await withCheckedThrowingContinuation { continuation in
+            _ = provider.loadDataRepresentation(forTypeIdentifier: type) { data, error in
+                if let data { continuation.resume(returning: data) } else { continuation.resume(throwing: error ?? CodedError(.recordMissing)) }
+            }
+        }
     }
 
     /// Opens the archive again, as after a restart, and then erases everything.

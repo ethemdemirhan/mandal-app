@@ -37,6 +37,10 @@ enum MainMenu {
     /// Called each time the menu opens, so it always shows the current state.
     static func fillStatus(_ menu: NSMenu, _ text: Translator, _ protection: ProtectionModel, target: AppDelegate) {
         menu.removeAllItems()
+        if protection.state == .ready {
+            menu.addItem(item(text(.menuShelves), #selector(AppDelegate.toggleShelves), target: target))
+            menu.addItem(.separator())
+        }
         var lines = [text.status(protection)]
         switch protection.capture.reading {
         case .preparing: lines.append(text(.statusReadingPreparing))

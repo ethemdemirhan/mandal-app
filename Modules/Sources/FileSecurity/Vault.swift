@@ -55,3 +55,8 @@ public struct Vault: Sendable {
         } catch { throw CodedError(.recordDamaged) }
     }
 }
+
+extension Vault {
+    /// A vault whose key exists only in memory. For tests and trials: nothing sealed with it can be opened later.
+    public static func temporary() -> Vault { Vault(key: SymmetricKey(size: .bits256)) }
+}

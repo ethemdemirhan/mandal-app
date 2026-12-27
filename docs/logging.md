@@ -36,7 +36,7 @@ Every text value comes from a closed enum (`Vocabulary.swift`, `ErrorCode.swift`
 |---|---|---|
 | `app.started` | INFO | Application started |
 | `settings.language_changed` | INFO | Interface language was changed |
-| `settings.log_changed` | INFO | Size or storage time of the log was changed |
+| `settings.preferences_changed` | INFO | Log, shelf or shortcut settings were changed |
 | `settings.security_changed` | INFO | Protected settings were changed |
 | `capture.started` | INFO | New clipboard content was noticed |
 | `capture.completed` | INFO | Clipboard content was handled |
@@ -53,10 +53,10 @@ Every text value comes from a closed enum (`Vocabulary.swift`, `ErrorCode.swift`
 | `settings_load.failed` | ERROR | Protected settings could not be used, so capture stays off |
 | `settings_load.cancelled` | INFO | Loading of protected settings was cancelled |
 | `archive.records_damaged` | WARN | Some records could not be decrypted and are hidden. recordCount is their number |
-| `archive_change.started` | INFO | A change of the archive started |
-| `archive_change.completed` | INFO | A change of the archive is complete |
-| `archive_change.failed` | ERROR | A change of the archive failed |
-| `archive_change.cancelled` | INFO | A change of the archive was cancelled |
+| `archive_access.started` | INFO | Work with the archive started |
+| `archive_access.completed` | INFO | Work with the archive is complete |
+| `archive_access.failed` | ERROR | Work with the archive failed |
+| `archive_access.cancelled` | INFO | Work with the archive was cancelled |
 | `check.started` | INFO | Self check started |
 | `check.completed` | INFO | Self check completed |
 | `check.failed` | ERROR | Self check failed |

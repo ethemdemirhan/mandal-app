@@ -16,13 +16,13 @@ deny "empty catch is forbidden" 'catch[^{]*\{ *\}' "${code[@]}"
 deny "try? hides a failure" 'try\?' "${code[@]}"
 deny "launching processes is forbidden" '(^|[^A-Za-z])(Process\(|NSTask|posix_spawn|system\(|popen\()' "${code[@]}"
 deny "networking is forbidden" 'URLSession|import Network|NWConnection|CFNetwork|WKWebView|import WebKit' "${code[@]}"
-deny "only Observability may use system logging" 'Logger\(|os_log|OSLog' App Service Modules/Sources/{Capture,Core,FileSecurity,Localization,Parsers,PeerTrust,ServiceBridge,Storage}
+deny "only Observability may use system logging" 'Logger\(|os_log|OSLog' App Service Modules/Sources/{Capture,Core,FileSecurity,Localization,Parsers,PeerTrust,ServiceBridge,Shelves,Storage}
 deny "raw error text must not be used" 'localizedDescription' "${code[@]}"
-deny "unsafe pointers belong in FileSecurity and Storage/Database.swift" 'withUnsafe|Unsafe[A-Z]' App Service Modules/Sources/{Capture,Core,Localization,Observability,Parsers,PeerTrust,ServiceBridge}
+deny "unsafe pointers belong in FileSecurity and Storage/Database.swift" 'withUnsafe|Unsafe[A-Z]' App Service Modules/Sources/{Capture,Core,Localization,Observability,Parsers,PeerTrust,ServiceBridge,Shelves}
 if grep -lE 'withUnsafe|Unsafe[A-Z]' Modules/Sources/Storage/*.swift | grep -v /Database.swift; then
   echo "FAIL: only Database.swift may use unsafe pointers in Storage"; failures=$((failures + 1)); fi
 deny "the service must not open the archive" 'import (FileSecurity|Storage)' Service Modules/Sources/{Core,Observability,Parsers,PeerTrust,ServiceBridge}
-deny "only the service may parse foreign content" 'import Parsers|import Vision|NSAttributedString\((data|rtf|html)|NSImage\(data|CGImageSource' App Modules/Sources/{Capture,Core,FileSecurity,Localization,Observability,PeerTrust,ServiceBridge,Storage}
+deny "only the service may parse foreign content" 'import Parsers|import Vision|NSAttributedString\((data|rtf|html)|NSImage\(data|CGImageSource' App Modules/Sources/{Capture,Core,FileSecurity,Localization,Observability,PeerTrust,ServiceBridge,Shelves,Storage}
 deny "tests must not touch the real clipboard or keychain" 'NSPasteboard\.general|KeychainStore\(' Modules/Tests
 deny "tests must not be disabled" '\.disabled\(|XCTSkip|withKnownIssue' Modules/Tests
 
