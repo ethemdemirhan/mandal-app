@@ -46,6 +46,31 @@ enum Trial {
         do { try FileHandle.standardError.write(contentsOf: Data(lines.utf8)) } catch { exit(1) }
     }
 
+    /// `--accessory --front` runs without a Dock icon, like the real app, and writes whether each window came to the front.
+    /// The second time another app takes over right away, as after Touch ID.
+    static func checkFront(_ windows: [(name: String, show: () -> Void)]) async {
+        guard CommandLine.arguments.contains(argument), CommandLine.arguments.contains("--front") else { return }
+        do {
+            for (name, show) in windows {
+                for isInterrupted in [false, true] {
+                    let other = NSWorkspace.shared.runningApplications.first { $0.bundleIdentifier == "com.apple.finder" }
+                    other?.activate(from: .current)
+                    NSApp.deactivate()
+                    try await Task.sleep(for: .milliseconds(700))
+                    let before = NSApp.isActive
+                    show()
+                    try await Task.sleep(for: .milliseconds(80))
+                    if isInterrupted { other?.activate(from: .current) }
+                    try await Task.sleep(for: .milliseconds(120))
+                    let during = NSApp.isActive
+                    try await Task.sleep(for: .milliseconds(900))
+                    let line = "\(name) interrupted \(isInterrupted): before \(before), during \(during), after \(NSApp.isActive), key \(NSApp.keyWindow != nil)\n"
+                    try FileHandle.standardError.write(contentsOf: Data(line.utf8))
+                }
+            }
+        } catch { exit(1) }
+    }
+
     static func places() -> AppEnvironment.Places {
         let folder = FileManager.default.temporaryDirectory.appending(path: "Trial")
         let service = "\(Brand.identifier).trial"

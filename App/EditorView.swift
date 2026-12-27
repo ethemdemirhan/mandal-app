@@ -258,8 +258,7 @@ final class EditorWindows: NSObject, NSWindowDelegate {
         window.canUndo = { model.markup.canUndo }
         window.center()
         models[window] = model
-        NSApp.activate()
-        window.makeKeyAndOrderFront(nil)
+        window.showInFront()
     }
 
     func windowShouldClose(_ sender: NSWindow) -> Bool {

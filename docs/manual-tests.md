@@ -129,4 +129,6 @@ Write down the number of the test and what you saw, with the text of any error w
 | Problem | State |
 |---|---|
 | Preparation: the first window did not come to the front. With Stage Manager macOS put it at the side | Fixed, tried on screen |
-| 1: after Touch ID the shelves opened and closed at once | Fixed, step added to the self-check. To be tried again with real Touch ID |
+| 1: after Touch ID the shelves opened and closed at once | Fixed, tried with real Touch ID |
+| 2: with the lock on, the Library opened behind another app | Fixed, measured with `--accessory --front`. To be tried again with real Touch ID |
+| Switches in Settings that were on looked grey, as if off, until a click | Fixed, same cause: the app did not become active |

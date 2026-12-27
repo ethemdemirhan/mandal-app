@@ -28,7 +28,7 @@ if let index = CommandLine.arguments.firstIndex(of: WindowPicture.argument) {
 }
 #endif
 #if DEBUG
-let isTrial = CommandLine.arguments.contains(Trial.argument)
+let isTrial = CommandLine.arguments.contains(Trial.argument) && !CommandLine.arguments.contains("--accessory")
 #else
 let isTrial = false
 #endif

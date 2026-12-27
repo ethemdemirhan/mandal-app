@@ -42,6 +42,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             #if DEBUG
             await Trial.addSamples(environment)
             await Trial.measure(shelves, environment)
+            await Trial.checkFront([("settings", showSettings), ("library", showLibrary)])
             #endif
             if environment.protection.state == .ready, !environment.protection.settings.hasSeenWelcome { showWelcome() }
         }
@@ -85,11 +86,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
                 self?.welcomeWindow?.close()
             }, resizable: false)
         welcomeWindow = window
-        // At the first start macOS may not let the app come to the front. Then the window would be behind others or at the side.
-        window.level = .floating
-        window.collectionBehavior = .moveToActiveSpace
         present(window, title: Brand.name)
-        window.orderFrontRegardless()
     }
 
     /// The app keeps living in the menu bar.
@@ -157,7 +154,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     private func present(_ window: NSWindow, title: String) {
         window.title = title
-        NSApp.activate()
-        window.makeKeyAndOrderFront(nil)
+        window.showInFront()
     }
 }

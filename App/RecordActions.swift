@@ -28,7 +28,7 @@ final class RecordActions {
         alert.addButton(withTitle: language.text(.actionSave))
         alert.addButton(withTitle: language.text(.actionCancel))
         alert.window.initialFirstResponder = field
-        NSApp.activate()
+        NSApp.activate(ignoringOtherApps: true)
         guard alert.runModal() == .alertFirstButtonReturn else { return nil }
         let answer = field.stringValue.trimmingCharacters(in: .whitespacesAndNewlines)
         return answer.isEmpty ? nil : answer
@@ -44,7 +44,7 @@ final class RecordActions {
         // Return must not delete anything for good.
         button.keyEquivalent = ""
         alert.addButton(withTitle: language.text(.actionCancel)).keyEquivalent = "\u{1B}"
-        NSApp.activate()
+        NSApp.activate(ignoringOtherApps: true)
         return alert.runModal() == .alertFirstButtonReturn
     }
 
@@ -110,7 +110,7 @@ final class RecordActions {
         panel.canCreateDirectories = true
         panel.message = language.text(.exportMessage, "\(records.count)")
         panel.prompt = language.text(.actionExport)
-        NSApp.activate()
+        NSApp.activate(ignoringOtherApps: true)
         guard panel.runModal() == .OK, let folder = panel.url else { return }
         let text = language.text
         let fallback = Dictionary(uniqueKeysWithValues: ItemKind.allCases.map { ($0, text($0.name)) })

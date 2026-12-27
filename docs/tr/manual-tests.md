@@ -136,4 +136,6 @@ Deneme numarasını ve ne gördüğünü yaz, örneğin "4: görsel masaüstüne
 | Hata | Durum |
 |---|---|
 | Hazırlık: ilk pencere öne gelmedi. macOS onu Stage Manager'da kenara koyuyordu | Düzeltildi, ekranda denendi |
-| 1: Touch ID onayından sonra raflar açılıp hemen kapanıyordu | Düzeltildi, öz denetime adım eklendi. Gerçek Touch ID ile yeniden denenecek |
+| 1: Touch ID onayından sonra raflar açılıp hemen kapanıyordu | Düzeltildi, gerçek Touch ID ile denendi |
+| 2: kilit açıkken Kitaplık başka uygulamanın arkasında açılıyordu | Düzeltildi, `--accessory --front` ile ölçüldü. Gerçek Touch ID ile yeniden denenecek |
+| Ayarlar'daki açık anahtarlar tıklanana kadar kapalı gibi gri duruyordu | Düzeltildi, aynı sebep: uygulama etkin olmuyordu |
