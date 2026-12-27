@@ -12,9 +12,9 @@ let package = Package(
     name: "Modules",
     platforms: [.macOS(.v14)],
     products: [
-        .library(name: "AppModules", targets: ["Core", "FileSecurity", "Localization", "Observability", "PeerTrust", "ServiceBridge"]),
+        .library(name: "AppModules", targets: ["Capture", "Core", "FileSecurity", "Localization", "Observability", "PeerTrust", "ServiceBridge"]),
         // The parser service must never contain the code that opens the archive.
-        .library(name: "ServiceModules", targets: ["Core", "Observability", "PeerTrust", "ServiceBridge"]),
+        .library(name: "ServiceModules", targets: ["Core", "Observability", "Parsers", "PeerTrust", "ServiceBridge"]),
     ],
     targets: [
         .target(name: "Core", swiftSettings: strict),
@@ -24,6 +24,11 @@ let package = Package(
         // Not called "Security": that name belongs to Apple's framework.
         .target(name: "FileSecurity", dependencies: ["Core"], swiftSettings: strict),
         .target(name: "ServiceBridge", dependencies: ["Core", "Observability"], swiftSettings: strict),
+        .target(name: "Capture", dependencies: ["Core", "FileSecurity", "Observability"], swiftSettings: strict),
+        // Only the service links this: it touches data that others made.
+        .target(name: "Parsers", dependencies: ["Core"], swiftSettings: strict),
+        .testTarget(name: "CaptureTests", dependencies: ["Capture", "Core", "FileSecurity", "Observability"], swiftSettings: strict),
+        .testTarget(name: "ParsersTests", dependencies: ["Core", "Parsers"], swiftSettings: strict),
         .testTarget(name: "ObservabilityTests", dependencies: ["Core", "Observability"], swiftSettings: strict),
         .testTarget(name: "LocalizationTests", dependencies: ["Core", "Localization"], swiftSettings: strict),
         .testTarget(name: "FileSecurityTests", dependencies: ["Core", "FileSecurity", "PeerTrust"], swiftSettings: strict),
