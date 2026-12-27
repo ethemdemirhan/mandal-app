@@ -42,6 +42,8 @@ public final class CaptureController {
     public private(set) var reading = ReadingState.off
     public private(set) var isSecureInput = false
     public private(set) var lastNotice: Notice?
+    public enum FolderState: Sendable { case off, watching, failed }
+    public private(set) var folderState = FolderState.off
 
     public var isWatching: Bool { settings.map { !$0.isPaused && !$0.enabledKinds.isEmpty } ?? false }
 
@@ -56,6 +58,10 @@ public final class CaptureController {
     @ObservationIgnored private var worker: Task<Void, Never>?
     @ObservationIgnored private var watcher: Task<Void, Never>?
     @ObservationIgnored private var preparation: Task<Void, Never>?
+    @ObservationIgnored private var screenshots: (watcher: ScreenshotWatcher, bookmark: Data)?
+    /// Apps that were in front lately. A screenshot reaches its folder several seconds after it was taken.
+    @ObservationIgnored private var recentApps: [(time: ContinuousClock.Instant, apps: Set<String>)] = []
+    private static let screenshotDelay = Duration.seconds(15)
 
     public init(
         reader: ClipboardReader, parser: any ContentParser, archive: any CaptureArchive, log: EventLog,
@@ -87,9 +93,13 @@ public final class CaptureController {
             log.emit(.capturePaused, .capture, trace: nil)
         }
         updateReading()
+        updateFolder()
     }
 
     public func stop() {
+        screenshots?.watcher.stop()
+        screenshots = nil
+        folderState = .off
         watcher?.cancel()
         watcher = nil
         preparation?.cancel()
@@ -97,6 +107,7 @@ public final class CaptureController {
         if reading == .preparing { reading = .off }
         stopWork()
         settings = nil
+        scanner = nil
     }
 
     private func startWatching() {
@@ -114,6 +125,7 @@ public final class CaptureController {
     func look() {
         let moment = moment()
         if isSecureInput != moment.isSecureInput { isSecureInput = moment.isSecureInput }
+        noteApps(moment.apps)
         guard isWatching, let settings else { return }
         let count = reader.changeCount
         guard count != seenCount else { return }
@@ -122,17 +134,68 @@ public final class CaptureController {
         log.emit(.captureStarted, .capture, trace: trace)
         do {
             let content = try reader.read(settings, moment)
-            let job = Job(content: content, app: moment.frontmost, date: Date(), trace: trace, start: start)
-            if content.kind == .image, reading != .ready { throw SkippedError(.ocrNotReady, kind: .image) }
-            guard waiting.count < Self.maximumWaiting,
-                  waiting.reduce(content.byteCount, { $0 + $1.content.byteCount }) <= Self.maximumWaitingBytes else {
-                throw SkippedError(.busy, kind: content.kind)
-            }
-            waiting.append(job)
-            startWork()
+            try enqueue(Job(content: content, app: moment.frontmost, date: Date(), trace: trace, start: start))
         } catch {
             finish(error, trace: trace, start: start, fields: LogFields())
         }
+    }
+
+    private func enqueue(_ job: Job) throws {
+        if job.content.kind == .image, reading != .ready { throw SkippedError(.ocrNotReady, kind: .image) }
+        guard waiting.count < Self.maximumWaiting,
+              waiting.reduce(job.content.byteCount, { $0 + $1.content.byteCount }) <= Self.maximumWaitingBytes else {
+            throw SkippedError(.busy, kind: job.content.kind)
+        }
+        waiting.append(job)
+        startWork()
+    }
+
+    // MARK: Screenshots
+
+    private func noteApps(_ apps: Set<String>) {
+        let now = ContinuousClock.now
+        recentApps.removeAll { now - $0.time > Self.screenshotDelay }
+        if recentApps.last?.apps != apps { recentApps.append((now, apps)) } else { recentApps[recentApps.count - 1].time = now }
+    }
+
+    private func updateFolder() {
+        let wanted = isWatching && settings?.enabledKinds.contains(.image) == true ? settings?.screenshotFolder : nil
+        guard wanted != screenshots?.bookmark || folderState == .failed else { return }
+        screenshots?.watcher.stop()
+        screenshots = nil
+        folderState = .off
+        guard let wanted else { return }
+        do {
+            screenshots = (try ScreenshotWatcher(bookmark: wanted) { [weak self] in self?.take($0) }, wanted)
+            folderState = .watching
+        } catch { folderState = .failed }
+    }
+
+    /// A screenshot follows the same rules as a copied picture.
+    func take(_ result: ScreenshotWatcher.Result) {
+        let trace = TraceContext.root(), start = ContinuousClock.now
+        log.emit(.captureStarted, .capture, trace: trace)
+        do {
+            guard isWatching, let settings, settings.enabledKinds.contains(.image) else { throw SkippedError(.kindOff, kind: .image) }
+            let data = switch result {
+            case .picture(let data): data
+            case .failed(let code): throw CodedError(code)
+            }
+            if isSecureInput { throw SkippedError(.secureInput, kind: .image) }
+            if recentApps.contains(where: { $0.apps.contains(where: settings.excludes) }) { throw SkippedError(.excludedApp, kind: .image) }
+            try enqueue(Job(content: .picture(data), app: nil, date: Date(), trace: trace, start: start))
+        } catch {
+            finish(error, trace: trace, start: start, fields: LogFields())
+        }
+    }
+
+    // MARK: Edited pictures
+
+    /// The user asked for this one, so it is also saved while capture is off. The checks are the same.
+    public func saveEdited(_ data: Data) async -> Notice {
+        let job = Job(content: .picture(data), app: nil, date: Date(), trace: TraceContext.root(), start: ContinuousClock.now)
+        log.emit(.captureStarted, .capture, trace: job.trace)
+        return await handle(job)
     }
 
     // MARK: Checking
@@ -152,25 +215,29 @@ public final class CaptureController {
         waiting = []
     }
 
-    private func handle(_ job: Job) async {
+    @discardableResult
+    private func handle(_ job: Job) async -> Notice {
         guard let scanner else { return finish(CodedError(.internalError), trace: job.trace, start: job.start, fields: job.fields) }
         do {
             let result = try await TraceContext.$current.withValue(job.trace) {
                 try await Self.check(job, scanner, parser, archive, log)
             }
             var fields = job.fields
+            let notice: Notice
             switch result {
             case nil:
                 fields.result = .stored
-                note(.saved(job.content.kind))
+                notice = .saved(job.content.kind)
             case let kind?:
                 fields.result = .skipped
                 fields.reason = .sensitive
-                note(.sensitive(kind))
+                notice = .sensitive(kind)
             }
+            note(notice)
             fields.durationMs = milliseconds(since: job.start)
             log.emit(.captureCompleted, .capture, trace: job.trace, fields: fields)
-        } catch { finish(error, trace: job.trace, start: job.start, fields: job.fields) }
+            return notice
+        } catch { return finish(error, trace: job.trace, start: job.start, fields: job.fields) }
     }
 
     /// Returns the kind of sensitive data that kept the content from being saved.
@@ -198,7 +265,8 @@ public final class CaptureController {
         return nil
     }
 
-    private func finish(_ error: any Error, trace: TraceContext, start: ContinuousClock.Instant, fields: LogFields) {
+    @discardableResult
+    private func finish(_ error: any Error, trace: TraceContext, start: ContinuousClock.Instant, fields: LogFields) -> Notice {
         var fields = fields
         fields.durationMs = milliseconds(since: start)
         switch error {
@@ -208,13 +276,16 @@ public final class CaptureController {
             fields.reason = skip.reason
             if skip.reason != .ownContent { note(.skipped(skip.reason)) }
             log.emit(.captureCompleted, .capture, trace: trace, fields: fields)
+            return .skipped(skip.reason)
         case is CancellationError:
             log.emit(.captureCancelled, .capture, trace: trace, fields: fields)
+            return .failed(.internalError)
         default:
             let code = (error as? CodedError)?.code ?? .internalError
             fields.errorCode = code
             note(.failed(code))
             log.emit(.captureFailed, .capture, trace: trace, fields: fields)
+            return .failed(code)
         }
     }
 

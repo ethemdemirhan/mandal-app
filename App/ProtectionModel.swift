@@ -153,6 +153,8 @@ final class ProtectionModel {
         }
     }
 
+    func report(_ code: ErrorCode) { changeError = code }
+
     func resetSettings() async {
         do { try store.delete() } catch {
             state = .failed((error as? CodedError)?.code ?? .internalError)

@@ -22,6 +22,7 @@ struct LibraryView: View {
     let actions: RecordActions
     let preferences: PreferencesModel
     let results: SearchModel
+    let edit: (Record) -> Void
     @FocusState private var isGridFocused: Bool
 
     var body: some View {
@@ -87,9 +88,18 @@ struct LibraryView: View {
     // MARK: Filters
 
     private func bar(_ text: Translator) -> some View {
+        VStack(spacing: 8) {
+            HStack(spacing: 8) {
+                TextField(text(.librarySearch), text: $model.state.query).textFieldStyle(.roundedBorder)
+                SearchModePicker(text: text, preferences: preferences, results: results)
+            }
+            filters(text)
+        }
+        .labelsHidden()
+    }
+
+    private func filters(_ text: Translator) -> some View {
         HStack(spacing: 8) {
-            TextField(text(.librarySearch), text: $model.state.query).textFieldStyle(.roundedBorder).frame(minWidth: 90)
-            SearchModePicker(text: text, preferences: preferences, results: results)
             Picker(text(.libraryKind), selection: $model.state.kind) {
                 Text(verbatim: text(.libraryAnyKind)).tag(ItemKind?.none)
                 ForEach(ItemKind.shelfOrder, id: \.self) { Text(verbatim: text($0.shelfName)).tag(Optional($0)) }
@@ -105,11 +115,11 @@ struct LibraryView: View {
                 Image(systemName: "square.grid.2x2").accessibilityLabel(text(.libraryGrid)).tag(false)
                 Image(systemName: "list.bullet").accessibilityLabel(text(.libraryList)).tag(true)
             }
-            .pickerStyle(.segmented)
+            .pickerStyle(.segmented).fixedSize()
+            Spacer(minLength: 0)
             Menu { menu(text, model.state.selected) } label: { Image(systemName: "ellipsis.circle") }
                 .accessibilityLabel(text(.actionsMore)).fixedSize()
         }
-        .labelsHidden()
     }
 
     // MARK: Records
@@ -139,7 +149,7 @@ struct LibraryView: View {
         }
         .onDeleteCommand { delete(model.state.selected) }
         .onCommand(#selector(NSText.copy(_:))) { copy(model.state.selected) }
-        .onCommand(Selector(("undo:"))) { undo() }
+        .onCommand(.undoCommand) { undo() }
     }
 
     private func grid(_ text: Translator) -> some View {
@@ -178,7 +188,7 @@ struct LibraryView: View {
             .onDeleteCommand { delete(model.state.selected) }
             .onCommand(#selector(NSText.copy(_:))) { copy(model.state.selected) }
             .onCommand(#selector(NSText.selectAll(_:))) { model.state.selectAll() }
-            .onCommand(Selector(("undo:"))) { undo() }
+            .onCommand(.undoCommand) { undo() }
         }
     }
 
@@ -228,6 +238,7 @@ struct LibraryView: View {
                     Divider()
                     Button(text(.tagNew)) { actions.newTag(for: ids) }
                 }
+                if records.count == 1, let record = records.first, record.kind == .image { Button(text(.actionMarkUp)) { edit(record) } }
                 Button(text(.actionExportFiles)) { actions.export(records) }
                 Button(text(.actionDelete)) { delete(records) }
             }

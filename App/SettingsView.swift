@@ -111,6 +111,13 @@ struct SettingsView: View {
         }
         .disabled(protection.state != .ready)
         Section {
+            LabeledContent(folderText(text)) {
+                if protection.settings.screenshotFolder != nil { Button(text(.screenshotsStop)) { protection.change { $0.screenshotFolder = nil } } }
+                Button(text(.screenshotsChoose), action: chooseFolder)
+            }
+        } header: { Text(verbatim: text(.screenshotsTitle)) } footer: { note(text(.screenshotsNote)) }
+        .disabled(protection.state != .ready)
+        Section {
             ForEach(ItemKind.allCases, id: \.self) { kind in
                 Picker(text(kind.name), selection: Binding { protection.settings.retentionDays[kind] ?? 7 } set: { days in
                     protection.change { $0.retentionDays[kind] = days }
@@ -122,6 +129,27 @@ struct SettingsView: View {
             }
         } header: { Text(verbatim: text(.retentionTitle)) } footer: { note(text(.retentionNote, "\(Archive.trashDays)")) }
         .disabled(protection.state != .ready)
+    }
+
+    private func folderText(_ text: Translator) -> String {
+        guard let bookmark = protection.settings.screenshotFolder else { return text(.screenshotsOff) }
+        switch protection.capture.folderState {
+        case .failed: return text(.screenshotsFailed)
+        case .off: return text(.screenshotsWaiting)
+        case .watching: return text(.screenshotsOn, ScreenshotFolder.name(bookmark))
+        }
+    }
+
+    private func chooseFolder() {
+        let panel = NSOpenPanel()
+        panel.canChooseFiles = false
+        panel.canChooseDirectories = true
+        panel.message = language.text(.screenshotsMessage)
+        guard panel.runModal() == .OK, let url = panel.url else { return }
+        do {
+            let bookmark = try ScreenshotFolder.bookmark(url)
+            protection.change { $0.screenshotFolder = bookmark }
+        } catch { protection.report(.fileReadFailed) }
     }
 
     /// Also there when the archive cannot be opened: then it is the only way to start again.

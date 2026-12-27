@@ -10,6 +10,7 @@ App (menu bar, windows)
  ├─ Storage        encrypted archive, folders, cleaning
  ├─ Search         words with typing mistakes, exact text, regular expressions
  ├─ Shelves        what shelves and Library show, filters, selection, export names; no interface code
+ ├─ Markup         drawing on pictures and cropping
  ├─ ServiceBridge  XPC client ──► parser service (separate process, own sandbox)
  ├─ PeerTrust      code-signing requirement for both ends
  ├─ Observability  trace, log files, log reader
@@ -32,6 +33,8 @@ Feature modules never import each other. `App` connects them.
 3. Pictures, RTF and HTML go to the parser service. It returns plain pixels and text.
 4. `SensitiveScanner` checks the text. A match, an error or a timeout means: not saved.
 5. The archive receives exactly what was checked.
+
+Screenshots from the chosen folder (`ScreenshotWatcher`) and pictures from the editor join at step 3. The editor saves a new record; the original stays.
 
 ## Key and encryption
 

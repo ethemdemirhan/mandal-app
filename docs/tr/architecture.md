@@ -10,6 +10,7 @@ App (menü çubuğu, pencereler)
  ├─ Storage        şifreli arşiv, klasörler, temizlik
  ├─ Search         yazım hatalı kelimeler, tam metin, düzenli ifadeler
  ├─ Shelves        raflarda ve Kitaplık'ta ne göründüğü, süzgeçler, seçim, dışa aktarma adları; arayüz kodu yok
+ ├─ Markup         görsele çizme ve kırpma
  ├─ ServiceBridge  XPC istemcisi ──► ayrıştırma servisi (ayrı süreç, ayrı sandbox)
  ├─ PeerTrust      iki uç için kod imzası şartı
  ├─ Observability  trace, log dosyaları, log okuyucu
@@ -32,6 +33,8 @@ App (menü çubuğu, pencereler)
 3. Görsel, RTF ve HTML ayrıştırma servisine gider. Servis düz piksel ve metin döndürür.
 4. `SensitiveScanner` metni denetler. Eşleşme, hata veya süre aşımı "saklanmadı" demektir.
 5. Arşiv tam olarak denetleneni alır.
+
+Seçilen klasördeki ekran görüntüleri (`ScreenshotWatcher`) ve düzenleyiciden gelen görseller 3. adımda katılır. Düzenleyici yeni kayıt oluşturur, orijinal kalır.
 
 ## Anahtar ve şifreleme
 

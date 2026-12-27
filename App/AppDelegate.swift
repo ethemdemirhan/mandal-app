@@ -12,6 +12,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private let libraryModel = LibraryWindowModel()
     private lazy var librarySearch = SearchModel(library: environment.library, preferences: environment.preferences, log: environment.log)
     private var welcomeWindow: NSWindow?
+    private lazy var editors = EditorWindows(environment: environment)
     private lazy var shelves = ShelfController(environment: environment)
 
     init(environment: AppEnvironment) {
@@ -28,6 +29,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         applyLanguage()
         watchStatus()
         shelves.onLibrary = { [weak self] in self?.showLibrary() }
+        shelves.onEdit = { [weak self] in self?.editors.open($0) }
         shelves.start()
         Task {
             await environment.protection.load()
@@ -94,7 +96,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let actions = RecordActions(library: environment.library, language: environment.language)
         let window = libraryWindow ?? makeWindow(
             LibraryView(language: environment.language, library: environment.library, model: libraryModel, actions: actions,
-                        preferences: environment.preferences, results: librarySearch), resizable: true,
+                        preferences: environment.preferences, results: librarySearch, edit: { [weak self] in self?.editors.open($0) }), resizable: true,
             size: NSSize(width: 1_180, height: 680))
         window.sharingType = ShelfController.sharing
         libraryWindow = window

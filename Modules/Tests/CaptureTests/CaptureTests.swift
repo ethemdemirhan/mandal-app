@@ -361,3 +361,70 @@ private let string = NSPasteboard.PasteboardType.string.rawValue
         #expect(settings.excludes("com.apple.Passwords"))
     }
 }
+
+@MainActor
+@Suite struct ScreenshotAndEditTests {
+    private func take(_ bench: Bench, _ result: ScreenshotWatcher.Result = .picture(Data("p".utf8))) async throws -> LogFields {
+        let before = bench.ends.count
+        bench.controller.take(result)
+        try await bench.wait { bench.ends.count > before }
+        return try #require(bench.ends.last).fields
+    }
+
+    private func bench(_ change: (inout CaptureSettings) -> Void = { _ in }) async throws -> Bench {
+        let bench = try Bench(change)
+        if bench.controller.isWatching, bench.controller.settings?.enabledKinds.contains(.image) == true { try await bench.wait { bench.controller.reading == .ready } }
+        return bench
+    }
+
+    @Test func screenshotsAreCheckedLikeCopies() async throws {
+        let bench = try await bench()
+        bench.parser.set(text: "hello")
+        #expect(try await take(bench).result == .stored)
+        bench.parser.set(text: "4111 1111 1111 1111")
+        #expect(try await take(bench).reason == .sensitive)
+        bench.parser.set(error: .ocrFailed)
+        #expect(try await take(bench).errorCode == .ocrFailed)
+        #expect(try await take(bench, .failed(.contentTooLarge)).errorCode == .contentTooLarge)
+        #expect(bench.archive.items.map(\.text) == ["hello"])
+    }
+
+    @Test func screenshotsFollowTheExclusions() async throws {
+        let bench = try await bench { $0.excludedApps = ["com.example.vault"] }
+        bench.moment = CaptureMoment(apps: ["com.example.vault"], frontmost: "com.example.vault", isSecureInput: false)
+        bench.controller.look()
+        // The app is no longer in front when the file arrives.
+        bench.moment = CaptureMoment(apps: ["com.example.editor"], frontmost: "com.example.editor", isSecureInput: false)
+        bench.controller.look()
+        #expect(try await take(bench).reason == .excludedApp)
+        let secure = try await self.bench()
+        secure.moment = CaptureMoment(apps: [], frontmost: nil, isSecureInput: true)
+        secure.controller.look()
+        #expect(try await take(secure).reason == .secureInput)
+        #expect(try await take(try await self.bench { $0.enabledKinds = [.text] }).reason == .kindOff)
+        #expect(try await take(try await self.bench { $0.isPaused = true }).reason == .kindOff)
+        #expect(bench.archive.items.isEmpty && secure.archive.items.isEmpty)
+    }
+
+    @Test func editedPicturesAreSavedWhileCaptureIsOffButStillChecked() async throws {
+        let bench = try await bench { $0.enabledKinds = [] }
+        bench.parser.set(text: "note")
+        #expect(await bench.controller.saveEdited(Data("p".utf8)) == .saved(.image))
+        bench.parser.set(text: "4111 1111 1111 1111")
+        #expect(await bench.controller.saveEdited(Data("p".utf8)) == .sensitive(.card))
+        bench.parser.set(error: .serviceTimeout)
+        #expect(await bench.controller.saveEdited(Data("p".utf8)) == .failed(.serviceTimeout))
+        #expect(bench.archive.items.count == 1 && bench.ends.count == 3)
+        bench.controller.stop()
+        bench.parser.set(text: "note")
+        #expect(await bench.controller.saveEdited(Data("p".utf8)) == .failed(.internalError))
+        #expect(bench.archive.items.count == 1)
+    }
+
+    @Test func aBrokenFolderPermissionIsShown() async throws {
+        let bench = try await bench { $0.screenshotFolder = Data("not a bookmark".utf8) }
+        #expect(bench.controller.folderState == .failed)
+        try bench.controller.apply(CaptureSettings())
+        #expect(bench.controller.folderState == .off)
+    }
+}

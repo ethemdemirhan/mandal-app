@@ -6,6 +6,7 @@ import ImageIO
 import Core
 import FileSecurity
 import Localization
+import Markup
 import Observability
 import ServiceBridge
 import Storage
@@ -200,6 +201,31 @@ enum SelfCheck {
             guard isRight else { throw CodedError(.recordDamaged) }
         }
         try await checkExport(library)
+        try await checkEditor(environment, expect)
+    }
+
+    /// Draws on a picture, undoes it with the menu command and saves the result as a new record.
+    @MainActor
+    private static func checkEditor(_ environment: AppEnvironment, _ expect: (Int, () -> Bool) async throws -> Void) async throws {
+        let library = environment.library, editors = EditorWindows(environment: environment), total = library.records.count
+        guard let record = library.records.first(where: { $0.kind == .image }), let original = await library.picture(of: record.id) else {
+            throw CodedError(.recordMissing)
+        }
+        editors.open(record)
+        try await expect(17) { editors.models.count == 1 }
+        guard let (window, model) = editors.models.first else { throw CodedError(.internalError) }
+        let corner = CGPoint(x: original.width / 2, y: original.height / 2)
+        model.markup.add(Mark(.cover(.zero, corner), .red))
+        model.markup.crop(from: .zero, to: corner)
+        // The menu asks first whether the command is possible, and only then sends it.
+        let undo = NSMenuItem(title: "", action: .undoCommand, keyEquivalent: "")
+        if window.validateMenuItem(undo) { _ = window.tryToPerform(.undoCommand, with: nil) }
+        try await expect(18) { model.markup.crop == nil && model.markup.marks.count == 1 }
+        await model.save()
+        try await expect(19) { library.records.count == total + 1 && editors.models.isEmpty }
+        guard let result = library.records.first(where: { $0.kind == .image }), result.id != record.id,
+              let edited = await library.picture(of: result.id), edited.pixels.prefix(4) == Data([0, 0, 0, 255]), edited != original,
+              await library.picture(of: record.id) == original else { throw CodedError(.recordDamaged) }
     }
 
     /// Exports twice into the same folder: everything arrives readable and nothing is overwritten.

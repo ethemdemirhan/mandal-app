@@ -14,7 +14,7 @@ enum MainMenu {
                 item(text(.menuQuit, Brand.name), #selector(NSApplication.terminate(_:)), "q"),
             ]),
             menu(text(.menuEdit), [
-                item(text(.menuUndo), Selector(("undo:")), "z"),
+                item(text(.menuUndo), .undoCommand, "z"),
                 item(text(.menuRedo), Selector(("redo:")), "z", [.command, .shift]),
                 .separator(),
                 item(text(.menuCut), #selector(NSText.cut(_:)), "x"),
@@ -23,6 +23,8 @@ enum MainMenu {
                 item(text(.menuSelectAll), #selector(NSText.selectAll(_:)), "a"),
             ]),
             menu(text(.menuWindow), [
+                item(text(.menuLibrary), #selector(AppDelegate.showLibrary), target: target),
+                .separator(),
                 item(text(.menuMinimize), #selector(NSWindow.performMiniaturize(_:)), "m"),
                 item(text(.menuCloseWindow), #selector(NSWindow.performClose(_:)), "w"),
             ]),

@@ -54,6 +54,8 @@ final class LibraryModel {
         onChange?()
     }
 
+    func report(_ code: ErrorCode) { lastError = code }
+
     // MARK: Changing
 
     /// `ids` are the records that Undo brings back to how they are now.

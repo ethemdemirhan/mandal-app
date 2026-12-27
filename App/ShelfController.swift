@@ -43,6 +43,7 @@ final class ShelfController: NSObject, NSWindowDelegate {
     private var panel: ShelfPanel?
     private lazy var actions = RecordActions(library: environment.library, language: environment.language)
     var onLibrary: (() -> Void)?
+    var onEdit: ((Record) -> Void)?
     private var edgeMonitor: Any?
     private var edgeTimer: Task<Void, Never>?
     private var library: LibraryModel { environment.library }
@@ -288,6 +289,7 @@ final class ShelfController: NSObject, NSWindowDelegate {
             item.isEnabled = !records.isEmpty
             menu.addItem(item)
         }
+        if records.count == 1, records[0].kind == .image { add(.actionMarkUp, #selector(menuMarkUp), true) }
         let ids = Set(records.map(\.id)), actions = actions
         var library = LibraryState()
         library.show(self.library.records, folders: self.library.folders)
@@ -309,6 +311,12 @@ final class ShelfController: NSObject, NSWindowDelegate {
         menu.popUp(positioning: menu.items.first, at: NSPoint(x: view.bounds.midX - 100, y: view.isFlipped ? 60 : view.bounds.maxY - 60), in: view)
         isShowingMenu = false
         panel?.makeKey()
+    }
+
+    @objc private func menuMarkUp() {
+        guard let record = model.state.focused else { return }
+        close()
+        onEdit?(record)
     }
 
     @objc private func menuLibrary() {

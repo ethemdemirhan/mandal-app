@@ -34,7 +34,7 @@ final class RecordActions {
         return answer.isEmpty ? nil : answer
     }
 
-    private func confirm(_ title: String, _ detail: TextKey, _ action: TextKey) -> Bool {
+    func confirm(_ title: String, _ detail: TextKey, _ action: TextKey) -> Bool {
         let alert = NSAlert()
         alert.alertStyle = .warning
         alert.messageText = title

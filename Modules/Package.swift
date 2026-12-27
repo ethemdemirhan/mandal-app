@@ -12,7 +12,7 @@ let package = Package(
     name: "Modules",
     platforms: [.macOS(.v14)],
     products: [
-        .library(name: "AppModules", targets: ["Capture", "Core", "FileSecurity", "Localization", "Observability", "PeerTrust", "Search", "ServiceBridge", "Shelves", "Storage"]),
+        .library(name: "AppModules", targets: ["Capture", "Core", "FileSecurity", "Localization", "Markup", "Observability", "PeerTrust", "Search", "ServiceBridge", "Shelves", "Storage"]),
         // The parser service must never contain the code that opens the archive.
         .library(name: "ServiceModules", targets: ["Core", "Observability", "Parsers", "PeerTrust", "ServiceBridge"]),
     ],
@@ -30,6 +30,8 @@ let package = Package(
         .target(name: "Storage", dependencies: ["Core", "FileSecurity", "Observability"], swiftSettings: strict),
         .target(name: "Search", dependencies: ["Core", "FileSecurity"], swiftSettings: strict),
         .testTarget(name: "SearchTests", dependencies: ["Core", "Search"], swiftSettings: strict),
+        .target(name: "Markup", dependencies: ["Core", "Storage"], swiftSettings: strict),
+        .testTarget(name: "MarkupTests", dependencies: ["Core", "Markup"], swiftSettings: strict),
         .target(name: "Shelves", dependencies: ["Core", "Storage"], swiftSettings: strict),
         .testTarget(name: "ShelvesTests", dependencies: ["Core", "FileSecurity", "Shelves", "Storage"], swiftSettings: strict),
         .testTarget(name: "StorageTests", dependencies: ["Core", "FileSecurity", "Observability", "Storage"], swiftSettings: strict),
