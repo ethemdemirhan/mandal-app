@@ -16,6 +16,9 @@ struct ShelvesView: View {
     let search: (String) -> Void
     let menu: () -> Void
     @FocusState private var isSearching: Bool
+    @Environment(\.accessibilityReduceTransparency) private var isReducing
+    /// Only the lines and the cards are in front of the desktop.
+    private var isClear: Bool { preferences.hasClearShelves && !isReducing }
 
     var body: some View {
         let text = language.text
@@ -30,30 +33,33 @@ struct ShelvesView: View {
                 }
                 Button(action: menu) { Image(systemName: "ellipsis.circle") }.buttonStyle(.borderless).accessibilityLabel(text(.actionsMore))
             }
+            .modifier(Plate(isOn: isClear))
             ZStack {
                 shelves(text).opacity(model.preview == nil ? 1 : 0).accessibilityHidden(model.preview != nil)
-                if let preview = model.preview { large(preview) }
+                if let preview = model.preview { large(preview).background(isClear ? AnyShapeStyle(.regularMaterial) : AnyShapeStyle(.clear), in: RoundedRectangle(cornerRadius: 14)) }
             }
             .frame(maxHeight: .infinity)
-            if let message = text(results.error) { Label(message, systemImage: "exclamationmark.triangle") }
-            if let error = library.lastError { Label(text.explanation(error), systemImage: "exclamationmark.triangle") }
-            Text(verbatim: text(.shelfHint)).font(.callout).foregroundStyle(.secondary)
+            if let message = text(results.error) { Label(message, systemImage: "exclamationmark.triangle").modifier(Plate(isOn: isClear)) }
+            if let error = library.lastError { Label(text.explanation(error), systemImage: "exclamationmark.triangle").modifier(Plate(isOn: isClear)) }
+            Text(verbatim: text(.shelfHint)).font(.callout).foregroundStyle(.secondary).modifier(Plate(isOn: isClear))
         }
         .padding(16)
-        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 18))
+        .background {
+            if !isClear { RoundedRectangle(cornerRadius: 18).fill(.regularMaterial) }
+        }
         .onAppear { isSearching = true }
         .environment(\.locale, language.selection.locale)
     }
 
     @ViewBuilder private func shelves(_ text: Translator) -> some View {
         if model.state.shelves.isEmpty {
-            Text(verbatim: text(.shelfNoResults)).foregroundStyle(.secondary).frame(maxWidth: .infinity, maxHeight: .infinity)
+            Text(verbatim: text(.shelfNoResults)).foregroundStyle(.secondary).modifier(Plate(isOn: isClear)).frame(maxWidth: .infinity, maxHeight: .infinity)
         } else {
             VStack(alignment: .leading, spacing: 10) {
                 ForEach(model.state.shelves, id: \.kind) { shelf in
-                    Text(verbatim: text(shelf.kind.shelfName)).font(.headline).accessibilityAddTraits(.isHeader)
+                    Text(verbatim: text(shelf.kind.shelfName)).font(.headline).modifier(Plate(isOn: isClear)).accessibilityAddTraits(.isHeader)
                     if shelf.records.isEmpty {
-                        Text(verbatim: text(.shelfEmpty)).foregroundStyle(.secondary).frame(maxWidth: .infinity, minHeight: 60, alignment: .leading)
+                        Text(verbatim: text(.shelfEmpty)).foregroundStyle(.secondary).modifier(Plate(isOn: isClear)).frame(maxWidth: .infinity, minHeight: 60, alignment: .leading)
                     } else { row(shelf.records) }
                 }
                 Spacer(minLength: 0)
@@ -104,6 +110,16 @@ struct ShelvesView: View {
     }
 }
 
+/// A small ground of its own for text that would otherwise stand on the desktop picture.
+private struct Plate: ViewModifier {
+    let isOn: Bool
+
+    func body(content: Content) -> some View {
+        content.padding(.horizontal, isOn ? 10 : 0).padding(.vertical, isOn ? 5 : 0)
+            .background(isOn ? AnyShapeStyle(.regularMaterial) : AnyShapeStyle(.clear), in: RoundedRectangle(cornerRadius: 10))
+    }
+}
+
 struct CardView: View {
     static let size = CGSize(width: 176, height: 118)
     let record: Record
@@ -116,7 +132,7 @@ struct CardView: View {
     var body: some View {
         content
             .frame(width: Self.size.width, height: Self.size.height, alignment: .topLeading)
-            .background(.background.opacity(0.7), in: shape)
+            .background(.background, in: shape)
             .clipShape(shape)
             .overlay { shape.strokeBorder(isSelected ? Color.accentColor : .primary.opacity(0.12), lineWidth: isFocused ? 3 : isSelected ? 2 : 1) }
             .overlay(alignment: .topTrailing) {

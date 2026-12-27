@@ -89,6 +89,11 @@ enum SelfCheck {
             board.releaseGlobally()
         }
         do {
+            // The see-through shelves are on at first, and the choice is kept.
+            guard environment.preferences.hasClearShelves else { throw CodedError(.internalError) }
+            environment.preferences.hasClearShelves = false
+            guard defaults.object(forKey: "hasClearShelves") as? Bool == false else { throw CodedError(.internalError) }
+            environment.preferences.hasClearShelves = true
             try await captureSamples(environment, board)
             try checkFiles(folder)
         } catch {

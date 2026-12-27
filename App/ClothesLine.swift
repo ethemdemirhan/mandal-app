@@ -82,10 +82,7 @@ struct Hanging<Card: View>: View {
     var body: some View {
         card
             .padding(.top, ClothesLine.headroom)
-            .background(alignment: .top) {
-                // Cut at the edge of the card, because cards are not fully opaque.
-                PegLeg(isPinned: isPinned, isFront: false).frame(height: ClothesLine.headroom, alignment: .top).clipped()
-            }
+            .background(alignment: .top) { PegLeg(isPinned: isPinned, isFront: false) }
             .overlay(alignment: .top) { PegLeg(isPinned: isPinned, isFront: true) }
             .rotationEffect(.degrees(angle), anchor: UnitPoint(x: 0.5, y: 0.08))
             .onChange(of: opening) {

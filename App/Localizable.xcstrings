@@ -3146,6 +3146,23 @@
         }
       }
     },
+    "settings.clearShelves": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "See-through background, only the lines and cards"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arka plan saydam olsun, yalnızca ipler ve kartlar görünsün"
+          }
+        }
+      }
+    },
     "settings.general": {
       "extractionState": "manual",
       "localizations": {

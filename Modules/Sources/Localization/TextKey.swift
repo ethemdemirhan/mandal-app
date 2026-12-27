@@ -136,6 +136,7 @@ public enum TextKey: String, Sendable, CaseIterable {
     case settingsShortcutTaken = "settings.shortcutTaken"
     case settingsShortcutVoiceOver = "settings.shortcutVoiceOver"
     case settingsHover = "settings.hover"
+    case settingsClearShelves = "settings.clearShelves"
     case actionsMore = "actions.more"
     case menuLibrary = "menu.library"
     case libraryTitle = "library.title"

@@ -40,7 +40,7 @@ A record that is not pinned, tagged or in a folder moves to the trash after 7 da
 
 In Settings > Capture you can choose the folder where macOS puts screenshots. Only new screenshots are read. Your files are never changed or deleted.
 
-On the shelves your copies hang on a line. A red peg marks a pinned card.
+On the shelves your copies hang on a line. A red peg marks a pinned card. The desktop stays visible behind them. To get a panel behind the cards, switch off **See-through background** in Settings > General. The panel is always there when macOS is set to reduce transparency.
 
 ## Privacy
 

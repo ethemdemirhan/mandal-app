@@ -68,6 +68,7 @@ struct SettingsView: View {
                 Label(text(.settingsShortcutVoiceOver), systemImage: "exclamationmark.triangle")
             }
             Toggle(text(.settingsHover), isOn: $preferences.opensAtEdge)
+            Toggle(text(.settingsClearShelves), isOn: $preferences.hasClearShelves)
         } header: { Text(verbatim: text(.settingsShelves)) }
         Section {
             Stepper(text(.settingsLogDays, "\(preferences.logDays)"), value: $preferences.logDays, in: PreferencesModel.daysRange)

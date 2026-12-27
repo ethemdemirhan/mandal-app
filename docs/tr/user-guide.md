@@ -40,7 +40,7 @@ Sabitlenmemiş, etiketsiz ve klasörsüz kayıt 7 gün sonra çöp kutusuna gide
 
 Ayarlar > Yakalama bölümünde macOS'in ekran görüntülerini koyduğu klasörü seçebilirsin. Yalnızca yeni ekran görüntüleri okunur. Dosyaların hiç değiştirilmez veya silinmez.
 
-Raflarda kopyaların bir ipe asılı durur. Kırmızı mandal sabitlenmiş kartı gösterir.
+Raflarda kopyaların bir ipe asılı durur. Kırmızı mandal sabitlenmiş kartı gösterir. Arkalarında masaüstü görünür. Kartların arkasında panel istersen Ayarlar > Genel bölümünde **Arka plan saydam olsun** anahtarını kapat. macOS'te "Saydamlığı azalt" açıksa panel hep görünür.
 
 ## Gizlilik
 

@@ -19,6 +19,8 @@ final class PreferencesModel {
     var shortcut: Shortcut { didSet { if shortcut != oldValue { store(); onShortcutChange?() } } }
     var searchMode: SearchMode { didSet { if searchMode != oldValue { store() } } }
     var opensAtEdge: Bool { didSet { if opensAtEdge != oldValue { store() } } }
+    /// Shows only the lines and cards, without a panel behind them.
+    var hasClearShelves: Bool { didSet { if hasClearShelves != oldValue { store() } } }
     /// Set by the owner of the shortcut when macOS refuses it.
     var isShortcutTaken = false
     @ObservationIgnored var onShortcutChange: (() -> Void)?
@@ -38,6 +40,7 @@ final class PreferencesModel {
         shortcut = defaults.string(forKey: "shortcut").flatMap(Shortcut.init) ?? .controlOptionV
         searchMode = defaults.string(forKey: "searchMode").flatMap(SearchMode.init) ?? .fuzzy
         opensAtEdge = defaults.object(forKey: "opensAtEdge") as? Bool ?? true
+        hasClearShelves = defaults.object(forKey: "hasClearShelves") as? Bool ?? true
         apply()
     }
 
@@ -57,6 +60,7 @@ final class PreferencesModel {
         defaults.set(shortcut.rawValue, forKey: "shortcut")
         defaults.set(searchMode.rawValue, forKey: "searchMode")
         defaults.set(opensAtEdge, forKey: "opensAtEdge")
+        defaults.set(hasClearShelves, forKey: "hasClearShelves")
         apply()
         log.emit(.logPolicyChanged, .app, trace: nil)
     }
