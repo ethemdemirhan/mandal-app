@@ -1,0 +1,47 @@
+# Mandal
+
+**My Archive, Neatly Displayed And Locked** · **English** · [Türkçe](README.tr.md)
+
+A clipboard manager for macOS that never connects to a network. It keeps the texts, links and pictures you copy, encrypted on your Mac, and hangs them on shelves at the top of the screen.
+
+> Not released yet. No independent security audit has been made.
+
+## What it does
+
+- **Shelves:** press ⌃⌥V, type to search, press Enter to copy. Then paste with ⌘V where you need it.
+- **Library:** folders, tags, names, notes, filters, trash and export.
+- **Search:** forgives typing mistakes, finds text inside pictures, and can search for exact text or regular expressions.
+- **Pictures:** draw, cover and crop. The original stays.
+- **Screenshots:** saves new ones from a folder you choose.
+- English and Turkish.
+
+## What it does not save
+
+Everything is off until you switch it on. Before anything is saved, the app looks for card numbers, IBANs, Turkish ID numbers, login tokens, private keys, API keys, links with secrets and your own rules. A match is not saved. Copies from password managers and copies marked as secret are skipped too.
+
+No check is perfect. A number in a blurred picture can be missed.
+
+## Protection and its limits
+
+- Content is encrypted with AES-GCM. The key is wrapped by the Secure Enclave of your Mac, where there is one.
+- The app runs in the macOS sandbox without the right to use a network. Pictures and formatted text are read in a separate process with even fewer rights.
+- An optional lock asks for Touch ID or your password before it shows anything.
+- Another program that runs under your user account can still read the clipboard itself. This app cannot prevent that.
+
+More: [user guide](docs/user-guide.md) · [privacy](docs/privacy.md) · [threat model](docs/threat-model.md) · [security review](docs/security-review.md)
+
+## Requirements
+
+macOS 14 or newer. Tested only on macOS 27 with Apple silicon.
+
+## Build
+
+Built with Xcode 27.3. Xcode 26 should work too but was not tried. There are no dependencies.
+
+```sh
+scripts/build.sh Release   # the app is in .build/Release
+scripts/test.sh            # all checks
+scripts/package.sh         # disk image and checksum in dist/
+```
+
+[Architecture](docs/architecture.md) · [Contributing](CONTRIBUTING.md) · [Changes](CHANGELOG.md) · [MIT License](LICENSE)
