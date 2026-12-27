@@ -6,7 +6,7 @@
 
 Hiçbir ağa bağlanmayan bir macOS pano yöneticisi. Kopyaladığın metinleri, bağlantıları ve görselleri Mac'inde şifreli saklar ve ekranın üstündeki raflara asar.
 
-> Henüz yayımlanmadı. Bağımsız bir güvenlik denetimi yapılmadı.
+> İlk sürüm, şimdilik tek bir Mac'te denendi. Bağımsız bir güvenlik denetimi yapılmadı.
 
 ## Ne yapar
 
@@ -36,6 +36,10 @@ Devamı: [kullanım kılavuzu](docs/tr/user-guide.md) · [gizlilik](docs/tr/priv
 
 macOS 14 veya yenisi. Yalnızca Apple silicon ve macOS 27'de denendi.
 
+## Kurulum
+
+Disk görüntüsünü [Releases sayfasından](https://github.com/ethemdemirhan/mandal-app/releases) indir ve [kullanım kılavuzunu](docs/tr/user-guide.md#kurulum) izle. Uygulama Apple tarafından onaylanmadığı için macOS ilk açılışta durdurur.
+
 ## Derleme
 
 Xcode 27.3 ile derlendi. Xcode 26 da yetmeli ama denenmedi. Bağımlılık yoktur.
@@ -48,7 +52,7 @@ scripts/package.sh         # dist/ içinde disk görüntüsü ve sağlama toplam
 
 ## Güncelleme
 
-Yeni sürümler [Releases sayfasında](https://github.com/ethemdemirhan/mandal-app/releases) yayımlanacak. Henüz sürüm yok. Haber almak için GitHub'da **Watch > Custom > Releases** seç. Uygulama hiçbir ağa bağlanmaz, bu yüzden güncellemeyi kendisi aramaz.
+Yeni sürümler [Releases sayfasında](https://github.com/ethemdemirhan/mandal-app/releases) yayımlanır. Haber almak için GitHub'da **Watch > Custom > Releases** seç. Uygulama hiçbir ağa bağlanmaz, bu yüzden güncellemeyi kendisi aramaz.
 
 Önce menü çubuğundaki simgesinden uygulamadan çık. Saklanan kartlar, klasörler, etiketler ve ayarlar durur. ⌘Z ile geri alınabilecek adımlar ve kaydetmediğin görsel işaretlemeleri kaybolur. macOS sonrasında oturum açma parolanı sorabilir: [nedeni](docs/tr/user-guide.md#güncelleme).
 

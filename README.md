@@ -6,7 +6,7 @@
 
 A clipboard manager for macOS that never connects to a network. It keeps the texts, links and pictures you copy, encrypted on your Mac, and hangs them on shelves at the top of the screen.
 
-> Not released yet. No independent security audit has been made.
+> First version, tried on one Mac so far. No independent security audit has been made.
 
 ## What it does
 
@@ -36,6 +36,10 @@ More: [user guide](docs/user-guide.md) · [privacy](docs/privacy.md) · [threat 
 
 macOS 14 or newer. Tested only on macOS 27 with Apple silicon.
 
+## Install
+
+Download the disk image from the [Releases page](https://github.com/ethemdemirhan/mandal-app/releases) and follow the [user guide](docs/user-guide.md#install). The app is not notarized by Apple, so macOS stops it the first time.
+
 ## Build
 
 Built with Xcode 27.3. Xcode 26 should work too but was not tried. There are no dependencies.
@@ -48,7 +52,7 @@ scripts/package.sh         # disk image and checksum in dist/
 
 ## Update
 
-New versions will appear on the [Releases page](https://github.com/ethemdemirhan/mandal-app/releases). There is none yet. To hear about them, choose **Watch > Custom > Releases** on GitHub. The app never connects to a network, so it does not look for updates itself.
+New versions appear on the [Releases page](https://github.com/ethemdemirhan/mandal-app/releases). To hear about them, choose **Watch > Custom > Releases** on GitHub. The app never connects to a network, so it does not look for updates itself.
 
 Quit the app from its menu bar icon first. Saved cards, folders, tags and settings stay. The steps that ⌘Z could take back and picture markup that you have not saved are lost. macOS may ask for your login password afterwards: [why](docs/user-guide.md#update).
 
