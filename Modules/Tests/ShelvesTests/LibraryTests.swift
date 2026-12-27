@@ -56,14 +56,15 @@ private struct Bench {
     }
 
     @Test func filtersCombine() async throws {
-        var state = await (try bench()).state()
+        let bench = try await bench()
+        var state = await bench.state()
         state.sourceApp = "app.one"
         #expect(state.visible.map(\.excerpt) == ["a", "d"])
-        state.query = "D"
-        #expect(state.visible.map(\.excerpt) == ["d"])
+        state.hits = [try bench.id("d"): 0, try bench.id("a"): 2, try bench.id("b"): 1]
+        #expect(state.visible.map(\.excerpt) == ["d", "a"])
         state.kind = .link
         #expect(state.visible.isEmpty)
-        state.query = ""
+        state.hits = nil
         state.sourceApp = nil
         #expect(state.visible.map(\.excerpt) == ["b"])
     }

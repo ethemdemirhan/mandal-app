@@ -14,7 +14,9 @@ public struct ShelfState: Sendable {
     public private(set) var focus: UUID?
     /// Always contains the focused card, unless nothing is shown.
     public private(set) var selection: Set<UUID> = []
-    public private(set) var query = ""
+    /// What is typed. The search itself runs elsewhere and hands over `hits`.
+    public var query = ""
+    private var hits: [UUID: Int]?
     private var records: [Record] = []
     private var kinds: [ItemKind] = [.image, .text, .link]
 
@@ -29,9 +31,10 @@ public struct ShelfState: Sendable {
         rebuild()
     }
 
-    public mutating func search(_ text: String) {
-        guard text != query else { return }
-        query = text
+    /// Result of a search, 0 fits best. Nil shows everything. The focus goes to the best card.
+    public mutating func apply(_ hits: [UUID: Int]?) {
+        guard hits != self.hits else { return }
+        self.hits = hits
         focus = nil
         rebuild()
     }
@@ -39,6 +42,7 @@ public struct ShelfState: Sendable {
     /// For a newly opened panel.
     public mutating func reset() {
         query = ""
+        hits = nil
         focus = nil
         selection = []
         rebuild()
@@ -46,43 +50,29 @@ public struct ShelfState: Sendable {
 
     private mutating func rebuild() {
         let oldPlace = focus.flatMap(place)
-        let words = Self.words(query)
-        let found = words.isEmpty ? records : records.filter { Self.matches($0, words) }
+        let found = records.ranked(by: hits)
         shelves = kinds.compactMap { kind in
             let own = found.filter { $0.kind == kind }
-            // Pinned cards come first and keep their order.
-            let sorted = own.filter(\.isPinned) + own.filter { !$0.isPinned }
-            return sorted.isEmpty && !words.isEmpty ? nil : (kind, Array(sorted.prefix(Self.maximumCards)))
+            // Pinned cards come first, except in a search, where the best match does.
+            let sorted = hits == nil ? own.filter(\.isPinned) + own.filter { !$0.isPinned } : own
+            return sorted.isEmpty && hits != nil ? nil : (kind, Array(sorted.prefix(Self.maximumCards)))
         }
         if focus.flatMap(place) == nil {
             focus = nil
             if let oldPlace, shelves.indices.contains(oldPlace.shelf), !shelves[oldPlace.shelf].records.isEmpty {
                 let cards = shelves[oldPlace.shelf].records
                 focus = cards[min(oldPlace.card, cards.count - 1)].id
-            } else { focus = newest() }
+            } else { focus = first() }
         }
         let shown = Set(shelves.flatMap { $0.records.map(\.id) })
         selection.formIntersection(shown)
         if let focus, !selection.contains(focus) { selection = [focus] }
     }
 
-    static func words(_ query: String) -> [String] { query.split(whereSeparator: \.isWhitespace).map { folded(String($0)) } }
-
-    /// Every word must appear somewhere in the text, name, note or tags.
-    static func matches(_ record: Record, _ words: [String]) -> Bool {
-        guard !words.isEmpty else { return true }
-        let text = folded(([record.name, record.note, record.excerpt] + record.tags).joined(separator: "\n"))
-        return words.allSatisfy(text.contains)
-    }
-
-    /// Turkish and English readers both find what they mean: I, ı, İ and i are the same letter here, and accents do not matter.
-    static func folded(_ text: String) -> String {
-        text.replacing("ı", with: "i").replacing("İ", with: "i")
-            .folding(options: [.caseInsensitive, .diacriticInsensitive, .widthInsensitive], locale: nil)
-    }
-
-    private func newest() -> UUID? {
-        shelves.flatMap(\.records).max { $0.date < $1.date }?.id
+    private func first() -> UUID? {
+        let cards = shelves.flatMap(\.records)
+        guard let hits else { return cards.max { $0.date < $1.date }?.id }
+        return cards.min { (hits[$0.id] ?? .max, $1.date) < (hits[$1.id] ?? .max, $0.date) }?.id
     }
 
     private func place(_ id: UUID) -> (shelf: Int, card: Int)? {
@@ -96,7 +86,7 @@ public struct ShelfState: Sendable {
 
     /// Moves to the next card. Up and down skip empty shelves. `extending` keeps what is already selected.
     public mutating func move(_ direction: Direction, extending: Bool = false) {
-        guard let focus, let (shelf, card) = place(focus) else { self.focus = newest(); selection = Set([self.focus].compactMap(\.self)); return }
+        guard let focus, let (shelf, card) = place(focus) else { self.focus = first(); selection = Set([self.focus].compactMap(\.self)); return }
         var target: UUID?
         switch direction {
         case .left: target = card > 0 ? shelves[shelf].records[card - 1].id : nil
@@ -151,4 +141,13 @@ public struct ShelfState: Sendable {
     /// Selected cards in the order they are shown.
     public var selected: [Record] { shelves.flatMap(\.records).filter { selection.contains($0.id) } }
     public var focused: Record? { focus.flatMap { id in records.first { $0.id == id } } }
+}
+
+extension [Record] {
+    /// Only the hits, best first. Equal ones keep their order. Without a search nothing changes.
+    func ranked(by hits: [UUID: Int]?) -> [Record] {
+        guard let hits else { return self }
+        return enumerated().compactMap { index, record in hits[record.id].map { (rank: $0, index: index, record: record) } }
+            .sorted { ($0.rank, $0.index) < ($1.rank, $1.index) }.map(\.record)
+    }
 }

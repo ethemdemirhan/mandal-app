@@ -20,6 +20,8 @@ struct LibraryView: View {
     let library: LibraryModel
     @Bindable var model: LibraryWindowModel
     let actions: RecordActions
+    let preferences: PreferencesModel
+    let results: SearchModel
     @FocusState private var isGridFocused: Bool
 
     var body: some View {
@@ -31,6 +33,7 @@ struct LibraryView: View {
                 VStack(spacing: 0) {
                     bar(text).padding(10)
                     Divider()
+                    if let message = text(results.error) { Label(message, systemImage: "exclamationmark.triangle").padding(8) }
                     if let error = library.lastError {
                         Label(text.explanation(error), systemImage: "exclamationmark.triangle").padding(8)
                     }
@@ -43,7 +46,12 @@ struct LibraryView: View {
         }
         .frame(minWidth: 900, minHeight: 480)
         .environment(\.locale, language.selection.locale)
-        .onChange(of: library.version, initial: true) { model.show(library) }
+        .onChange(of: library.version, initial: true) {
+            model.show(library)
+            results.repeatSearch()
+        }
+        .onChange(of: model.state.query) { results.search(model.state.query) }
+        .onChange(of: results.hits) { model.state.hits = results.hits }
     }
 
     // MARK: Sidebar
@@ -81,6 +89,7 @@ struct LibraryView: View {
     private func bar(_ text: Translator) -> some View {
         HStack(spacing: 8) {
             TextField(text(.librarySearch), text: $model.state.query).textFieldStyle(.roundedBorder).frame(minWidth: 90)
+            SearchModePicker(text: text, preferences: preferences, results: results)
             Picker(text(.libraryKind), selection: $model.state.kind) {
                 Text(verbatim: text(.libraryAnyKind)).tag(ItemKind?.none)
                 ForEach(ItemKind.shelfOrder, id: \.self) { Text(verbatim: text($0.shelfName)).tag(Optional($0)) }

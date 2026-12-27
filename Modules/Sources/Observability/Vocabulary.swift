@@ -26,6 +26,7 @@ public enum LogComponent: String, Sendable, Codable, CaseIterable {
     case scanner = "Security.Scanner"
     case settings = "Security.Settings"
     case archive = "Storage.Archive"
+    case search = "Search"
     case observability = "Observability"
 
     /// Components allowed to report from inside the parser service.
@@ -137,6 +138,9 @@ public enum EventName: String, Sendable, Codable, CaseIterable {
     case archiveAccessCompleted = "archive_access.completed"
     case archiveAccessFailed = "archive_access.failed"
     case archiveAccessCancelled = "archive_access.cancelled"
+    case searchCompleted = "search.completed"
+    case searchFailed = "search.failed"
+    case searchCancelled = "search.cancelled"
     case checkStarted = "check.started"
     case checkCompleted = "check.completed"
     case checkFailed = "check.failed"
@@ -148,7 +152,7 @@ public enum EventName: String, Sendable, Codable, CaseIterable {
     public var level: LogLevel {
         switch self {
         case .checkFailed, .captureFailed, .ocrPrepareFailed, .settingsLoadFailed, .archiveAccessFailed: .error
-        case .recordsDropped, .recordsDamaged, .serviceEventRejected: .warn
+        case .recordsDropped, .recordsDamaged, .serviceEventRejected, .searchFailed: .warn
         default: .info
         }
     }
@@ -178,6 +182,9 @@ public enum EventName: String, Sendable, Codable, CaseIterable {
         case .archiveAccessCompleted: "Work with the archive is complete"
         case .archiveAccessFailed: "Work with the archive failed"
         case .archiveAccessCancelled: "Work with the archive was cancelled"
+        case .searchCompleted: "Search is complete"
+        case .searchFailed: "Search stopped: the expression is not valid or took too long"
+        case .searchCancelled: "Search was replaced by a newer one"
         case .checkStarted: "Self check started"
         case .checkCompleted: "Self check completed"
         case .checkFailed: "Self check failed"

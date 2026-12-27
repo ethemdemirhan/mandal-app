@@ -8,6 +8,7 @@ App (menü çubuğu, pencereler)
  ├─ Capture        pano, dışlamalar, denetim sırası
  ├─ FileSecurity   ana anahtar, şifreleme, hassas veri arama
  ├─ Storage        şifreli arşiv, klasörler, temizlik
+ ├─ Search         yazım hatalı kelimeler, tam metin, düzenli ifadeler
  ├─ Shelves        raflarda ve Kitaplık'ta ne göründüğü, süzgeçler, seçim, dışa aktarma adları; arayüz kodu yok
  ├─ ServiceBridge  XPC istemcisi ──► ayrıştırma servisi (ayrı süreç, ayrı sandbox)
  ├─ PeerTrust      iki uç için kod imzası şartı
@@ -15,7 +16,7 @@ App (menü çubuğu, pencereler)
  └─ Core           hata kodları ve ortak tipler
 ```
 
-`Search` gerektiği aşamada eklenir. Özellik modülleri birbirini import etmez. Onları `App` bağlar.
+Özellik modülleri birbirini import etmez. Onları `App` bağlar.
 
 ## Kurallar
 
@@ -59,6 +60,13 @@ Secure Enclave'i olmayan Mac'te keychain ana anahtarın kendisini tutar. Şifrel
 
 - `LibraryState` bölümü, süzgeçleri ve aramayı uygular, seçimi tutar. `RecordActions` ad, onay ve dışa aktarma klasörü sorar; raflar da aynı işlemleri kullanır.
 - Klasör, içindeki klasörlerin kayıtlarını da gösterir. Silinen klasörün içindekiler bir üst düzeye taşınır.
+
+## Arama
+
+- `SearchEngine` her farklı kelimeyi bir kez tutar ve sorguyu bu listeyle karşılaştırır. I, ı, İ ve i tek harf sayılır, aksanlar önemsizdir.
+- Kelimeler: her kelime geçmelidir; 4 harften itibaren bir, 8 harften itibaren iki hataya izin verilir. Tam metin: kelimeler bu sırayla. Düzenli ifade: tehdit modelinde T12'ye bak.
+- Metnin yalnızca ilk 20.000 karakteri aranır.
+- Apple silicon bir Mac'te, 25 kelimelik 10.000 kayıtla bir kez ölçüldü: kelimeler 4-5 ms, tam metin 1 ms, düzenli ifade 49 ms, dizini kurmak 370 ms.
 
 ## Denetimler
 

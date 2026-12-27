@@ -38,6 +38,7 @@ final class ShelfModel {
 final class ShelfController: NSObject, NSWindowDelegate {
     private let environment: AppEnvironment
     let model = ShelfModel()
+    private let search: SearchModel
     private let hotKey = HotKey()
     private var panel: ShelfPanel?
     private lazy var actions = RecordActions(library: environment.library, language: environment.language)
@@ -46,7 +47,12 @@ final class ShelfController: NSObject, NSWindowDelegate {
     private var edgeTimer: Task<Void, Never>?
     private var library: LibraryModel { environment.library }
 
-    init(environment: AppEnvironment) { self.environment = environment }
+    init(environment: AppEnvironment) {
+        self.environment = environment
+        search = SearchModel(library: environment.library, preferences: environment.preferences, log: environment.log)
+        super.init()
+        search.onResult = { [weak self] in self.map { $0.model.state.apply($0.search.hits) } }
+    }
 
     func start() {
         library.onChange = { [weak self] in self?.refresh() }
@@ -64,6 +70,7 @@ final class ShelfController: NSObject, NSWindowDelegate {
 
     private func refresh() {
         model.state.show(library.records, kinds: ItemKind.shelfOrder.filter(environment.preferences.shelves.contains))
+        search.repeatSearch()
     }
 
     // MARK: Opening
@@ -74,6 +81,7 @@ final class ShelfController: NSObject, NSWindowDelegate {
         guard environment.protection.state == .ready, let screen = Self.pointerScreen() else { return }
         refresh()
         model.state.reset()
+        search.search("")
         model.preview = nil
         let panel = panel ?? makePanel()
         self.panel = panel
@@ -122,8 +130,8 @@ final class ShelfController: NSObject, NSWindowDelegate {
         panel.delegate = self
         panel.onKey = { [weak self] in self?.handle($0) ?? false }
         panel.contentView = NSHostingView(rootView: ShelvesView(
-            language: environment.language, library: library, model: model, copy: { [weak self] in self?.copySelection() },
-            search: { [weak self] in self?.search($0) }, menu: { [weak self] in self?.showMenu() }))
+            language: environment.language, library: library, preferences: environment.preferences, model: model, results: search, copy: { [weak self] in self?.copySelection() },
+            search: { [weak self] in self?.type($0) }, menu: { [weak self] in self?.showMenu() }))
         return panel
     }
 
@@ -198,14 +206,15 @@ final class ShelfController: NSObject, NSWindowDelegate {
 
     /// Esc: closes the preview, then empties the search, then closes the shelves.
     private func back() {
-        if model.preview != nil { model.preview = nil } else if !model.state.query.isEmpty { model.state.search("") } else { close() }
+        if model.preview != nil { model.preview = nil } else if !model.state.query.isEmpty { type("") } else { close() }
     }
 
-    func search(_ text: String) {
+    func type(_ text: String) {
         // SwiftUI may report the same text again, for example when the field gets the focus.
         guard text != model.state.query else { return }
         model.preview = nil
-        model.state.search(text)
+        model.state.query = text
+        search.search(text)
     }
 
     #if DEBUG
@@ -221,9 +230,11 @@ final class ShelfController: NSObject, NSWindowDelegate {
 
     /// Not named `copy`: NSObject has a method with that name and a call would reach it instead.
     private func copySelection(closing: Bool = true) {
-        let records = model.state.selected
-        guard !records.isEmpty else { return }
-        Task { if await library.copy(records), closing { close() } }
+        Task {
+            await search.waitForResult()
+            let records = model.state.selected
+            if !records.isEmpty, await library.copy(records), closing { close() }
+        }
     }
 
     private func trash() {

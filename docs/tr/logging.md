@@ -57,6 +57,9 @@ Her metin değeri kapalı bir enum'dan gelir (`Vocabulary.swift`, `ErrorCode.swi
 | `archive_access.completed` | INFO | Arşivle ilgili iş tamamlandı |
 | `archive_access.failed` | ERROR | Arşivle ilgili iş başarısız |
 | `archive_access.cancelled` | INFO | Arşivle ilgili iş iptal edildi |
+| `search.completed` | INFO | Arama tamamlandı |
+| `search.failed` | WARN | Arama durdu: ifade geçersiz veya çok uzun sürdü |
+| `search.cancelled` | INFO | Aramanın yerini daha yenisi aldı |
 | `check.started` | INFO | Öz denetim başladı (yalnızca Debug derlemesi) |
 | `check.completed` | INFO | Öz denetim tamamlandı |
 | `check.failed` | ERROR | Öz denetim başarısız, nedeni `errorCode` içinde |
@@ -128,6 +131,7 @@ Kodlar kalıcıdır, başka anlamda yeniden kullanılmaz.
 | `SETTINGS_DAMAGED` | Protected settings could not be verified, so capture stays off | Korumalı ayarlar bozulmuş veya dışarıdan değiştirilmiş. Yakalama kapalı kalıyor. |
 | `SCAN_TIMEOUT` | The check for sensitive data exceeded its time limit, so nothing was saved | Hassas veri denetimi çok uzun sürdü, bu yüzden kopya saklanmadı. |
 | `RULE_INVALID` | A rule for sensitive data is not a valid pattern | Bu kural çalışmıyor. Düzenli ifadeyi kontrol et. |
+| `SEARCH_TIMEOUT` | Search with a regular expression exceeded its time limit | Arama çok uzun sürdü. Daha basit bir ifade kullan. |
 | `CONTENT_TOO_LARGE` | Copied content is larger than the limit for its kind | İçerik çok büyük. |
 | `CONTENT_UNSUPPORTED` | Copied content has a format that is not accepted | Bu biçim desteklenmiyor. |
 | `CONTENT_DAMAGED` | Copied content is damaged or does not match its declared type | İçerik bozuk. |

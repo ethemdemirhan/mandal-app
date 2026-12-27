@@ -8,6 +8,7 @@ App (menu bar, windows)
  ├─ Capture        clipboard, exclusions, order of the checks
  ├─ FileSecurity   master key, encryption, search for sensitive data
  ├─ Storage        encrypted archive, folders, cleaning
+ ├─ Search         words with typing mistakes, exact text, regular expressions
  ├─ Shelves        what shelves and Library show, filters, selection, export names; no interface code
  ├─ ServiceBridge  XPC client ──► parser service (separate process, own sandbox)
  ├─ PeerTrust      code-signing requirement for both ends
@@ -15,7 +16,7 @@ App (menu bar, windows)
  └─ Core           error codes and shared types
 ```
 
-`Search` is added in the phase that needs it. Feature modules never import each other. `App` connects them.
+Feature modules never import each other. `App` connects them.
 
 ## Rules
 
@@ -59,6 +60,13 @@ On a Mac without a Secure Enclave the keychain holds the master key itself. If e
 
 - `LibraryState` applies section, filters and search and owns the selection. `RecordActions` asks for names, confirmations and the export folder; the shelves use the same actions.
 - A folder shows what is in the folders inside it too. Deleting a folder moves its content one level up.
+
+## Search
+
+- `SearchEngine` keeps every different word once and compares the query with that list. I, ı, İ and i are one letter, and accents do not matter.
+- Words: every word must appear; from 4 letters on one mistake is allowed, from 8 letters on two. Exact text: the words in this order. Regular expression: see T12 in the threat model.
+- Only the first 20,000 characters of a text are searched.
+- Measured once on an Apple silicon Mac with 10,000 records of 25 words: words 4 to 5 ms, exact text 1 ms, regular expression 49 ms, building the index 370 ms.
 
 ## Checks
 

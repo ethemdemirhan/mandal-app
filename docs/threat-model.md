@@ -200,6 +200,7 @@ Still open: pasting after a manual grant, capture exclusion with other tools.
 | T07 | Only types that the app itself offered are read. macOS also offers plain text made from RTF, and asking for it would parse RTF inside the app. The service accepts five picture formats, checks the pixel count before decoding, and reads RTF and HTML with small Swift readers instead of system parsers | Unit tests with damaged files, self-check with the real service |
 | T08 | Everything is off until the user decides on the first screen | Unit tests |
 | T10, T12 | Seven kinds of data and own rules; foreign digits, invisible characters and percent signs do not hide a number; own rules stop after 250 ms and then nothing is saved | Unit tests |
+| T12 (search) | Searches run away from the interface. A regular expression has at most 500 characters and 1 s for all records, and a newer query cancels it. The search index lives only in memory and is built anew when a record is deleted | Unit tests with hostile patterns |
 | T11 | Pictures are saved only after text recognition has worked once, and any error means not saved | Unit tests, self-check with real recognition |
 | T13, T14 | Only the checked plain text goes on; the notice names the kind, the log does not | Unit tests |
 | T73 | Settings are sealed. Damage keeps capture off. Deleting the file only switches everything off. Putting back an older settings file is **not** detected | Unit tests |

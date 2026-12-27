@@ -60,7 +60,8 @@ enum WindowPicture {
                 let model = ShelfModel()
                 model.state.show(environment.library.records, kinds: ItemKind.shelfOrder)
                 content = NSHostingView(rootView: ShelvesView(
-                    language: environment.language, library: environment.library, model: model, copy: {}, search: { _ in }, menu: {})
+                    language: environment.language, library: environment.library, preferences: environment.preferences, model: model,
+                    results: SearchModel(library: environment.library, preferences: environment.preferences, log: environment.log), copy: {}, search: { _ in }, menu: {})
                     .frame(width: 1_240, height: 600).background(.windowBackground))
             default: return 2
             }

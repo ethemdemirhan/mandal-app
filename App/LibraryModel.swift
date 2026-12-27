@@ -4,6 +4,7 @@ import Core
 import ImageIO
 import Observability
 import Observation
+import Search
 import Shelves
 import Storage
 
@@ -23,6 +24,8 @@ final class LibraryModel {
     @ObservationIgnored private let pasteboard: NSPasteboard
     @ObservationIgnored private let thumbnails = NSCache<NSUUID, NSImage>()
     private static let maximumUndoSteps = 20
+    @ObservationIgnored private let engine = SearchEngine()
+    @ObservationIgnored private var indexing: Task<Void, Never>?
 
     init(protection: ProtectionModel, saves: AsyncStream<Void>, pasteboard: NSPasteboard) {
         self.protection = protection
@@ -40,12 +43,14 @@ final class LibraryModel {
             canUndo = false
             thumbnails.removeAllObjects()
             version += 1
+            index()
             onChange?()
             return
         }
         records = await archive.allRecords()
         folders = await archive.allFolders()
         version += 1
+        index()
         onChange?()
     }
 
@@ -82,6 +87,23 @@ final class LibraryModel {
     func togglePin(_ records: [Record]) async {
         let ids = Set(records.map(\.id)), pin = !records.allSatisfy(\.isPinned)
         await change(undoing: ids) { try await $0.update(ids) { $0.isPinned = pin } }
+    }
+
+    // MARK: Searching
+
+    private func index() {
+        let documents = records.map { SearchDocument(id: $0.id, fields: [$0.name, $0.note, $0.tags.joined(separator: "\n"), $0.excerpt]) }
+        let engine = engine, earlier = indexing
+        // One after the other, or an older list could replace a newer one.
+        indexing = Task {
+            await earlier?.value
+            await engine.update(documents)
+        }
+    }
+
+    func search(_ query: String, _ mode: SearchMode) async throws -> [UUID: Int]? {
+        await indexing?.value
+        return try await engine.search(query, mode)
     }
 
     // MARK: Reading

@@ -200,6 +200,7 @@ Açık kalanlar: elle izinden sonra yapıştırma, başka araçlarla yakalamadan
 | T07 | Yalnızca uygulamanın kendi koyduğu türler okunur. macOS, RTF'den ürettiği düz metni de sunar ve onu istemek RTF'yi uygulamanın içinde ayrıştırırdı. Servis beş görsel biçimi kabul eder, çözmeden önce piksel sayısına bakar, RTF ve HTML'yi sistem ayrıştırıcısı yerine küçük Swift okuyucularla okur | Bozuk dosyalarla birim testleri, gerçek servisle öz denetim |
 | T08 | Kullanıcı ilk ekranda karar verene kadar her şey kapalı | Birim testleri |
 | T10, T12 | Yedi veri türü ve kullanıcı kuralları; yabancı rakamlar, görünmez karakterler ve yüzde işaretleri numarayı gizleyemez; kullanıcı kuralı 250 ms sonra durur ve o zaman hiçbir şey saklanmaz | Birim testleri |
+| T12 (arama) | Aramalar arayüzün dışında çalışır. Düzenli ifade en fazla 500 karakterdir, bütün kayıtlar için 1 saniyesi vardır ve yeni sorgu eskisini iptal eder. Arama dizini yalnızca bellektedir, kayıt silinince baştan kurulur | Zararlı desenlerle birim testleri |
 | T11 | Görseller ancak metin tanıma bir kez çalıştıktan sonra saklanır, her hata "saklanmadı" demektir | Birim testleri, gerçek tanımayla öz denetim |
 | T13, T14 | Yalnızca denetlenen düz metin ilerler; bildirim türü söyler, log söylemez | Birim testleri |
 | T73 | Ayarlar şifreli. Bozulursa yakalama kapalı kalır. Dosyayı silmek yalnızca her şeyi kapatır. Eski bir ayar dosyasının geri konması fark **edilmez** | Birim testleri |

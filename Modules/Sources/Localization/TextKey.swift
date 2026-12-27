@@ -183,6 +183,11 @@ public enum TextKey: String, Sendable, CaseIterable {
     case detailNote = "detail.note"
     case detailSize = "detail.size"
     case libraryPinned = "library.pinned"
+    case searchMode = "search.mode"
+    case searchFuzzy = "search.fuzzy"
+    case searchExact = "search.exact"
+    case searchRegex = "search.regex"
+    case searchInvalid = "search.invalid"
 
     public static func errorKey(_ code: ErrorCode) -> String { "error.\(code.rawValue)" }
 }

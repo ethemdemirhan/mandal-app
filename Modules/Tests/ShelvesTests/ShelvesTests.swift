@@ -54,7 +54,7 @@ private let kinds: [ItemKind] = [.image, .text, .link]
         state.selectAll()
         state.toggle(UUID())
         state.extend(to: UUID())
-        state.search("x")
+        state.apply([UUID(): 0])
         #expect(state.focus == nil && state.selection.isEmpty && state.shelves.isEmpty)
     }
 
@@ -95,14 +95,17 @@ private let kinds: [ItemKind] = [.image, .text, .link]
         #expect(state.focused?.excerpt == "t1")
     }
 
-    @Test(arguments: [("ISPARTA", "ısparta"), ("isparta", "ISPARTA"), ("istanbul", "İSTANBUL"), ("İSTANBUL", "istanbul"),
-                      ("cagri", "Çağrı"), ("ÇAĞRI", "çağrı"), ("two one", "one and two")])
-    func typingFindsTurkishText(_ query: String, _ text: String) async throws {
-        var (state, _) = try await state([("something else", .text), (text, .text)])
-        state.search(query)
+    /// The texts themselves are tested in SearchTests.
+    @Test func searchShowsTheBestCardFirst() async throws {
+        var (state, ids) = try await state([("t1", .text), ("t2", .text), ("t3", .text), ("l1", .link)])
+        func id(_ name: String) throws -> UUID { try #require(ids[name]) }
+        state.apply([try id("t1"): 3, try id("t3"): 0, try id("t2"): 3])
         #expect(state.shelves.map(\.kind) == [.text])
-        #expect(state.focused?.excerpt == text)
-        state.search("")
-        #expect(state.shelves.count == 3)
+        #expect(state.shelves.first?.records.map(\.excerpt) == ["t3", "t1", "t2"])
+        #expect(state.focused?.excerpt == "t3" && state.selected.count == 1)
+        state.apply([:])
+        #expect(state.shelves.isEmpty && state.focus == nil)
+        state.apply(nil)
+        #expect(state.shelves.count == 3 && state.focused?.excerpt == "t1")
     }
 }

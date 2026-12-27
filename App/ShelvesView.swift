@@ -1,6 +1,7 @@
 import AppKit
 import Core
 import Localization
+import Search
 import Shelves
 import Storage
 import SwiftUI
@@ -8,7 +9,9 @@ import SwiftUI
 struct ShelvesView: View {
     let language: LanguageModel
     let library: LibraryModel
+    let preferences: PreferencesModel
     let model: ShelfModel
+    let results: SearchModel
     let copy: () -> Void
     let search: (String) -> Void
     let menu: () -> Void
@@ -21,6 +24,7 @@ struct ShelvesView: View {
                 Image(systemName: "magnifyingglass").foregroundStyle(.secondary).accessibilityHidden(true)
                 TextField(text(.shelfSearch), text: Binding { model.state.query } set: { search($0) })
                     .textFieldStyle(.plain).font(.title3).focused($isSearching)
+                SearchModePicker(text: text, preferences: preferences, results: results)
                 if model.state.selection.count > 1 {
                     Text(verbatim: text(.shelfSelected, "\(model.state.selection.count)")).foregroundStyle(.secondary)
                 }
@@ -31,6 +35,7 @@ struct ShelvesView: View {
                 if let preview = model.preview { large(preview) }
             }
             .frame(maxHeight: .infinity)
+            if let message = text(results.error) { Label(message, systemImage: "exclamationmark.triangle") }
             if let error = library.lastError { Label(text.explanation(error), systemImage: "exclamationmark.triangle") }
             Text(verbatim: text(.shelfHint)).font(.callout).foregroundStyle(.secondary)
         }
@@ -148,4 +153,27 @@ struct CardView: View {
         let main = record.kind == .image ? text(.shelfPictureOf, start) : "\(text(record.kind.name)), \(start)"
         return record.isPinned ? "\(text(.shelfPinned)), \(main)" : main
     }
+}
+
+struct SearchModePicker: View {
+    let text: Translator
+    @Bindable var preferences: PreferencesModel
+    let results: SearchModel
+
+    var body: some View {
+        Picker(text(.searchMode), selection: $preferences.searchMode) {
+            ForEach(SearchMode.allCases, id: \.self) { Text(verbatim: text($0.name)).tag($0) }
+        }
+        .labelsHidden().fixedSize()
+        .onChange(of: preferences.searchMode) { results.repeatSearch() }
+    }
+}
+
+extension SearchMode {
+    var name: TextKey { switch self { case .fuzzy: .searchFuzzy; case .exact: .searchExact; case .regex: .searchRegex } }
+}
+
+extension Translator {
+    /// While an expression is being typed it is often not valid yet.
+    func callAsFunction(_ searchError: ErrorCode?) -> String? { searchError.map { $0 == .ruleInvalid ? self(.searchInvalid) : explanation($0) } }
 }

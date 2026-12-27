@@ -2,6 +2,7 @@ import Core
 import Foundation
 import Observability
 import Observation
+import Search
 
 /// Settings that are not sensitive. Security settings do not belong here: they will be stored sealed.
 @MainActor
@@ -16,6 +17,7 @@ final class PreferencesModel {
     var logMegabytes: Int { didSet { if logMegabytes != oldValue { store() } } }
     var shelves: Set<ItemKind> { didSet { if shelves != oldValue { store() } } }
     var shortcut: Shortcut { didSet { if shortcut != oldValue { store(); onShortcutChange?() } } }
+    var searchMode: SearchMode { didSet { if searchMode != oldValue { store() } } }
     var opensAtEdge: Bool { didSet { if opensAtEdge != oldValue { store() } } }
     /// Set by the owner of the shortcut when macOS refuses it.
     var isShortcutTaken = false
@@ -34,6 +36,7 @@ final class PreferencesModel {
             ?? standard.maximumFileBytes / 1_000_000
         shelves = Set((defaults.stringArray(forKey: "shelves") ?? ItemKind.allCases.map(\.rawValue)).compactMap(ItemKind.init))
         shortcut = defaults.string(forKey: "shortcut").flatMap(Shortcut.init) ?? .controlOptionV
+        searchMode = defaults.string(forKey: "searchMode").flatMap(SearchMode.init) ?? .fuzzy
         opensAtEdge = defaults.object(forKey: "opensAtEdge") as? Bool ?? true
         apply()
     }
@@ -52,6 +55,7 @@ final class PreferencesModel {
         defaults.set(logMegabytes, forKey: Self.megabytesKey)
         defaults.set(shelves.map(\.rawValue).sorted(), forKey: "shelves")
         defaults.set(shortcut.rawValue, forKey: "shortcut")
+        defaults.set(searchMode.rawValue, forKey: "searchMode")
         defaults.set(opensAtEdge, forKey: "opensAtEdge")
         apply()
         log.emit(.logPolicyChanged, .app, trace: nil)

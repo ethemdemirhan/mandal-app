@@ -970,6 +970,23 @@
         }
       }
     },
+    "error.SEARCH_TIMEOUT": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The search took too long. Use a simpler expression."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arama çok uzun sürdü. Daha basit bir ifade kullan."
+          }
+        }
+      }
+    },
     "error.SERVICE_CRASHED": {
       "extractionState": "manual",
       "localizations": {
@@ -2292,6 +2309,91 @@
           "stringUnit": {
             "state": "translated",
             "value": "Saklama süresi"
+          }
+        }
+      }
+    },
+    "search.exact": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exact text"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tam metin"
+          }
+        }
+      }
+    },
+    "search.fuzzy": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Words"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kelimeler"
+          }
+        }
+      }
+    },
+    "search.invalid": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This regular expression is not complete or not valid."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu düzenli ifade eksik veya geçersiz."
+          }
+        }
+      }
+    },
+    "search.mode": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "How to search"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arama biçimi"
+          }
+        }
+      }
+    },
+    "search.regex": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Regular expression"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Düzenli ifade (regex)"
           }
         }
       }

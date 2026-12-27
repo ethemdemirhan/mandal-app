@@ -21,7 +21,9 @@ public struct LibraryState: Sendable {
     public var kind: ItemKind? { didSet { if kind != oldValue { rebuild() } } }
     public var period = Period.any { didSet { if period != oldValue { rebuild() } } }
     public var sourceApp: String? { didSet { if sourceApp != oldValue { rebuild() } } }
-    public var query = "" { didSet { if query != oldValue { rebuild() } } }
+    public var query = ""
+    /// Result of the search, 0 fits best. Nil shows everything.
+    public var hits: [UUID: Int]? { didSet { if hits != oldValue { rebuild() } } }
     private var records: [Record] = []
     private let now: @Sendable () -> Date
 
@@ -46,9 +48,9 @@ public struct LibraryState: Sendable {
     }
 
     private mutating func rebuild() {
-        let words = ShelfState.words(query), start = earliest(), inside: Set<UUID>
+        let start = earliest(), inside: Set<UUID>
         if case .folder(let id) = section { inside = descendants(of: id) } else { inside = [] }
-        visible = records.filter { record in
+        visible = records.ranked(by: hits).filter { record in
             guard (record.trashedAt != nil) == (section == .trash) else { return false }
             let isInSection = switch section {
             case .all, .trash: true
@@ -57,7 +59,7 @@ public struct LibraryState: Sendable {
             case .tag(let tag): record.tags.contains { Self.key($0) == Self.key(tag) }
             }
             return isInSection && (kind == nil || record.kind == kind) && (sourceApp == nil || record.sourceApp == sourceApp)
-                && (start == nil || record.date >= start ?? .distantPast) && ShelfState.matches(record, words)
+                && (start == nil || record.date >= start ?? .distantPast)
         }
         selection.formIntersection(visible.map(\.id))
         if let id = focus, !selection.contains(id) { focus = visible.first { selection.contains($0.id) }?.id }

@@ -165,7 +165,7 @@ enum SelfCheck {
         try await expect(5) { model.preview == nil && shelves.isOpen }
         try press(49, " ")
         try await expect(6) { model.preview != nil }
-        shelves.search("isparta")
+        shelves.type("tasrim")
         try await expect(7) { model.preview == nil && model.state.selected.count == 1 }
         try press(53, "\u{1B}")
         try await expect(8) { model.state.query.isEmpty && shelves.isOpen }
@@ -176,8 +176,9 @@ enum SelfCheck {
         try await expect(10) { library.records.filter { $0.trashedAt == nil }.count == total - deleted }
         try press(6, "z", .command)
         try await expect(11) { library.records.filter { $0.trashedAt == nil }.count == total }
-        shelves.search("isparta")
-        guard let expected = model.state.focused?.excerpt else { throw CodedError(.recordMissing) }
+        shelves.type("tasrim")
+        // At once, before the search can be finished: the copy must still be the found text.
+        let expected = "Tasarım dosyası hazır, onay bekliyor"
         try press(8, "c", .command)
         try await expect(12) { board.string(forType: .string) == expected && shelves.isOpen }
         board.clearContents()

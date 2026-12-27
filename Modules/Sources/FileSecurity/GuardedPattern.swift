@@ -6,9 +6,9 @@ public struct GuardedPattern: @unchecked Sendable { // NSRegularExpression is im
     public static let maximumLength = 500
     private let expression: NSRegularExpression
 
-    public init(_ pattern: String) throws {
+    public init(_ pattern: String, ignoresCase: Bool = false) throws {
         guard !pattern.isEmpty, pattern.count <= Self.maximumLength else { throw CodedError(.ruleInvalid) }
-        do { expression = try NSRegularExpression(pattern: pattern) } catch { throw CodedError(.ruleInvalid) }
+        do { expression = try NSRegularExpression(pattern: pattern, options: ignoresCase ? .caseInsensitive : []) } catch { throw CodedError(.ruleInvalid) }
         // A pattern that matches nothing at all, such as "a*", would match every text.
         guard expression.firstMatch(in: "", range: NSRange(location: 0, length: 0)) == nil else { throw CodedError(.ruleInvalid) }
     }

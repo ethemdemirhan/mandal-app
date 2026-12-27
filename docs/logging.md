@@ -57,6 +57,9 @@ Every text value comes from a closed enum (`Vocabulary.swift`, `ErrorCode.swift`
 | `archive_access.completed` | INFO | Work with the archive is complete |
 | `archive_access.failed` | ERROR | Work with the archive failed |
 | `archive_access.cancelled` | INFO | Work with the archive was cancelled |
+| `search.completed` | INFO | Search is complete |
+| `search.failed` | WARN | Search stopped: the expression is not valid or took too long |
+| `search.cancelled` | INFO | Search was replaced by a newer one |
 | `check.started` | INFO | Self check started |
 | `check.completed` | INFO | Self check completed |
 | `check.failed` | ERROR | Self check failed |
@@ -128,6 +131,7 @@ Codes are permanent and are never used again for something else.
 | `SETTINGS_DAMAGED` | Protected settings could not be verified, so capture stays off | The protected settings are damaged or were changed from outside. Capture stays off. |
 | `SCAN_TIMEOUT` | The check for sensitive data exceeded its time limit, so nothing was saved | The check for sensitive data took too long, so the copy was not saved. |
 | `RULE_INVALID` | A rule for sensitive data is not a valid pattern | This rule does not work. Check the regular expression. |
+| `SEARCH_TIMEOUT` | Search with a regular expression exceeded its time limit | The search took too long. Use a simpler expression. |
 | `CONTENT_TOO_LARGE` | Copied content is larger than the limit for its kind | The content is too large. |
 | `CONTENT_UNSUPPORTED` | Copied content has a format that is not accepted | This format is not supported. |
 | `CONTENT_DAMAGED` | Copied content is damaged or does not match its declared type | The content is damaged. |
