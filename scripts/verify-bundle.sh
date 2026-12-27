@@ -33,6 +33,9 @@ service="$app/Contents/XPCServices/ParserService.xpc"
 check_code app "$app" com.apple.security.app-sandbox com.apple.security.files.user-selected.read-write
 check_code service "$service" com.apple.security.app-sandbox
 
+icon=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIconFile' "$app/Contents/Info.plist" 2>/dev/null)
+[ -n "$icon" ] && [ -s "$app/Contents/Resources/$icon.icns" ] || fail "app: icon is missing"
+
 executable=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$app/Contents/Info.plist")
 while IFS= read -r file; do
   relative="${file#"$app"/}"

@@ -1,5 +1,7 @@
 # Mandal
 
+<img src="docs/images/icon.png" width="128" alt="Uygulama ikonu: gözleri olan, kâğıt tutan ahşap çamaşır mandalı">
+
 **My Archive, Neatly Displayed And Locked** · [English](README.md) · **Türkçe**
 
 Hiçbir ağa bağlanmayan bir macOS pano yöneticisi. Kopyaladığın metinleri, bağlantıları ve görselleri Mac'inde şifreli saklar ve ekranın üstündeki raflara asar.

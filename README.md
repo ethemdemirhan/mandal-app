@@ -1,5 +1,7 @@
 # Mandal
 
+<img src="docs/images/icon.png" width="128" alt="App icon: a wooden clothes peg with eyes that holds a sheet of paper">
+
 **My Archive, Neatly Displayed And Locked** · **English** · [Türkçe](README.tr.md)
 
 A clipboard manager for macOS that never connects to a network. It keeps the texts, links and pictures you copy, encrypted on your Mac, and hangs them on shelves at the top of the screen.
