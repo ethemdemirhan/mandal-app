@@ -7,13 +7,14 @@ App (menu bar, windows)
  ├─ Localization   interface texts, English and Turkish
  ├─ Capture        clipboard, exclusions, order of the checks
  ├─ FileSecurity   master key, encryption, search for sensitive data
+ ├─ Storage        encrypted archive, folders, cleaning
  ├─ ServiceBridge  XPC client ──► parser service (separate process, own sandbox)
  ├─ PeerTrust      code-signing requirement for both ends
  ├─ Observability  trace, log files, log reader
  └─ Core           error codes and shared types
 ```
 
-`Storage` and `Search` are added in the phases that need them. Feature modules never import each other. `App` connects them.
+`Search` is added in the phase that needs it. Feature modules never import each other. `App` connects them.
 
 ## Rules
 
@@ -38,6 +39,14 @@ App (menu bar, windows)
 4. AES-GCM seals each value with a new nonce. Purpose, record ID and schema version are authenticated, so a value cannot be moved.
 
 On a Mac without a Secure Enclave the keychain holds the master key itself. If encrypted data exists but the key is missing, the app reports it and never creates a new key.
+
+## Archive
+
+- `archive.db` (SQLite of macOS) has one row for each record: details, full text and thumbnail, each sealed on its own. `Pictures/` has one sealed file for each picture.
+- Pictures are stored as compressed pixels (LZFSE), so the app needs no picture decoder to show them.
+- Details are opened at the start and stay in memory. 10,000 records took about 80 ms in the unit test.
+- Memory changes only after the disk did. A picture file without a record is removed at the next start.
+- Damaged records are hidden and counted, never deleted.
 
 ## Checks
 

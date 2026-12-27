@@ -7,13 +7,14 @@ App (menü çubuğu, pencereler)
  ├─ Localization   arayüz metinleri, İngilizce ve Türkçe
  ├─ Capture        pano, dışlamalar, denetim sırası
  ├─ FileSecurity   ana anahtar, şifreleme, hassas veri arama
+ ├─ Storage        şifreli arşiv, klasörler, temizlik
  ├─ ServiceBridge  XPC istemcisi ──► ayrıştırma servisi (ayrı süreç, ayrı sandbox)
  ├─ PeerTrust      iki uç için kod imzası şartı
  ├─ Observability  trace, log dosyaları, log okuyucu
  └─ Core           hata kodları ve ortak tipler
 ```
 
-`Storage` ve `Search` gerektikleri aşamada eklenir. Özellik modülleri birbirini import etmez. Onları `App` bağlar.
+`Search` gerektiği aşamada eklenir. Özellik modülleri birbirini import etmez. Onları `App` bağlar.
 
 ## Kurallar
 
@@ -38,6 +39,14 @@ App (menü çubuğu, pencereler)
 4. AES-GCM her değeri yeni nonce ile şifreler. Amaç, kayıt kimliği ve şema sürümü doğrulanır; değer başka yere taşınamaz.
 
 Secure Enclave'i olmayan Mac'te keychain ana anahtarın kendisini tutar. Şifreli veri var ama anahtar yoksa uygulama bunu bildirir, asla yeni anahtar üretmez.
+
+## Arşiv
+
+- `archive.db` (macOS'un SQLite'ı) her kayıt için bir satır tutar: ayrıntılar, tam metin ve küçük resim, her biri ayrı şifreli. `Pictures/` her görsel için bir şifreli dosya tutar.
+- Görseller sıkıştırılmış piksel olarak saklanır (LZFSE). Böylece uygulama onları göstermek için görsel çözücüye ihtiyaç duymaz.
+- Ayrıntılar açılışta çözülür ve bellekte kalır. Birim testinde 10.000 kayıt yaklaşık 80 ms sürdü.
+- Bellek ancak disk değiştikten sonra değişir. Kaydı olmayan görsel dosyası sonraki açılışta silinir.
+- Bozuk kayıtlar gizlenir ve sayılır, asla silinmez.
 
 ## Denetimler
 

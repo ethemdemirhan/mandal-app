@@ -34,12 +34,13 @@ final class AppEnvironment {
         language = LanguageModel(preference: LanguagePreference(defaults: places.defaults), log: log)
         preferences = PreferencesModel(defaults: places.defaults, sink: sink, log: log)
         logReader = LogReader(folder: places.logs)
+        let gate = ArchiveGate()
         let capture = CaptureController(
             reader: ClipboardReader(places.pasteboard), parser: ServiceParser(client: Self.makeServiceClient(log: log)),
-            archive: NoArchive(), log: log, moment: places.moment ?? { [frontmost] in frontmost.moment() })
+            archive: gate, log: log, moment: places.moment ?? { [frontmost] in frontmost.moment() })
         protection = ProtectionModel(
             key: MasterKey(store: KeychainStore(service: places.keyService, account: "master-key")),
-            store: CaptureSettingsStore(url: places.archive.appending(path: "settings")), capture: capture, log: log)
+            folder: places.archive, gate: gate, capture: capture, log: log)
     }
 
     /// A requirement that cannot be built becomes one that nothing satisfies, never a missing check.

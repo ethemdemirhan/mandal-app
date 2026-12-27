@@ -1,7 +1,9 @@
 import AppKit
 import Capture
+import Core
 import FileSecurity
 import Localization
+import Storage
 import SwiftUI
 import UniformTypeIdentifiers
 
@@ -14,6 +16,7 @@ struct SettingsView: View {
     @State var page = Page.general
     @State private var newRule = ""
     @State private var isResetting = false
+    @State private var isErasing = false
 
     var body: some View {
         let text = language.text
@@ -21,7 +24,7 @@ struct SettingsView: View {
             form { general(text) }.tabItem { Label(text(.settingsGeneral), systemImage: "gearshape") }.tag(Page.general)
             form { problem(text); capture(text) }
                 .tabItem { Label(text(.settingsCapture), systemImage: "clipboard") }.tag(Page.capture)
-            form { problem(text); privacy(text) }
+            form { problem(text); privacy(text); erase(text) }
                 .tabItem { Label(text(.settingsPrivacy), systemImage: "hand.raised") }.tag(Page.privacy)
         }
         .padding(.top, 12)
@@ -58,7 +61,7 @@ struct SettingsView: View {
                 Label(text.explanation(code), systemImage: "exclamationmark.triangle")
                 HStack {
                     Button(text(.actionRetry)) { Task { await protection.load() } }
-                    Button(text(.actionResetSettings)) { isResetting = true }
+                    if code == .settingsDamaged { Button(text(.actionResetSettings)) { isResetting = true } }
                 }
                 .confirmationDialog(text(.resetTitle), isPresented: $isResetting) {
                     Button(text(.actionReset), role: .destructive) { Task { await protection.resetSettings() } }
@@ -92,6 +95,30 @@ struct SettingsView: View {
             })
         }
         .disabled(protection.state != .ready)
+        Section {
+            ForEach(ItemKind.allCases, id: \.self) { kind in
+                Picker(text(kind.name), selection: Binding { protection.settings.retentionDays[kind] ?? 7 } set: { days in
+                    protection.change { $0.retentionDays[kind] = days }
+                }) {
+                    ForEach(CaptureSettings.retentionChoices, id: \.self) { days in
+                        Text(verbatim: days == 1 ? text(.retentionDay) : text(.retentionDays, "\(days)")).tag(days)
+                    }
+                }
+            }
+        } header: { Text(verbatim: text(.retentionTitle)) } footer: { note(text(.retentionNote, "\(Archive.trashDays)")) }
+        .disabled(protection.state != .ready)
+    }
+
+    /// Also there when the archive cannot be opened: then it is the only way to start again.
+    @ViewBuilder private func erase(_ text: Translator) -> some View {
+        Section {
+            Button(text(.actionErase), role: .destructive) { isErasing = true }
+                .disabled(protection.state == .loading)
+                .confirmationDialog(text(.eraseTitle), isPresented: $isErasing) {
+                    Button(text(.eraseConfirm), role: .destructive) { Task { await protection.eraseEverything() } }
+                    Button(text(.actionCancel), role: .cancel) {}
+                } message: { Text(verbatim: text(.eraseDetail)) }
+        }
     }
 
     // MARK: Privacy

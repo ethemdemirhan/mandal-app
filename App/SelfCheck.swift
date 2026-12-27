@@ -8,6 +8,7 @@ import FileSecurity
 import Localization
 import Observability
 import ServiceBridge
+import Storage
 
 /// Debug builds only: `--self-check` uses the real keychain, Secure Enclave and XPC service with made-up data
 /// and writes the resulting log lines to standard output. It never touches the user's key or settings.
@@ -122,6 +123,22 @@ enum SelfCheck {
             for _ in 0..<100 where capture.lastNotice != expected { try await Task.sleep(for: .milliseconds(100)) }
             guard capture.lastNotice == expected else { throw CodedError(.internalError) }
         }
+        try await checkArchive(protection)
+    }
+
+    /// Opens the archive again, as after a restart, and then erases everything.
+    @MainActor
+    private static func checkArchive(_ protection: ProtectionModel) async throws {
+        await protection.load()
+        guard let archive = protection.archive else { throw CodedError(.archiveDamaged) }
+        let records = await archive.allRecords()
+        // The first and the last sample have the same text, so they are one record.
+        guard records.map(\.kind) == [.text, .link, .image] else { throw CodedError(.recordMissing) }
+        _ = try await archive.picture(of: records[2].id)
+        guard try await archive.text(of: records[1].id) == "https://example.com/" else { throw CodedError(.recordDamaged) }
+        await protection.eraseEverything()
+        guard protection.state == .ready, protection.settings == CaptureSettings(),
+              await protection.archive?.allRecords().isEmpty == true else { throw CodedError(.internalError) }
     }
 
     private static func picture(_ text: String) throws -> Data {

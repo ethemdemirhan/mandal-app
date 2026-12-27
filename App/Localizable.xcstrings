@@ -52,6 +52,23 @@
         }
       }
     },
+    "action.erase": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erase Everything…"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Her Şeyi Sil…"
+          }
+        }
+      }
+    },
     "action.remove": {
       "extractionState": "manual",
       "localizations": {
@@ -201,6 +218,91 @@
           "stringUnit": {
             "state": "translated",
             "value": "Metinleri sakla"
+          }
+        }
+      }
+    },
+    "erase.confirm": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erase Everything"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Her Şeyi Sil"
+          }
+        }
+      }
+    },
+    "erase.detail": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All saved copies, the protected settings and the key are deleted. This cannot be undone."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saklanan bütün kopyalar, korumalı ayarlar ve anahtar silinir. Bu işlem geri alınamaz."
+          }
+        }
+      }
+    },
+    "erase.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erase everything?"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Her şey silinsin mi?"
+          }
+        }
+      }
+    },
+    "error.ARCHIVE_DAMAGED": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The archive cannot be opened. Nothing was changed."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arşiv açılamıyor. Hiçbir şey değiştirilmedi."
+          }
+        }
+      }
+    },
+    "error.ARCHIVE_TOO_NEW": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The archive was made by a newer version. Update the app."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arşiv daha yeni bir sürümle oluşturulmuş. Uygulamayı güncelle."
           }
         }
       }
@@ -456,6 +558,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bu öğe bozuk veya değiştirilmiş, açılamıyor."
+          }
+        }
+      }
+    },
+    "error.RECORD_MISSING": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This copy no longer exists."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu kopya artık yok."
           }
         }
       }
@@ -1238,6 +1357,74 @@
           "stringUnit": {
             "state": "translated",
             "value": "Korumalı ayarlar sıfırlansın mı?"
+          }
+        }
+      }
+    },
+    "retention.day": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 day"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 gün"
+          }
+        }
+      }
+    },
+    "retention.days": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ days"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ gün"
+          }
+        }
+      }
+    },
+    "retention.note": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "After that a copy moves to the trash and is deleted %@ days later. Pinned copies and copies with a tag or folder stay."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Süre dolunca kopya çöp kutusuna gider ve %@ gün sonra silinir. Sabitlenen, etiketlenen veya klasöre konan kopyalar kalır."
+          }
+        }
+      }
+    },
+    "retention.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keep for"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saklama süresi"
           }
         }
       }

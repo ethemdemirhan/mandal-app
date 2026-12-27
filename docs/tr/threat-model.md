@@ -2,7 +2,7 @@
 
 English: [../threat-model.md](../threat-model.md)
 
-Durum: 4. aşama, 2026-12-27. Bölüm 9'da yapıldı denmeyen önlemler **planlanmıştır**. Atılabilir denemeyle ölçülenler bölüm 8'dedir. Yeni girdi, izin veya süreç eklendiğinde bu dosya güncellenir.
+Durum: 5. aşama, 2026-12-27. Bölüm 9'da yapıldı denmeyen önlemler **planlanmıştır**. Atılabilir denemeyle ölçülenler bölüm 8'dedir. Yeni girdi, izin veya süreç eklendiğinde bu dosya güncellenir.
 
 Yöntem: her güven sınırı için STRIDE. NIST SSDF ve OWASP ASVS referans alınır; sertifika veya tam güvenlik iddiası yoktur.
 
@@ -188,7 +188,7 @@ macOS 27.3.1, Apple silicon, tek Mac. Deneme yapay veri kullandı, kullanıcın�
 | Yakalamadan çıkarma | Panel ekrandaydı ama tek bir yakalama aracının görüntülerinde yoktu; başka araç denenmedi |
 | Global kısayol, güvenli giriş bayrağı, concealed işareti | Sandbox altında çalışıyor |
 
-Açık kalanlar: elle izinden sonra yapıştırma, başka araçlarla yakalamadan çıkarma, aşırı büyük veride bellek.
+Açık kalanlar: elle izinden sonra yapıştırma, başka araçlarla yakalamadan çıkarma.
 
 ## 9. Şimdiye kadar yapılanlar
 
@@ -205,9 +205,10 @@ Açık kalanlar: elle izinden sonra yapıştırma, başka araçlarla yakalamadan
 | T73 | Ayarlar şifreli. Bozulursa yakalama kapalı kalır. Dosyayı silmek yalnızca her şeyi kapatır. Eski bir ayar dosyasının geri konması fark **edilmez** | Birim testleri |
 | T20 | İki uçta da kod imzası şartı, her bağlantıya ayrı | Birim testleri, gerçek servisle öz denetim |
 | T21, T22 | İletilerde boyut sınırı, sürüm denetimi, süre sınırı ve iptal; servis olayları kapıdan geçer | Birim testleri |
-| T40, T41 | Her seferinde yeni nonce ile AES-GCM, amaca göre ayrı anahtar, yer bilgisi doğrulanır. Henüz hiçbir şey saklanmıyor | Birim testleri |
+| T40, T41 | Her seferinde yeni nonce ile AES-GCM, amaca göre ayrı anahtar, yer bilgisi doğrulanır. Veritabanı ve görsel dosyaları yalnızca şifreli veri, rastgele kimlik ve boyut içerir. Yeri değiştirilmiş, bozuk ve yabancı veri reddedilir | Her dosyada düz metin arayan birim testleri |
 | T42, T43 | Anahtar Secure Enclave ile sarılı; kayıp veya bozuk anahtarın yerine yenisi konmaz | Birim testleri, gerçek keychain ile öz denetim |
-| T44 | Anahtar yok edilince şifreli veri okunamaz. "Her şeyi sil" komutu henüz yok | Birim testleri |
+| T44 | "Her Şeyi Sil" önce anahtarı, sonra dosyaları yok eder. Silinen veritabanı satırlarının üzerine yazılır (`secure_delete`); görsel dosyaları yalnızca silinir, SSD'de kalabilecek izleri şifrelidir | Birim testleri, öz denetim |
+| T46 | Çözülmedi: metinlerin başı (her biri 20.000 karakter), adlar, notlar ve etiketler uygulama çalışırken bellekte durur, çünkü listeler ve arama bunlara muhtaç | Yok |
 | T60, T63 | Kapalı sözlük, `0600` dosyalar, boyut ve yaş sınırı | Birim testleri |
 | T71 | Ağ entitlement'ı yok; kaynak ve paket denetimi | `scripts/lint.sh`, `scripts/verify-bundle.sh` ve onun testi |
 

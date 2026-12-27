@@ -2,7 +2,7 @@
 
 Türkçe: [tr/threat-model.md](tr/threat-model.md)
 
-Status: phase 4, 2026-12-27. Controls are **planned** unless section 9 lists them as built. Section 8 lists what a throwaway probe has measured. Update this file whenever an input, permission or process is added.
+Status: phase 5, 2026-12-27. Controls are **planned** unless section 9 lists them as built. Section 8 lists what a throwaway probe has measured. Update this file whenever an input, permission or process is added.
 
 Method: STRIDE per trust boundary. NIST SSDF and OWASP ASVS are used as references; no certification or complete security is claimed.
 
@@ -205,9 +205,10 @@ Still open: pasting after a manual grant, capture exclusion with other tools.
 | T73 | Settings are sealed. Damage keeps capture off. Deleting the file only switches everything off. Putting back an older settings file is **not** detected | Unit tests |
 | T20 | Code-signing requirement on both ends, set per connection | Unit tests, self-check with the real service |
 | T21, T22 | Size limit, version check, time limit and cancellation for messages; service events pass a gate | Unit tests |
-| T40, T41 | AES-GCM with a new nonce, one key per purpose, place authenticated. Nothing is stored yet | Unit tests |
+| T40, T41 | AES-GCM with a new nonce, one key per purpose, place authenticated. The database and the picture files hold only sealed data, random IDs and sizes. Swapped, damaged and foreign data is refused | Unit tests that search every file for the plain text |
 | T42, T43 | Key wrapped by the Secure Enclave; a missing or damaged key is never replaced | Unit tests, self-check with the real keychain |
-| T44 | Destroying the key makes sealed data unreadable. The "Erase everything" command does not exist yet | Unit tests |
+| T44 | "Erase Everything" destroys the key first, then the files. Deleted database rows are overwritten (`secure_delete`); picture files are only removed, and what an SSD keeps of them stays encrypted | Unit tests, self-check |
+| T46 | Not solved: starts of texts (20,000 characters each), names, notes and tags stay in memory while the app runs, because lists and search need them | None |
 | T60, T63 | Closed vocabulary, `0600` files, limits on size and age | Unit tests |
 | T71 | No network entitlement; source and bundle checks | `scripts/lint.sh`, `scripts/verify-bundle.sh` and its own test |
 

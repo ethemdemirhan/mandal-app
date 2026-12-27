@@ -6,7 +6,9 @@ import FileSecurity
 import Foundation
 import Observability
 import Observation
+import os
 import ServiceBridge
+import Storage
 
 /// Loads the key and the protected settings, and keeps capture in step with them.
 @MainActor
@@ -22,10 +24,17 @@ final class ProtectionModel {
     @ObservationIgnored private let store: CaptureSettingsStore
     @ObservationIgnored private let log: EventLog
     @ObservationIgnored private var vault: Vault?
+    @ObservationIgnored private let folder: URL
+    @ObservationIgnored private let gate: ArchiveGate
+    @ObservationIgnored private var cleaner: Task<Void, Never>?
+    /// Nil while the archive is closed.
+    private(set) var archive: Archive?
 
-    init(key: MasterKey, store: CaptureSettingsStore, capture: CaptureController, log: EventLog) {
+    init(key: MasterKey, folder: URL, gate: ArchiveGate, capture: CaptureController, log: EventLog) {
         self.key = key
-        self.store = store
+        self.folder = folder
+        self.gate = gate
+        store = CaptureSettingsStore(url: folder.appending(path: "settings"))
         self.capture = capture
         self.log = log
     }
@@ -37,28 +46,92 @@ final class ProtectionModel {
         let trace = TraceContext.root(), start = ContinuousClock.now
         log.emit(.settingsLoadStarted, .settings, trace: trace)
         do {
-            let (vault, settings) = try await TraceContext.$current.withValue(trace) { try await Self.open(key, store, log) }
-            try capture.apply(settings)
-            self.vault = vault
+            let opened = try await TraceContext.$current.withValue(trace) { try await Self.open(key, store, folder, log) }
+            gate.use(opened.archive)
+            try capture.apply(opened.settings)
+            vault = opened.vault
+            archive = opened.archive
             state = .ready
+            startCleaning()
             log.emit(.settingsLoadCompleted, .settings, trace: trace, fields: LogFields(durationMs: milliseconds(since: start)))
         } catch {
             let code = (error as? CodedError)?.code ?? .internalError
-            capture.stop()
-            vault = nil
+            close()
             state = .failed(code)
             log.emit(.settingsLoadFailed, .settings, trace: trace,
                      fields: LogFields(errorCode: code, durationMs: milliseconds(since: start)))
         }
     }
 
+    private struct Opened: Sendable { let vault: Vault, settings: CaptureSettings, archive: Archive }
+
     /// The keychain may ask the user, so this must not block the interface.
     @concurrent
     private nonisolated static func open(
-        _ key: MasterKey, _ store: CaptureSettingsStore, _ log: EventLog
-    ) async throws -> (Vault, CaptureSettings) {
-        let vault = try await log.span(.keyLoad, .keyStore) { try key.vault(hasData: store.exists) }
-        return (vault, try await log.span(.settingsLoad, .settings) { try store.load(with: vault) })
+        _ key: MasterKey, _ store: CaptureSettingsStore, _ folder: URL, _ log: EventLog
+    ) async throws -> Opened {
+        let vault = try await log.span(.keyLoad, .keyStore) { try key.vault(hasData: store.exists || Archive.exists(in: folder)) }
+        let settings = try await log.span(.settingsLoad, .settings) { try store.load(with: vault) }
+        let archive = try await log.span(.archiveOpen, .archive) { try Archive(folder: folder, vault: vault) }
+        let damaged = await archive.damagedCount
+        if damaged > 0 { log.emit(.recordsDamaged, .archive, fields: LogFields(errorCode: .recordDamaged, recordCount: damaged)) }
+        return Opened(vault: vault, settings: settings, archive: archive)
+    }
+
+    private func close() {
+        cleaner?.cancel()
+        cleaner = nil
+        capture.stop()
+        gate.use(nil)
+        archive = nil
+        vault = nil
+    }
+
+    // MARK: Archive
+
+    /// Runs one change of the archive as its own operation with one result.
+    @discardableResult
+    func perform<Value: Sendable>(_ step: LogStep, _ body: @Sendable () async throws -> Value) async -> Result<Value, CodedError> {
+        let trace = TraceContext.root(), start = ContinuousClock.now
+        log.emit(.archiveChangeStarted, .archive, trace: trace)
+        do {
+            let value = try await TraceContext.$current.withValue(trace) { try await log.span(step, .archive, body) }
+            log.emit(.archiveChangeCompleted, .archive, trace: trace, fields: LogFields(durationMs: milliseconds(since: start)))
+            return .success(value)
+        } catch is CancellationError {
+            log.emit(.archiveChangeCancelled, .archive, trace: trace, fields: LogFields(durationMs: milliseconds(since: start)))
+            return .failure(CodedError(.internalError))
+        } catch {
+            let error = error as? CodedError ?? CodedError(.internalError)
+            log.emit(.archiveChangeFailed, .archive, trace: trace,
+                     fields: LogFields(errorCode: error.code, durationMs: milliseconds(since: start)))
+            return .failure(error)
+        }
+    }
+
+    private func startCleaning() {
+        cleaner?.cancel()
+        cleaner = Task { [weak self] in
+            while !Task.isCancelled {
+                if let self, let archive {
+                    let days = settings.retentionDays
+                    await perform(.archiveClean) { _ = try await archive.clean(days) }
+                }
+                do { try await Task.sleep(for: .seconds(3_600), tolerance: .seconds(300)) } catch { return }
+            }
+        }
+    }
+
+    /// The key goes first: without it every copy of the files, also in a backup, is worthless.
+    func eraseEverything() async {
+        close()
+        state = .loading
+        let key = key, folder = folder
+        let result = await perform(.archiveErase) {
+            try key.destroy()
+            try Archive.erase(folder)
+        }
+        if case .failure(let error) = result { state = .failed(error.code) } else { await load() }
     }
 
     /// Saves first. A change that is used but not saved would silently disappear with the next start.
@@ -130,7 +203,14 @@ struct ServiceParser: ContentParser {
     }
 }
 
-/// Used until the encrypted archive exists. Keeps nothing.
-struct NoArchive: CaptureArchive {
-    func save(_ item: CapturedItem) async throws {}
+/// Passes checked content on to the archive that is open at that moment.
+final class ArchiveGate: CaptureArchive {
+    private let archive = OSAllocatedUnfairLock<Archive?>(initialState: nil)
+
+    func use(_ archive: Archive?) { self.archive.withLock { $0 = archive } }
+
+    func save(_ item: CapturedItem) async throws {
+        guard let archive = archive.withLock({ $0 }) else { throw CodedError(.archiveDamaged) }
+        try await archive.add(item)
+    }
 }
