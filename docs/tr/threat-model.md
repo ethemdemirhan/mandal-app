@@ -134,7 +134,7 @@ S kimlik taklidi, T kurcalama, R inkâr, I bilgi sızması, D hizmet engelleme, 
 |---|---|---|---|---|
 | T60 | I | İçerik, sorgu, ad veya yol loga düşer | Tipli allowlist: serbest metin alanı yoktur. İşaretli değerlerle sızıntı testi | Sistem framework'leri kendi loglarını yazar |
 | T61 | I | Üst veri kullanıcıyı profiller | Boyut yerine boyut aralığı; kaynak uygulama yok; denetim türü loglanmaz | Olay zamanları etkinliği gösterir |
-| T62 | R | İş iz bırakmadan biter | Her iş tek sonuç olayı: completed, failed veya cancelled | Çökme açık trace bırakır; sonraki açılışta failed olarak kapatılır |
+| T62 | R | İş iz bırakmadan biter | Her iş tek sonuç olayı: completed, failed veya cancelled | Çökme, logda sonucu olmayan bir işlem bırakır. Sonradan kapatan bir şey yok |
 | T63 | T | Loglar değiştirilir veya sınırsız büyür | `0600`, 14 gün, boyut sınırı | Aynı kullanıcı düzenleyebilir; loglar tanılama içindir, denetim kanıtı değildir |
 
 ### Uygulama ve tedarik zinciri
@@ -215,6 +215,12 @@ Açık kalanlar: elle izinden sonra yapıştırma, başka araçlarla yakalamadan
 | T50 | Uygulamanın yaptığı kopyalar kendi işaretini taşır, bu yüzden yeniden saklanmaz ve bu Mac'te kalır (`currentHostOnly`). Sürüklenen içerik, başka uygulama aldığı anda bellekte hazırlanır; uygulama dosya yazmaz. macOS'in veya diğer uygulamanın ne sakladığı ölçülmedi | Öz denetim |
 | T54 | Raflar ve Kitaplık, macOS'ten yakalamaların dışında tutulmayı ister. Raflar açık oldukları halde bir yakalama aracının tam ekran görüntüsünde yer almadılar. Ayarlar ve olay günlüğü bunun dışında değildir | Tek ölçüm |
 | T53 | Dışa aktarma yalnızca kullanıcı bir klasör seçince olur ve o pencere dosyaların şifreli olmadığını söyler. Dosya adları temizlenir, var olan dosyanın üzerine asla yazılmaz | Birim testleri, öz denetim |
+| T45 | Geçici dosya yok: sürüklenen içerik bellekten verilir. Pencereler geri yüklenebilir değil, bu yüzden macOS pencere durumu saklamaz | Öz denetim, uygulamanın yazabildiği her dosyada uydurma metinleri UTF-8 ve UTF-16 olarak arar |
+| T51, T52 | Yok: uygulama hiç yapıştırmaz ve bunun için izin istemez | Yetkilerin paket denetimi |
+| T55 | İsteğe bağlı kilit (Touch ID veya oturum parolası), varsayılan kapalı. 5 dakika kullanılmayınca, ekran kilitlenince veya uyuyunca kilitler. Kapatmak da aynı kanıtı ister. Yakalama sürer. Ayar dosyasını silebilen kilidi de kaldırır. Ayarlar penceresi kilitli değildir | Birim testleri, uydurma yanıtla öz denetim. Gerçek macOS penceresini henüz bir insan denemedi |
+| T56 | Yok: bağlantılar yalnızca kopyalanır, uygulama hiçbirini açmaz | Kaynak araması |
+| T61 | Alanlar kademeli boyut, tür ve nedendir. Kopyanın geldiği uygulama ve hassas verinin türü loglanmaz | Birim testleri |
+| T62 | Her işlem için üç sonuç olayı | Birim testleri |
 | T60, T63 | Kapalı sözlük, `0600` dosyalar, boyut ve yaş sınırı | Birim testleri |
 | T71 | Ağ entitlement'ı yok; kaynak ve paket denetimi | `scripts/lint.sh`, `scripts/verify-bundle.sh` ve onun testi |
 

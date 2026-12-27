@@ -134,7 +134,7 @@ S spoofing, T tampering, R repudiation, I information disclosure, D denial of se
 |---|---|---|---|---|
 | T60 | I | Content, queries, names or paths reach a log | Typed allowlist: no free-form string field exists. Leak tests with canary values | System frameworks write their own logs |
 | T61 | I | Metadata profiles the user | Size buckets instead of sizes; no source app; the detector type is not logged | Event times show activity |
-| T62 | R | An operation ends without a trace | One outcome event per operation: completed, failed or cancelled | A crash leaves an open trace, closed as failed at next launch |
+| T62 | R | An operation ends without a trace | One outcome event per operation: completed, failed or cancelled | A crash leaves an operation without an outcome in the log. Nothing closes it later |
 | T63 | T | Logs are altered or grow without limit | `0600`, 14 days, size limit | The same user can edit them; logs are diagnostic, not audit evidence |
 
 ### Application and supply chain
@@ -215,6 +215,12 @@ Still open: pasting after a manual grant, capture exclusion with other tools.
 | T50 | Copies made by the app carry its own mark, so they are not saved again, and stay on this Mac (`currentHostOnly`). Dragged content is prepared in memory when another app takes it; the app writes no file. What macOS or the other app stores was not measured | Self-check |
 | T54 | The shelves and the Library ask macOS to leave them out of captures. The shelves were open and absent from a full-screen screenshot of one capture tool. Settings and the event log are not excluded | One measurement |
 | T53 | Export happens only after the user picks a folder, and that window says the files are not encrypted. File names are cleaned, existing files are never overwritten | Unit tests, self-check |
+| T45 | No temporary files: dragged content is handed over from memory. Windows are not restorable, so macOS stores no window state | Self-check searches every file the app can write for made-up texts, in UTF-8 and UTF-16 |
+| T51, T52 | Not built: the app never pastes and asks for no permission to do so | Bundle check of the entitlements |
+| T55 | Optional lock (Touch ID or login password), off by default. Locks after 5 minutes without use, when the screen locks or sleeps. Switching it off needs the same proof. Capture goes on. Whoever can delete the settings file also removes the lock. Settings themselves are not locked | Unit tests, self-check with a made-up answer. The real macOS window was not tried by a person yet |
+| T56 | Not built: links are only copied, the app opens none | Source search |
+| T61 | Fields are sizes in steps, kind and reason. The app of a copy and the kind of sensitive data are not logged | Unit tests |
+| T62 | Three outcome events for each operation | Unit tests |
 | T60, T63 | Closed vocabulary, `0600` files, limits on size and age | Unit tests |
 | T71 | No network entitlement; source and bundle checks | `scripts/lint.sh`, `scripts/verify-bundle.sh` and its own test |
 

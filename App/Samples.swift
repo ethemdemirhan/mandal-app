@@ -31,6 +31,14 @@ enum Samples {
         if let link = records.first(where: { $0.kind == .link }) { try await archive.update([link.id]) { $0.folder = inner.id; $0.tags = ["Read later"] } }
     }
 
+    /// 25 words each, like the search test.
+    static func addMany(to archive: Archive) async throws {
+        for index in 0..<10_000 {
+            let text = (0..<25).map { "word\((index * 31 + $0 * 977) % 7_919)" }.joined(separator: " ")
+            try await archive.add(CapturedItem(kind: .text, text: "\(index) \(text)", picture: nil, sourceApp: nil, date: Date(timeIntervalSinceNow: -Double(index))))
+        }
+    }
+
     private static func gradient(_ width: Int, _ height: Int, _ blue: UInt8) -> RawPicture? {
         var pixels = Data(capacity: width * height * 4)
         for y in 0..<height {
