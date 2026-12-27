@@ -52,9 +52,8 @@ public struct ShelfState: Sendable {
         let oldPlace = focus.flatMap(place)
         let found = records.ranked(by: hits)
         shelves = kinds.compactMap { kind in
-            let own = found.filter { $0.kind == kind }
             // Pinned cards come first, except in a search, where the best match does.
-            let sorted = hits == nil ? own.filter(\.isPinned) + own.filter { !$0.isPinned } : own
+            let sorted = hits == nil ? arranged(kind) : found.filter { $0.kind == kind }
             return sorted.isEmpty && hits != nil ? nil : (kind, Array(sorted.prefix(Self.maximumCards)))
         }
         if focus.flatMap(place) == nil {
@@ -67,6 +66,13 @@ public struct ShelfState: Sendable {
         let shown = Set(shelves.flatMap { $0.records.map(\.id) })
         selection.formIntersection(shown)
         if let focus, !selection.contains(focus) { selection = [focus] }
+    }
+
+    /// All cards of a kind as they stand without a search.
+    private func arranged(_ kind: ItemKind) -> [Record] {
+        let own = records.filter { $0.kind == kind }
+        let sorted = own.contains { $0.position != nil } ? own.sorted { $0.order > $1.order } : own
+        return sorted.filter(\.isPinned) + sorted.filter { !$0.isPinned }
     }
 
     private func first() -> UUID? {
@@ -102,6 +108,47 @@ public struct ShelfState: Sendable {
     private func nearest(_ shelves: [(kind: ItemKind, records: [Record])], _ card: Int) -> UUID? {
         guard let cards = shelves.first(where: { !$0.records.isEmpty })?.records else { return nil }
         return cards[min(card, cards.count - 1)].id
+    }
+
+    // MARK: Arranging
+
+    /// Smallest distance between two cards, in seconds. Far above the precision of a date.
+    private static let step: TimeInterval = 0.001
+
+    /// New positions after cards were dropped beside `target`. Cards of other shelves stay where they are, and pinned cards
+    /// stay in front of the others. Empty when nothing changes or while searching.
+    public func positions(moving ids: Set<UUID>, beside target: UUID, after: Bool) -> [UUID: Date] {
+        guard hits == nil, let shelf = place(target)?.shelf else { return [:] }
+        let cards = arranged(shelves[shelf].kind)
+        guard let index = cards.firstIndex(where: { $0.id == target }) else { return [:] }
+        let before = cards[..<(after ? index + 1 : index)].filter { !ids.contains($0.id) }
+        var result: [UUID: Date] = [:]
+        for isPinned in [true, false] {
+            let group = cards.filter { $0.isPinned == isPinned }, moving = group.filter { ids.contains($0.id) }
+            let rest = group.filter { !ids.contains($0.id) }, count = before.filter { $0.isPinned == isPinned }.count
+            guard !moving.isEmpty, !rest.isEmpty, (rest[..<count] + moving + rest[count...]).map(\.id) != group.map(\.id) else { continue }
+            guard count > 0 else {
+                for (offset, record) in moving.enumerated() {
+                    result[record.id] = rest[0].order.addingTimeInterval(Double(moving.count - offset) * Self.step)
+                }
+                continue
+            }
+            let upper = rest[count - 1].order, gap = count < rest.count
+                ? min(1, upper.timeIntervalSince(rest[count].order) / Double(moving.count + 1)) : 1
+            let distance = max(gap, Self.step)
+            var last = upper
+            for record in moving {
+                last = last.addingTimeInterval(-distance)
+                result[record.id] = last
+            }
+            // Without enough room the next cards make way.
+            for record in rest[count...] {
+                guard record.order >= last else { break }
+                last = last.addingTimeInterval(-Self.step)
+                result[record.id] = last
+            }
+        }
+        return result
     }
 
     // MARK: Selecting

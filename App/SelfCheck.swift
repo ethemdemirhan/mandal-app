@@ -9,6 +9,7 @@ import Localization
 import Markup
 import Observability
 import ServiceBridge
+import Shelves
 import Storage
 
 /// Debug builds only: `--self-check` uses the real keychain, Secure Enclave and XPC service with made-up data
@@ -232,12 +233,7 @@ enum SelfCheck {
         try press(53, "\u{1B}")
         try await expect(16) { !shelves.isOpen }
 
-        for (kind, type) in [(ItemKind.text, "public.utf8-plain-text"), (.image, "public.png")] {
-            guard let record = library.records.first(where: { $0.kind == kind }) else { throw CodedError(.recordMissing) }
-            let data = try await dragged(library.dragged(record), type)
-            let isRight = kind == .image ? NSBitmapImageRep(data: data) != nil : String(decoding: data, as: UTF8.self).hasPrefix(record.excerpt)
-            guard isRight else { throw CodedError(.recordDamaged) }
-        }
+        try await checkDragging(environment)
         try await checkExport(library)
         try await checkEditor(environment, expect)
         try await checkLock(environment, shelves, expect)
@@ -366,14 +362,52 @@ enum SelfCheck {
         try FileManager.default.removeItem(at: folder)
     }
 
-    /// What another app receives when a card is dropped on it.
+    /// What other apps receive when several cards are dropped on them, and a card that is moved on its shelf.
     @MainActor
-    private static func dragged(_ provider: NSItemProvider, _ type: String) async throws -> Data {
-        try await withCheckedThrowingContinuation { continuation in
-            _ = provider.loadDataRepresentation(forTypeIdentifier: type) { data, error in
-                if let data { continuation.resume(returning: data) } else { continuation.resume(throwing: error ?? CodedError(.recordMissing)) }
+    private static func checkDragging(_ environment: AppEnvironment) async throws {
+        let library = environment.library, text = environment.language.text
+        let pictures = library.records.filter { $0.kind == .image }, texts = library.records.filter { $0.kind == .text }
+        guard pictures.count > 1, texts.count > 2, let drag = library.dragged(pictures, text), let words = library.dragged(texts, text) else {
+            throw CodedError(.recordMissing)
+        }
+        let board = NSPasteboard(name: .init("self-check-drag-\(UUID().uuidString)"))
+        defer { board.releaseGlobally() }
+        board.clearContents()
+        guard board.writeObjects(drag.items.map(\.writer)), board.pasteboardItems?.count == pictures.count,
+              board.pasteboardItems?.allSatisfy({ $0.data(forType: .png).map { NSBitmapImageRep(data: $0) != nil } == true }) == true else {
+            throw CodedError(.recordDamaged)
+        }
+        // Finder asks for files. All of them must arrive, each under its own name.
+        let folder = FileManager.default.temporaryDirectory.appending(path: "self-check-drag-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: false, attributes: [.posixPermissions: 0o700])
+        defer { do { try FileManager.default.removeItem(at: folder) } catch { environment.library.report(.fileWriteFailed) } }
+        for item in drag.items {
+            guard let picture = item.writer as? DraggedPicture else { throw CodedError(.internalError) }
+            let url = folder.appending(path: picture.filePromiseProvider(picture, fileNameForType: "public.png"))
+            try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, any Error>) in
+                picture.filePromiseProvider(picture, writePromiseTo: url) { error in
+                    if let error { continuation.resume(throwing: error) } else { continuation.resume() }
+                }
             }
         }
+        guard try FileManager.default.contentsOfDirectory(atPath: folder.path).count == pictures.count else { throw CodedError(.exportFailed) }
+        board.clearContents()
+        guard board.writeObjects(words.items.map(\.writer)), board.pasteboardItems?.compactMap({ $0.string(forType: .string) }) == texts.map(\.excerpt) else {
+            throw CodedError(.recordDamaged)
+        }
+
+        func state() -> ShelfState {
+            var state = ShelfState()
+            state.show(library.records, kinds: ItemKind.shelfOrder)
+            return state
+        }
+        func shown() -> [UUID] { state().shelves.first { $0.kind == .text }?.records.filter { !$0.isPinned }.map(\.id) ?? [] }
+        let before = shown()
+        guard let last = before.last, let first = before.first, last != first else { throw CodedError(.recordMissing) }
+        await library.arrange(state().positions(moving: [last], beside: first, after: false))
+        guard shown() == [last] + before.dropLast() else { throw CodedError(.internalError) }
+        await library.undo()
+        guard shown() == before else { throw CodedError(.internalError) }
     }
 
     /// Opens the archive again, as after a restart, and then erases everything.

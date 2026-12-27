@@ -161,9 +161,11 @@ struct LibraryView: View {
                         ForEach(model.state.visible) { record in
                             CardView(record: record, language: language, library: library, isFocused: model.state.focus == record.id,
                                      isSelected: model.state.selection.contains(record.id))
-                                .onTapGesture(count: 2) { copy([record]) }
-                                .simultaneousGesture(TapGesture().onEnded { clicked(record.id) })
-                                .onDrag { library.dragged(record) }
+                                .overlay {
+                                    CardArea(
+                                        kind: record.kind, click: { if $0 == 2 { copy([record]) } else { clicked(record.id) } },
+                                        drag: { library.dragged(model.state.selection.contains(record.id) ? model.state.selected : [record], text) })
+                                }
                                 .contextMenu { menu(text, model.state.selection.contains(record.id) ? model.state.selected : [record]) }
                                 .accessibilityAction { model.state.select([record.id]) }
                         }

@@ -21,11 +21,15 @@ public struct Record: Identifiable, Sendable, Codable, Equatable {
     public var tags: [String] = []
     public var folder: UUID?
     public var isPinned = false
+    /// Set when the user moved the card on its shelf. Takes the place of `date` there and nowhere else.
+    public var position: Date?
     /// Set while the record is in the trash.
     public internal(set) var trashedAt: Date?
     /// Finds a second copy of the same content. Stored only sealed.
     let fingerprint: Data
 
+    /// Cards stand on their shelf by this, highest first.
+    public var order: Date { position ?? date }
     public var isKept: Bool { isPinned || !tags.isEmpty || folder != nil }
 
     init(_ item: CapturedItem, fingerprint: Data) {

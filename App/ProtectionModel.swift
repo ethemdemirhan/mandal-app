@@ -22,7 +22,7 @@ final class ProtectionModel {
     let capture: CaptureController
     @ObservationIgnored private let key: MasterKey
     @ObservationIgnored private let store: CaptureSettingsStore
-    @ObservationIgnored private let log: EventLog
+    @ObservationIgnored let log: EventLog
     @ObservationIgnored private var vault: Vault?
     @ObservationIgnored private let folder: URL
     @ObservationIgnored private let gate: ArchiveGate
@@ -94,6 +94,13 @@ final class ProtectionModel {
     /// Runs one change of the archive as its own operation with one result.
     @discardableResult
     func perform<Value: Sendable>(_ step: LogStep, _ body: @Sendable () async throws -> Value) async -> Result<Value, CodedError> {
+        await Self.perform(step, log, body)
+    }
+
+    /// For work that must not wait for the main thread.
+    nonisolated static func perform<Value: Sendable>(
+        _ step: LogStep, _ log: EventLog, _ body: @Sendable () async throws -> Value
+    ) async -> Result<Value, CodedError> {
         let trace = TraceContext.root(), start = ContinuousClock.now
         log.emit(.archiveAccessStarted, .archive, trace: trace)
         do {

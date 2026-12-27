@@ -122,6 +122,7 @@ public actor Archive {
         if var known = records.values.first(where: { $0.fingerprint == fingerprint && $0.trashedAt == nil }) {
             known.date = max(known.date, item.date)
             known.sourceApp = item.sourceApp
+            known.position = nil
             try write([known])
             return known
         }
@@ -177,6 +178,7 @@ public actor Archive {
             record.trashedAt = nil
             // Otherwise an old record would go straight back to the trash.
             record.date = now
+            record.position = nil
             return record
         })
     }

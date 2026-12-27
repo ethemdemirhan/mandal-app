@@ -2,6 +2,7 @@ import AppKit
 import Capture
 import Core
 import ImageIO
+import Localization
 import Observability
 import Observation
 import Search
@@ -90,6 +91,12 @@ final class LibraryModel {
     func togglePin(_ records: [Record]) async {
         let ids = Set(records.map(\.id)), pin = !records.allSatisfy(\.isPinned)
         await change(undoing: ids) { try await $0.update(ids) { $0.isPinned = pin } }
+    }
+
+    /// Moves cards on their shelf.
+    func arrange(_ positions: [UUID: Date]) async {
+        let ids = Set(positions.keys)
+        await change(undoing: ids) { try await $0.update(ids) { $0.position = positions[$0.id] } }
     }
 
     // MARK: Searching
@@ -202,24 +209,38 @@ final class LibraryModel {
         } catch { return nil }
     }
 
-    func dragged(_ record: Record) -> NSItemProvider {
-        let provider = NSItemProvider(), id = record.id, isPicture = record.kind == .image
-        provider.registerDataRepresentation(
-            forTypeIdentifier: isPicture ? "public.png" : "public.utf8-plain-text", visibility: .all
-        ) { [weak self] finish in
-            let finish = UncheckedFinish(call: finish)
-            Task { @MainActor in
-                var data: Data?
-                if isPicture {
-                    if let picture = await self?.picture(of: id) { data = await Self.png(picture) }
-                } else { data = await self?.text(of: id).map { Data($0.utf8) } }
-                finish.call(data, data == nil ? CodedError(.recordMissing) : nil)
-            }
-            return nil
+    /// What the user drags out of a window. Pictures get names that differ from each other.
+    func dragged(_ records: [Record], _ text: Translator) -> CardArea.Drag? {
+        guard let archive = protection.archive, let first = records.first else { return nil }
+        var names = ExportNames()
+        let contents = records.map { record in
+            DraggedContent(record: record, fileName: names.next(for: record, fallback: text(record.kind.name)), archive: archive, log: protection.log)
         }
-        return provider
+        let pictures = contents.filter { $0.record.kind == .image }
+        let loaded = pictures.isEmpty ? nil : DraggedContent.loadNow(pictures, within: 0.4)
+        let data = Dictionary(uniqueKeysWithValues: zip(pictures.map(\.record.id), loaded ?? []))
+        let items = contents.map { (writer: $0.writer(data[$0.record.id]), image: dragImage($0.record)) }
+        return CardArea.Drag(ids: Set(records.map(\.id)), kind: first.kind, items: items)
     }
 
-    /// AppKit's callback may be called from any thread but is not marked so in older SDKs.
-    private struct UncheckedFinish: @unchecked Sendable { let call: (Data?, (any Error)?) -> Void }
+    private func dragImage(_ record: Record) -> NSImage {
+        let picture = thumbnails.object(forKey: record.id as NSUUID)
+        return NSImage(size: NSSize(width: 110, height: 74), flipped: true) { area in
+            let shape = NSBezierPath(roundedRect: area.insetBy(dx: 1, dy: 1), xRadius: 8, yRadius: 8)
+            NSColor.windowBackgroundColor.setFill()
+            shape.fill()
+            NSColor.separatorColor.setStroke()
+            shape.stroke()
+            let inside = area.insetBy(dx: 7, dy: 7)
+            if let picture {
+                let scale = min(inside.width / picture.size.width, inside.height / picture.size.height)
+                let size = NSSize(width: picture.size.width * scale, height: picture.size.height * scale)
+                picture.draw(in: NSRect(x: inside.midX - size.width / 2, y: inside.midY - size.height / 2, width: size.width, height: size.height),
+                             from: .zero, operation: .sourceOver, fraction: 1, respectFlipped: true, hints: nil)
+            } else if record.kind != .image {
+                String(record.excerpt.prefix(120)).draw(in: inside, withAttributes: [.font: NSFont.systemFont(ofSize: 10), .foregroundColor: NSColor.labelColor])
+            }
+            return true
+        }
+    }
 }

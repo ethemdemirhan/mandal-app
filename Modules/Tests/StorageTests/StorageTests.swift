@@ -64,6 +64,17 @@ private func picture(_ text: String = "", width: Int = 800, height: Int = 500, s
         #expect(try await archive.add(text("same")).id != first.id)
     }
 
+    @Test func aMovedCardKeepsItsPlaceUntilItIsCopiedAgain() async throws {
+        let bench = Bench(), place = Date(timeIntervalSince1970: 1_000.123)
+        var archive = try bench.open()
+        let record = try await archive.add(text("a"))
+        try await archive.update([record.id]) { $0.position = place }
+        archive = try bench.open()
+        #expect(await archive.allRecords().first?.order == place)
+        #expect(await archive.allRecords().first?.date == record.date)
+        #expect(try await archive.add(text("a")).position == nil)
+    }
+
     @Test func undoBringsBackTheOldDetails() async throws {
         let bench = Bench(), archive = try bench.open()
         let a = try await archive.add(text("a", date: Date(timeIntervalSinceNow: -500))), b = try await archive.add(text("b"))

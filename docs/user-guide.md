@@ -28,6 +28,8 @@ The app lives in the menu bar. The first window asks what may be saved. Nothing 
 
 The shelves also open when the pointer rests at the top edge of the screen. ⌘-click and ⇧-click select several cards. A right click on a card opens the same menu as ⌘K. ⌘Z takes back a change.
 
+Drag a card along its line to move it; the blue bar shows where it goes. Pinned cards stay in front, and new copies still come first. Drag cards to another app or to the desktop to put them there. If several cards are selected, all of them go along, and each picture becomes its own file. These files are **not** encrypted.
+
 ## Library
 
 Open it from the menu bar. Select a record to give it a name, a note, tags or a folder. Deleted records stay in the trash for 30 days. Exported files are **not** encrypted.

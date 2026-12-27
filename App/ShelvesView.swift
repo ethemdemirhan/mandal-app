@@ -77,9 +77,7 @@ struct ShelvesView: View {
                             CardView(record: record, language: language, library: library, isFocused: model.state.focus == record.id,
                                      isSelected: model.state.selection.contains(record.id))
                         }
-                            .onTapGesture { clicked(record.id) }
-                            .onDrag { library.dragged(record) }
-                            .overlay { RightClickArea { cardMenu(record.id) } }
+                            .overlay { mouse(record) }
                             .accessibilityAction { model.state.select(record.id); copy() }
                             .accessibilityAction(named: Text(verbatim: language.text(.actionsMore))) { cardMenu(record.id) }
                     }
@@ -92,6 +90,18 @@ struct ShelvesView: View {
                 if let focus, records.contains(where: { $0.id == focus }) { proxy.scrollTo(focus) }
             }
         }
+    }
+
+    /// Reaches half into the gaps, so that there is no dead place between two cards.
+    private func mouse(_ record: Record) -> some View {
+        CardArea(
+            kind: record.kind, click: { _ in clicked(record.id) }, menu: { cardMenu(record.id) },
+            drag: { library.dragged(model.state.selection.contains(record.id) ? model.state.selected : [record], language.text) },
+            drop: model.state.query.isEmpty ? { ids, isBehind in
+                let positions = model.state.positions(moving: ids, beside: record.id, after: isBehind)
+                if !positions.isEmpty { Task { await library.arrange(positions) } }
+            } : nil
+        ).padding(.horizontal, -5)
     }
 
     /// A plain click copies. With ⌘ or ⇧ it selects.

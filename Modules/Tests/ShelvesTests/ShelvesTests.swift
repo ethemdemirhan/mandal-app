@@ -109,3 +109,56 @@ private let kinds: [ItemKind] = [.image, .text, .link]
         #expect(state.shelves.count == 3 && state.focused?.excerpt == "t1")
     }
 }
+
+@Suite struct ArrangingTests {
+    /// Drops cards like the app does and returns what the shelf shows then.
+    private func drop(_ all: inout [Record], _ names: [String], beside target: String, after: Bool) -> [String] {
+        var state = ShelfState()
+        state.show(all, kinds: kinds)
+        let ids = Dictionary(uniqueKeysWithValues: all.map { ($0.excerpt, $0.id) })
+        guard let target = ids[target] else { return [] }
+        for (id, position) in state.positions(moving: Set(names.compactMap { ids[$0] }), beside: target, after: after) {
+            if let index = all.firstIndex(where: { $0.id == id }) { all[index].position = position }
+        }
+        state.show(all, kinds: kinds)
+        return state.shelves.first { $0.kind == .text }?.records.map(\.excerpt) ?? []
+    }
+
+    private func letters() async throws -> [Record] { try await records(["a", "b", "c", "d", "e"].map { ($0, ItemKind.text) } + [("l", .link)]) }
+
+    @Test func cardsGoWhereTheyAreDropped() async throws {
+        var all = try await letters()
+        #expect(drop(&all, ["d"], beside: "b", after: false) == ["a", "d", "b", "c", "e"])
+        #expect(drop(&all, ["e"], beside: "a", after: false) == ["e", "a", "d", "b", "c"])
+        #expect(drop(&all, ["e"], beside: "c", after: true) == ["a", "d", "b", "c", "e"])
+        #expect(drop(&all, ["a", "c"], beside: "b", after: true) == ["d", "b", "a", "c", "e"])
+        // Beside itself or with a card of another shelf nothing changes.
+        #expect(drop(&all, ["a"], beside: "a", after: true) == ["d", "b", "a", "c", "e"])
+        #expect(drop(&all, ["l"], beside: "a", after: true) == ["d", "b", "a", "c", "e"])
+    }
+
+    @Test func pinnedCardsStayInFront() async throws {
+        var all = try await letters()
+        for index in all.indices where ["b", "d"].contains(all[index].excerpt) { all[index].isPinned = true }
+        #expect(drop(&all, ["e"], beside: "b", after: false) == ["b", "d", "e", "a", "c"])
+        #expect(drop(&all, ["b"], beside: "c", after: true) == ["d", "b", "e", "a", "c"])
+    }
+
+    @Test func manyMovesToTheSamePlaceStillWork() async throws {
+        var all = try await letters(), expected = ["a", "b", "c", "d", "e"]
+        for turn in 0..<200 {
+            let name = turn.isMultiple(of: 2) ? "e" : "d"
+            expected.removeAll { $0 == name }
+            expected.insert(name, at: 1)
+            #expect(drop(&all, [name], beside: "a", after: true) == expected)
+        }
+    }
+
+    @Test func aSearchKeepsItsOwnOrder() async throws {
+        let all = try await letters()
+        var state = ShelfState()
+        state.show(all, kinds: kinds)
+        state.apply(Dictionary(uniqueKeysWithValues: all.enumerated().map { ($0.element.id, $0.offset) }))
+        #expect(state.positions(moving: [all[3].id], beside: all[0].id, after: false).isEmpty)
+    }
+}
