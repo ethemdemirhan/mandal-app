@@ -24,6 +24,10 @@ Every text value comes from a closed enum (`Vocabulary.swift`, `ErrorCode.swift`
 | `errorCode` | Reason of a failure |
 | `durationMs` | Duration in milliseconds |
 | `recordCount` | Number of affected log records |
+| `kind` | text, link or image |
+| `size` | Rough size, such as 1-16KB. An exact size could identify a document |
+| `result` | stored or skipped |
+| `reason` | Why a copy was skipped, see below |
 | `appVersion`, `osVersion` | Version numbers |
 
 ## Events
@@ -33,6 +37,21 @@ Every text value comes from a closed enum (`Vocabulary.swift`, `ErrorCode.swift`
 | `app.started` | INFO | Application started |
 | `settings.language_changed` | INFO | Interface language was changed |
 | `settings.log_changed` | INFO | Size or storage time of the log was changed |
+| `settings.security_changed` | INFO | Protected settings were changed |
+| `capture.started` | INFO | New clipboard content was noticed |
+| `capture.completed` | INFO | Clipboard content was handled |
+| `capture.failed` | ERROR | Clipboard content could not be handled and was not saved |
+| `capture.cancelled` | INFO | Handling of clipboard content was cancelled |
+| `capture.paused` | INFO | Capture stopped watching the clipboard |
+| `capture.resumed` | INFO | Capture started watching the clipboard |
+| `ocr_prepare.started` | INFO | Preparation of text recognition started |
+| `ocr_prepare.completed` | INFO | Text recognition is ready |
+| `ocr_prepare.failed` | ERROR | Text recognition could not be prepared, so pictures are not saved |
+| `ocr_prepare.cancelled` | INFO | Preparation of text recognition was cancelled |
+| `settings_load.started` | INFO | Loading of protected settings started |
+| `settings_load.completed` | INFO | Protected settings are in use |
+| `settings_load.failed` | ERROR | Protected settings could not be used, so capture stays off |
+| `settings_load.cancelled` | INFO | Loading of protected settings was cancelled |
 | `check.started` | INFO | Self check started |
 | `check.completed` | INFO | Self check completed |
 | `check.failed` | ERROR | Self check failed |
@@ -51,8 +70,35 @@ Every operation ends with exactly one result event: `completed`, `failed` or `ca
 | `key.erase` | Key was removed from the keychain |
 | `record.seal` | Data was encrypted |
 | `record.open` | Data was decrypted and verified |
+| `content.scan` | Content was checked for sensitive data |
+| `content.save` | Content was handed to the archive |
+| `settings.load` | Protected settings were read and verified |
+| `settings.save` | Protected settings were encrypted and saved |
+| `picture.decode` | Service decoded the picture and drew it again |
+| `picture.read` | Service looked for text in the picture |
+| `rich_text.read` | Service took the plain text out of formatted text |
 | `xpc.request` | Service request finished |
 | `service.check` | Service answered from its own process |
+
+## Reasons for skipping
+
+| Reason | Meaning |
+|---|---|
+| `concealed` | Marked as secret |
+| `transient` | Marked as temporary |
+| `auto_generated` | Marked as made by an app |
+| `other_device` | Copied on another device |
+| `secure_input` | Secure input was on |
+| `excluded_app` | The app is on the ignore list |
+| `own_content` | Copied by this app itself |
+| `kind_off` | The kind is switched off |
+| `unsupported` | Unknown format, or files |
+| `empty` | No text in it |
+| `too_large` | Above the size limit |
+| `sensitive` | Sensitive data was found. Its kind is not logged |
+| `ocr_not_ready` | Text recognition was not ready |
+| `changed` | The clipboard changed while it was read |
+| `busy` | Too many copies were waiting |
 
 ## Error codes
 
@@ -66,6 +112,15 @@ Codes are permanent and are never used again for something else.
 | `KEY_STORE_FAILED` | The keychain could not complete the request | The keychain could not complete the request. |
 | `RECORD_DAMAGED` | Encrypted data was changed, damaged or sealed for another place | This item is damaged or was changed, so it cannot be opened. |
 | `RECORD_SEAL_FAILED` | Data could not be encrypted | The item could not be encrypted, so it was not saved. |
+| `FILE_READ_FAILED` | Private data file could not be read | A private file could not be read. |
+| `FILE_WRITE_FAILED` | Private data file could not be written | The change could not be saved. Check the free space on your disk. |
+| `SETTINGS_DAMAGED` | Protected settings could not be verified, so capture stays off | The protected settings are damaged or were changed from outside. Capture stays off. |
+| `SCAN_TIMEOUT` | The check for sensitive data exceeded its time limit, so nothing was saved | The check for sensitive data took too long, so the copy was not saved. |
+| `RULE_INVALID` | A rule for sensitive data is not a valid pattern | This rule does not work. Check the regular expression. |
+| `CONTENT_TOO_LARGE` | Copied content is larger than the limit for its kind | The content is too large. |
+| `CONTENT_UNSUPPORTED` | Copied content has a format that is not accepted | This format is not supported. |
+| `CONTENT_DAMAGED` | Copied content is damaged or does not match its declared type | The content is damaged. |
+| `OCR_FAILED` | Text recognition failed, so the picture could not be checked | The text in the picture could not be checked. |
 | `LOG_READ_FAILED` | Log files could not be read | The log could not be read. |
 | `LOG_WRITE_FAILED` | Log file could not be written | The log could not be written. |
 | `EXPORT_FAILED` | Diagnostics file could not be written | The file could not be saved. Choose a new name or another folder. |

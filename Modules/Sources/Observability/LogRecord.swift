@@ -8,16 +8,25 @@ public struct LogFields: Sendable, Codable, Equatable {
     public var errorCode: ErrorCode?
     public var durationMs: Int64?
     public var recordCount: Int?
+    public var kind: ItemKind?
+    public var size: SizeBucket?
+    public var result: CaptureResult?
+    public var reason: SkipReason?
 
     public init(
         step: LogStep? = nil, outcome: LogOutcome? = nil, errorCode: ErrorCode? = nil,
-        durationMs: Int64? = nil, recordCount: Int? = nil
+        durationMs: Int64? = nil, recordCount: Int? = nil,
+        kind: ItemKind? = nil, size: SizeBucket? = nil, result: CaptureResult? = nil, reason: SkipReason? = nil
     ) {
         self.step = step
         self.outcome = outcome
         self.errorCode = errorCode
         self.durationMs = durationMs
         self.recordCount = recordCount
+        self.kind = kind
+        self.size = size
+        self.result = result
+        self.reason = reason
     }
 }
 

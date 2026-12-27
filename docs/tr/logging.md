@@ -24,6 +24,10 @@ Her metin değeri kapalı bir enum'dan gelir (`Vocabulary.swift`, `ErrorCode.swi
 | `errorCode` | Hatanın nedeni |
 | `durationMs` | Milisaniye olarak süre |
 | `recordCount` | Etkilenen günlük kaydı sayısı |
+| `kind` | text, link veya image |
+| `size` | Kabaca boyut, örneğin 1-16KB. Kesin boyut bir belgeyi ele verebilir |
+| `result` | stored veya skipped |
+| `reason` | Kopyanın neden atlandığı, aşağıya bak |
 | `appVersion`, `osVersion` | Sürüm numaraları |
 
 ## Olaylar
@@ -33,6 +37,21 @@ Her metin değeri kapalı bir enum'dan gelir (`Vocabulary.swift`, `ErrorCode.swi
 | `app.started` | INFO | Uygulama başladı |
 | `settings.language_changed` | INFO | Arayüz dili değişti |
 | `settings.log_changed` | INFO | Günlük boyutu veya saklama süresi değişti |
+| `settings.security_changed` | INFO | Korumalı ayarlar değişti |
+| `capture.started` | INFO | Panoda yeni içerik görüldü |
+| `capture.completed` | INFO | Pano içeriği işlendi. `result` saklanıp saklanmadığını söyler |
+| `capture.failed` | ERROR | Pano içeriği işlenemedi ve saklanmadı |
+| `capture.cancelled` | INFO | Pano içeriğinin işlenmesi iptal edildi |
+| `capture.paused` | INFO | Yakalama panoyu izlemeyi bıraktı |
+| `capture.resumed` | INFO | Yakalama panoyu izlemeye başladı |
+| `ocr_prepare.started` | INFO | Metin tanımanın hazırlığı başladı |
+| `ocr_prepare.completed` | INFO | Metin tanıma hazır |
+| `ocr_prepare.failed` | ERROR | Metin tanıma hazırlanamadı, görseller saklanmıyor |
+| `ocr_prepare.cancelled` | INFO | Metin tanımanın hazırlığı iptal edildi |
+| `settings_load.started` | INFO | Korumalı ayarların yüklenmesi başladı |
+| `settings_load.completed` | INFO | Korumalı ayarlar kullanımda |
+| `settings_load.failed` | ERROR | Korumalı ayarlar kullanılamadı, yakalama kapalı kalıyor |
+| `settings_load.cancelled` | INFO | Korumalı ayarların yüklenmesi iptal edildi |
 | `check.started` | INFO | Öz denetim başladı (yalnızca Debug derlemesi) |
 | `check.completed` | INFO | Öz denetim tamamlandı |
 | `check.failed` | ERROR | Öz denetim başarısız, nedeni `errorCode` içinde |
@@ -51,8 +70,35 @@ Her iş tek sonuç olayıyla biter: `completed`, `failed` veya `cancelled`.
 | `key.erase` | Anahtar silindi |
 | `record.seal` | Veri şifrelendi |
 | `record.open` | Veri çözüldü ve doğrulandı |
+| `content.scan` | İçerikte hassas veri arandı |
+| `content.save` | İçerik arşive verildi |
+| `settings.load` | Korumalı ayarlar okundu ve doğrulandı |
+| `settings.save` | Korumalı ayarlar şifrelenip kaydedildi |
+| `picture.decode` | Servis görseli çözüp yeniden çizdi |
+| `picture.read` | Servis görselde metin aradı |
+| `rich_text.read` | Servis biçimli metnin düz hâlini çıkardı |
 | `xpc.request` | Servis isteği bitti |
 | `service.check` | Servis kendi sürecinden yanıt verdi |
+
+## Atlama nedenleri
+
+| Neden | Anlamı |
+|---|---|
+| `concealed` | Gizli olarak işaretli |
+| `transient` | Geçici olarak işaretli |
+| `auto_generated` | Uygulama üretimi olarak işaretli |
+| `other_device` | Başka cihazda kopyalandı |
+| `secure_input` | Güvenli giriş açıktı |
+| `excluded_app` | Uygulama yok sayılanlar listesinde |
+| `own_content` | Bu uygulamanın kendi kopyası |
+| `kind_off` | Bu tür kapalı |
+| `unsupported` | Bilinmeyen biçim veya dosya |
+| `empty` | İçinde metin yok |
+| `too_large` | Boyut sınırını aşıyor |
+| `sensitive` | Hassas veri bulundu. Türü loglanmaz |
+| `ocr_not_ready` | Metin tanıma hazır değildi |
+| `changed` | Okunurken pano değişti |
+| `busy` | Bekleyen kopya çok fazlaydı |
 
 ## Hata kodları
 
@@ -66,6 +112,15 @@ Kodlar kalıcıdır, başka anlamda yeniden kullanılmaz.
 | `KEY_STORE_FAILED` | The keychain could not complete the request | Anahtar Zinciri isteği tamamlayamadı. |
 | `RECORD_DAMAGED` | Encrypted data was changed, damaged or sealed for another place | Bu öğe bozuk veya değiştirilmiş, açılamıyor. |
 | `RECORD_SEAL_FAILED` | Data could not be encrypted | Öğe şifrelenemedi, bu yüzden saklanmadı. |
+| `FILE_READ_FAILED` | Private data file could not be read | Özel bir dosya okunamadı. |
+| `FILE_WRITE_FAILED` | Private data file could not be written | Değişiklik kaydedilemedi. Diskindeki boş alanı kontrol et. |
+| `SETTINGS_DAMAGED` | Protected settings could not be verified, so capture stays off | Korumalı ayarlar bozulmuş veya dışarıdan değiştirilmiş. Yakalama kapalı kalıyor. |
+| `SCAN_TIMEOUT` | The check for sensitive data exceeded its time limit, so nothing was saved | Hassas veri denetimi çok uzun sürdü, bu yüzden kopya saklanmadı. |
+| `RULE_INVALID` | A rule for sensitive data is not a valid pattern | Bu kural çalışmıyor. Düzenli ifadeyi kontrol et. |
+| `CONTENT_TOO_LARGE` | Copied content is larger than the limit for its kind | İçerik çok büyük. |
+| `CONTENT_UNSUPPORTED` | Copied content has a format that is not accepted | Bu biçim desteklenmiyor. |
+| `CONTENT_DAMAGED` | Copied content is damaged or does not match its declared type | İçerik bozuk. |
+| `OCR_FAILED` | Text recognition failed, so the picture could not be checked | Görseldeki metin denetlenemedi. |
 | `LOG_READ_FAILED` | Log files could not be read | Günlük okunamadı. |
 | `LOG_WRITE_FAILED` | Log file could not be written | Günlük yazılamadı. |
 | `EXPORT_FAILED` | Diagnostics file could not be written | Dosya kaydedilemedi. Yeni bir ad veya başka bir klasör seç. |
