@@ -26,7 +26,7 @@ The app lives in the menu bar. The first window asks what may be saved. Nothing 
 | ⌘K | Everything else: pin, folder, tags, mark up, delete, Library |
 | Esc | Back or close |
 
-The shelves also open when the pointer rests at the top edge of the screen. ⌘-click and ⇧-click select several cards. ⌘Z takes back a change.
+The shelves also open when the pointer rests at the top edge of the screen. ⌘-click and ⇧-click select several cards. A right click on a card opens the same menu as ⌘K. ⌘Z takes back a change.
 
 ## Library
 

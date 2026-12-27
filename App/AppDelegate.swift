@@ -42,6 +42,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             #if DEBUG
             await Trial.addSamples(environment)
             await Trial.measure(shelves, environment)
+            Trial.open(["--shelves": shelves.toggle, "--log": showLog])
             await Trial.checkFront([("settings", showSettings), ("library", showLibrary)])
             #endif
             if environment.protection.state == .ready, !environment.protection.settings.hasSeenWelcome { showWelcome() }

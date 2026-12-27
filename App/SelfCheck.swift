@@ -136,6 +136,22 @@ enum SelfCheck {
         }
         try await checkArchive(protection)
         try await checkShelves(environment, board)
+        try await checkLog(environment)
+    }
+
+    /// The columns of the log can be sorted in both directions.
+    @MainActor
+    private static func checkLog(_ environment: AppEnvironment) async throws {
+        let model = LogModel(reader: environment.logReader)
+        await model.load()
+        let ids = Set(model.entries.map(\.id))
+        model.order = [KeyPathComparator(\.duration)]
+        let rising = model.entries.map(\.duration)
+        model.order = [KeyPathComparator(\.duration, order: .reverse)]
+        let falling = model.entries.map(\.duration)
+        guard Set(rising).count > 1, rising == rising.sorted(), falling == rising.reversed(), Set(model.entries.map(\.id)) == ids else {
+            throw CodedError(.internalError)
+        }
     }
 
     /// Presses every key of the shelves and looks at what happened, with made-up copies.
@@ -192,6 +208,13 @@ enum SelfCheck {
         try await expect(10) { library.records.filter { $0.trashedAt == nil }.count == total - deleted }
         try press(6, "z", .command)
         try await expect(11) { library.records.filter { $0.trashedAt == nil }.count == total }
+        // A right click on another card acts on that card alone. Its menu can pin.
+        guard let other = library.records.first(where: { !$0.isPinned && !model.state.selection.contains($0.id) }) else { throw CodedError(.recordMissing) }
+        let pin = environment.language.text(.actionPin), menu = shelves.makeMenu(for: other.id)
+        try await expect(32) { model.state.selection == [other.id] }
+        guard let index = menu.items.firstIndex(where: { $0.title == pin && $0.isEnabled }) else { throw CodedError(.internalError) }
+        menu.performActionForItem(at: index)
+        try await expect(33) { library.records.first { $0.id == other.id }?.isPinned == true }
         shelves.type("tasrim")
         // At once, before the search can be finished: the copy must still be the found text.
         let expected = "Tasarım dosyası hazır, onay bekliyor"

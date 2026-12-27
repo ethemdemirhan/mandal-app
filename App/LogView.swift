@@ -17,7 +17,18 @@ final class LogModel {
     struct Entry: Identifiable {
         let id: Int
         let record: LogRecord
+
+        // What the columns are sorted by. Entries without a value come before the others.
+        var time: Date { record.timestamp }
+        var level: LogLevel { record.level }
+        var event: String { record.fields.step?.rawValue ?? record.event.rawValue }
+        var result: String { record.fields.errorCode?.rawValue ?? record.fields.outcome?.rawValue ?? "" }
+        var duration: Int64 { record.fields.durationMs ?? -1 }
+        var trace: String { record.trace?.traceId.description ?? "" }
     }
+
+    /// Set by a click on a column title. Empty: the order of the log.
+    var order: [KeyPathComparator<Entry>] = [] { didSet { entries.sort(using: order) } }
 
     init(reader: LogReader) { self.reader = reader }
 
@@ -32,7 +43,7 @@ final class LogModel {
         do {
             let records = try await reader.records(trace: TraceID(query))
             try Task.checkCancellation()
-            entries = records.enumerated().map { Entry(id: $0.offset, record: $0.element) }
+            entries = records.enumerated().map { Entry(id: $0.offset, record: $0.element) }.sorted(using: order)
             failure = nil
         } catch is CancellationError {
             return // a newer search has replaced this one
@@ -43,7 +54,7 @@ final class LogModel {
     }
 
     func prepareExport() {
-        do { export = try LogReader.diagnostics(entries.map(\.record)) } catch { failure = .internalError }
+        do { export = try LogReader.diagnostics(entries.sorted { $0.id < $1.id }.map(\.record)) } catch { failure = .internalError }
     }
 
     /// Never replaces a file, even when the save panel would allow it.
@@ -80,27 +91,27 @@ struct LogView: View {
                     // Fills the window, so the search field stays at the top.
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
-                Table(model.entries) {
-                    TableColumn(Text(verbatim: text(.logTime))) { entry in
+                Table(model.entries, sortOrder: $model.order) {
+                    TableColumn(Text(verbatim: text(.logTime)), value: \.time) { entry in
                         cell(entry.record.timestamp.formatted(.dateTime.day().month().hour().minute().second()
                             .secondFraction(.fractional(3)).locale(language.selection.locale)))
                     }
                     .width(min: 200)
-                    TableColumn(Text(verbatim: text(.logLevel))) { cell($0.record.level.rawValue) }.width(50)
-                    TableColumn(Text(verbatim: text(.logEvent))) { entry in
-                        cell(entry.record.fields.step?.rawValue ?? entry.record.event.rawValue)
+                    TableColumn(Text(verbatim: text(.logLevel)), value: \.level) { cell($0.record.level.rawValue) }.width(50)
+                    TableColumn(Text(verbatim: text(.logEvent)), value: \.event) { entry in
+                        cell(entry.event)
                             .help(entry.record.message)
                     }
                     .width(min: 200)
-                    TableColumn(Text(verbatim: text(.logResult))) { entry in
+                    TableColumn(Text(verbatim: text(.logResult)), value: \.result) { entry in
                         cell(entry.record.fields.errorCode?.rawValue ?? entry.record.fields.outcome?.rawValue)
                     }
                     .width(min: 120)
-                    TableColumn(Text(verbatim: text(.logDuration))) { entry in
+                    TableColumn(Text(verbatim: text(.logDuration)), value: \.duration) { entry in
                         cell(entry.record.fields.durationMs.map { "\($0) ms" })
                     }
                     .width(70)
-                    TableColumn(Text(verbatim: text(.logTrace))) { cell($0.record.trace?.traceId.description) }
+                    TableColumn(Text(verbatim: text(.logTrace)), value: \.trace) { cell($0.record.trace?.traceId.description) }
                 }
             }
         }

@@ -15,6 +15,7 @@ struct ShelvesView: View {
     let copy: () -> Void
     let search: (String) -> Void
     let menu: () -> Void
+    let cardMenu: (UUID) -> Void
     @FocusState private var isSearching: Bool
     @Environment(\.accessibilityReduceTransparency) private var isReducing
     /// Only the lines and the cards are in front of the desktop.
@@ -78,7 +79,9 @@ struct ShelvesView: View {
                         }
                             .onTapGesture { clicked(record.id) }
                             .onDrag { library.dragged(record) }
+                            .overlay { RightClickArea { cardMenu(record.id) } }
                             .accessibilityAction { model.state.select(record.id); copy() }
+                            .accessibilityAction(named: Text(verbatim: language.text(.actionsMore))) { cardMenu(record.id) }
                     }
                 }
                 .padding(3)

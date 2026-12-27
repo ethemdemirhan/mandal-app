@@ -26,7 +26,7 @@ Uygulama menü çubuğunda yaşar. İlk pencere neyin saklanabileceğini sorar. 
 | ⌘K | Diğer her şey: sabitle, klasör, etiket, işaretle, sil, Kitaplık |
 | Esc | Geri veya kapat |
 
-İmleç ekranın üst kenarında bekleyince de raflar açılır. ⌘ ve ⇧ ile tıklayınca birden çok kart seçilir. ⌘Z değişikliği geri alır.
+İmleç ekranın üst kenarında bekleyince de raflar açılır. ⌘ ve ⇧ ile tıklayınca birden çok kart seçilir. Karta sağ tıklayınca ⌘K ile aynı menü açılır. ⌘Z değişikliği geri alır.
 
 ## Kitaplık
 

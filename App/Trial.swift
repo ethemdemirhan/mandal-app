@@ -46,6 +46,12 @@ enum Trial {
         do { try FileHandle.standardError.write(contentsOf: Data(lines.utf8)) } catch { exit(1) }
     }
 
+    /// `--shelves` or `--log` opens that window at once, without the menu bar icon, which looks the same as the one of the real app.
+    static func open(_ windows: [String: () -> Void]) {
+        guard CommandLine.arguments.contains(argument) else { return }
+        for (option, show) in windows where CommandLine.arguments.contains(option) { show() }
+    }
+
     /// `--accessory --front` runs without a Dock icon, like the real app, and writes whether each window came to the front.
     /// The second time another app takes over right away, as after Touch ID.
     static func checkFront(_ windows: [(name: String, show: () -> Void)]) async {

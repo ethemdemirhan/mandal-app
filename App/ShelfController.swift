@@ -153,7 +153,7 @@ final class ShelfController: NSObject, NSWindowDelegate {
         panel.onKey = { [weak self] in self?.handle($0) ?? false }
         panel.contentView = NSHostingView(rootView: ShelvesView(
             language: environment.language, library: library, preferences: environment.preferences, model: model, results: search, copy: { [weak self] in self?.copySelection() },
-            search: { [weak self] in self?.type($0) }, menu: { [weak self] in self?.showMenu() }))
+            search: { [weak self] in self?.type($0) }, menu: { [weak self] in self?.showMenu() }, cardMenu: { [weak self] in self?.showMenu(for: $0) }))
         return panel
     }
 
@@ -289,6 +289,30 @@ final class ShelfController: NSObject, NSWindowDelegate {
 
     private func showMenu() {
         guard let view = panel?.contentView else { return }
+        let menu = makeMenu()
+        show(menu, menu.items.first, at: NSPoint(x: view.bounds.midX - 100, y: view.isFlipped ? 60 : view.bounds.maxY - 60), in: view)
+    }
+
+    /// The same menu, beside the pointer.
+    private func showMenu(for id: UUID) {
+        guard let panel, let view = panel.contentView else { return }
+        show(makeMenu(for: id), nil, at: view.convert(panel.mouseLocationOutsideOfEventStream, from: nil), in: view)
+    }
+
+    private func show(_ menu: NSMenu, _ item: NSMenuItem?, at point: NSPoint, in view: NSView) {
+        isShowingMenu = true
+        menu.popUp(positioning: item, at: point, in: view)
+        isShowingMenu = false
+        panel?.makeKey()
+    }
+
+    /// A right click on a card outside the selection selects that card alone.
+    func makeMenu(for id: UUID) -> NSMenu {
+        if !model.state.selection.contains(id) { model.state.select(id) }
+        return makeMenu()
+    }
+
+    private func makeMenu() -> NSMenu {
         let text = environment.language.text, records = model.state.selected, menu = NSMenu()
         menu.autoenablesItems = false
         func add(_ title: TextKey, _ action: Selector, _ isEnabled: Bool) {
@@ -329,10 +353,7 @@ final class ShelfController: NSObject, NSWindowDelegate {
         add(.actionUndo, #selector(menuUndo), self.library.canUndo)
         menu.addItem(.separator())
         add(.menuLibrary, #selector(menuLibrary), true)
-        isShowingMenu = true
-        menu.popUp(positioning: menu.items.first, at: NSPoint(x: view.bounds.midX - 100, y: view.isFlipped ? 60 : view.bounds.maxY - 60), in: view)
-        isShowingMenu = false
-        panel?.makeKey()
+        return menu
     }
 
     @objc private func menuMarkUp() {
