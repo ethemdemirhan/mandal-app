@@ -6,6 +6,17 @@ These need a person. `scripts/test.sh` covers the rest. All of them take about 2
 
 Do not copy real passwords, card numbers or private things. Use made-up texts such as "test one".
 
+## Still to do
+
+These are left for the latest version.
+
+- [ ] **The Library comes to the front.** With the lock on, lock and unlock the screen. Open the Library while another app is in front, and confirm with Touch ID. The Library must be in front.
+- [ ] **Switches in Settings that are on are blue** as soon as the window opens, without a click.
+- [ ] **Screenshot after quitting and opening the app.** Test 6 below.
+- [ ] **Open at login.** Test 3 below.
+- [ ] **Screen sharing.** Test 8 below.
+- [ ] **VoiceOver** (optional). Test 9 below.
+
 ## Preparation
 
 1. Run `scripts/package.sh` if there is no `dist` folder. Open the `.dmg` file in `dist`.
@@ -122,6 +133,7 @@ Write down the number of the test and what you saw, with the text of any error w
 | Every editor tool, crop, ⌘Z, save, close without saving | Works, 2026-12-27 |
 | 1, 2, 4, 5, 7 | Work, 2026-12-27, tried by a real user |
 | 6. Screenshot folder | Works, 2026-12-27. After quitting and opening the app it is still to be tried |
+| Installing over the earlier version | Works, 2026-12-27, the old cards stayed |
 | 3, 8, 9 | Not done yet |
 
 ## Found by these tests

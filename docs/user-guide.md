@@ -50,4 +50,12 @@ Open the menu of the app: it shows why the last copy was not saved. While an app
 
 ## Update
 
-There is no automatic update. Quit the app and replace it with the new one. macOS may ask once for access to the key, because the app is not signed with a paid Apple certificate. This was not tested yet.
+There is no automatic update. Quit the app and replace it with the new one. What you saved stays.
+
+After every update macOS asks for your login password, so that the new version may use the key. The app is not signed with a paid Apple certificate, so macOS takes each version for a different app. Choose **Always Allow**. If you refuse, nothing is deleted, but the app cannot open what you saved until you allow it. Be careful if this question appears when you did not install or update the app.
+
+## Remove
+
+1. Choose Settings > Privacy > **Erase Everything**. This deletes what you saved and the key.
+2. Switch off **Open when you log in**, if it is on, and quit the app.
+3. Move the app from Applications to the Trash.

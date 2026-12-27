@@ -50,4 +50,12 @@ Uygulamanın menüsünü aç: son kopyanın neden saklanmadığını gösterir. 
 
 ## Güncelleme
 
-Otomatik güncelleme yok. Uygulamadan çık ve yenisiyle değiştir. Uygulama ücretli bir Apple sertifikasıyla imzalı olmadığı için macOS anahtara erişimi bir kez sorabilir. Bu henüz denenmedi.
+Otomatik güncelleme yok. Uygulamadan çık ve yenisiyle değiştir. Sakladıkların durur.
+
+Her güncellemeden sonra macOS, yeni sürümün anahtarı kullanabilmesi için oturum açma parolanı sorar. Uygulama ücretli bir Apple sertifikasıyla imzalı olmadığından macOS her sürümü başka bir uygulama sanır. **Her Zaman İzin Ver**'i seç. Reddedersen hiçbir şey silinmez, ama izin verene kadar uygulama sakladıklarını açamaz. Uygulamayı kurmadığın veya güncellemediğin bir anda bu soru çıkarsa dikkatli ol.
+
+## Kaldırma
+
+1. Ayarlar > Gizlilik > **Her Şeyi Sil**'i seç. Sakladıkların ve anahtar silinir.
+2. Açıksa **Oturum açınca başlat**'ı kapat ve uygulamadan çık.
+3. Uygulamayı Uygulamalar klasöründen Çöp Sepeti'ne taşı.

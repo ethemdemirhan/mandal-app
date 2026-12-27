@@ -6,6 +6,17 @@ Bunları bir insanın denemesi gerekiyor. Gerisini `scripts/test.sh` kendisi den
 
 Denerken gerçek parola, kart numarası veya özel bilgi kopyalama. "deneme bir" gibi uydurma yazılar kullan.
 
+## Kalan testler
+
+En son sürümle bunlar kaldı. Yaptıkça işaretle, sorun varsa altına yaz.
+
+- [ ] **Kitaplık öne geliyor mu?** Kilit açıkken ekranı kilitleyip aç. Önde başka bir uygulama varken Kitaplık'ı aç, parmağını okut. Kitaplık en önde açılmalı.
+- [ ] **Ayarlar'daki açık anahtarlar mavi mi?** Pencere açılınca hiçbir yere tıklamadan bak.
+- [ ] **Ekran görüntüsü, uygulamayı kapatıp açtıktan sonra.** Aşağıda 6. deneme.
+- [ ] **Oturum açınca başlama.** Aşağıda 3. deneme.
+- [ ] **Ekran paylaşımı.** Aşağıda 8. deneme.
+- [ ] **VoiceOver** (isteğe bağlı). Aşağıda 9. deneme.
+
 ## Hazırlık
 
 1. Finder'da proje klasörünün içindeki `dist` klasörünü aç, `.dmg` dosyasına çift tıkla.
@@ -129,6 +140,7 @@ Deneme numarasını ve ne gördüğünü yaz, örneğin "4: görsel masaüstüne
 | Görsel düzenleyicinin her aracı, kırpma, ⌘Z, kaydetme, kaydetmeden kapatma | Çalışıyor, 2026-12-27 |
 | 1, 2, 4, 5, 7 | Çalışıyor, 2026-12-27, gerçek bir kullanıcı denedi |
 | 6. Ekran görüntüsü klasörü | Çalışıyor, 2026-12-27. Uygulamayı kapatıp açtıktan sonrası denenecek |
+| Eski sürümün üstüne kurma | Çalışıyor, 2026-12-27, eski kartlar durdu |
 | 3, 8, 9 | Henüz yapılmadı |
 
 ## Bu denemelerde bulunan hatalar
