@@ -153,6 +153,10 @@ enum SelfCheck {
         guard Set(rising).count > 1, rising == rising.sorted(), falling == rising.reversed(), Set(model.entries.map(\.id)) == ids else {
             throw CodedError(.internalError)
         }
+        // Opened again, the newest event is on top, whatever was chosen before.
+        await model.open()
+        guard model.entries.count > 1, model.entries.map(\.id) == model.entries.map(\.id).sorted(by: >),
+              let newest = model.entries.first, model.entries.allSatisfy({ $0.time <= newest.time }) else { throw CodedError(.internalError) }
     }
 
     /// Presses every key of the shelves and looks at what happened, with made-up copies.

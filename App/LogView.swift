@@ -27,10 +27,23 @@ final class LogModel {
         var trace: String { record.trace?.traceId.description ?? "" }
     }
 
-    /// Set by a click on a column title. Empty: the order of the log.
-    var order: [KeyPathComparator<Entry>] = [] { didSet { entries.sort(using: order) } }
+    /// Events of the same moment stay in the order of the log, so the id decides between them.
+    private static let newestFirst = [KeyPathComparator(\Entry.time, order: .reverse), KeyPathComparator(\Entry.id, order: .reverse)]
+
+    /// Set by a click on a column title.
+    var order = newestFirst { didSet { entries.sort(using: order) } }
+
+    /// Counts how often the window was opened, so that the table can go back to its top.
+    private(set) var openings = 0
 
     init(reader: LogReader) { self.reader = reader }
+
+    /// The window keeps its content while it is closed, but always opens with the newest event on top.
+    func open() async {
+        order = Self.newestFirst
+        await load()
+        openings += 1
+    }
 
     private var query: String { search.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() }
     var isInvalid: Bool { !query.isEmpty && TraceID(query) == nil }
@@ -91,27 +104,30 @@ struct LogView: View {
                     // Fills the window, so the search field stays at the top.
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
-                Table(model.entries, sortOrder: $model.order) {
-                    TableColumn(Text(verbatim: text(.logTime)), value: \.time) { entry in
-                        cell(entry.record.timestamp.formatted(.dateTime.day().month().hour().minute().second()
-                            .secondFraction(.fractional(3)).locale(language.selection.locale)))
+                ScrollViewReader { table in
+                    Table(model.entries, sortOrder: $model.order) {
+                        TableColumn(Text(verbatim: text(.logTime)), value: \.time) { entry in
+                            cell(entry.record.timestamp.formatted(.dateTime.day().month().hour().minute().second()
+                                .secondFraction(.fractional(3)).locale(language.selection.locale)))
+                        }
+                        .width(min: 200)
+                        TableColumn(Text(verbatim: text(.logLevel)), value: \.level) { cell($0.record.level.rawValue) }.width(50)
+                        TableColumn(Text(verbatim: text(.logEvent)), value: \.event) { entry in
+                            cell(entry.event)
+                                .help(entry.record.message)
+                        }
+                        .width(min: 200)
+                        TableColumn(Text(verbatim: text(.logResult)), value: \.result) { entry in
+                            cell(entry.record.fields.errorCode?.rawValue ?? entry.record.fields.outcome?.rawValue)
+                        }
+                        .width(min: 120)
+                        TableColumn(Text(verbatim: text(.logDuration)), value: \.duration) { entry in
+                            cell(entry.record.fields.durationMs.map { "\($0) ms" })
+                        }
+                        .width(70)
+                        TableColumn(Text(verbatim: text(.logTrace)), value: \.trace) { cell($0.record.trace?.traceId.description) }
                     }
-                    .width(min: 200)
-                    TableColumn(Text(verbatim: text(.logLevel)), value: \.level) { cell($0.record.level.rawValue) }.width(50)
-                    TableColumn(Text(verbatim: text(.logEvent)), value: \.event) { entry in
-                        cell(entry.event)
-                            .help(entry.record.message)
-                    }
-                    .width(min: 200)
-                    TableColumn(Text(verbatim: text(.logResult)), value: \.result) { entry in
-                        cell(entry.record.fields.errorCode?.rawValue ?? entry.record.fields.outcome?.rawValue)
-                    }
-                    .width(min: 120)
-                    TableColumn(Text(verbatim: text(.logDuration)), value: \.duration) { entry in
-                        cell(entry.record.fields.durationMs.map { "\($0) ms" })
-                    }
-                    .width(70)
-                    TableColumn(Text(verbatim: text(.logTrace)), value: \.trace) { cell($0.record.trace?.traceId.description) }
+                    .onChange(of: model.openings) { if let newest = model.entries.first { table.scrollTo(newest.id, anchor: .top) } }
                 }
             }
         }

@@ -124,7 +124,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let window = logWindow ?? makeWindow(LogView(language: environment.language, model: logModel), resizable: true)
         logWindow = window
         present(window, title: environment.language.text(.logTitle))
-        Task { await logModel.load() }
+        Task { await logModel.open() }
     }
 
     private func applyLanguage() {
