@@ -40,12 +40,20 @@ macOS 14 veya yenisi. Yalnızca Apple silicon ve macOS 27'de denendi.
 
 Disk görüntüsünü [Releases sayfasından](https://github.com/ethemdemirhan/mandal-app/releases) indir ve [kullanım kılavuzunu](docs/tr/user-guide.md#kurulum) izle. Uygulama Apple tarafından onaylanmadığı için macOS ilk açılışta durdurur.
 
-## Derleme
+## Kaynaktan derleme
+
+```sh
+git clone https://github.com/ethemdemirhan/mandal-app.git
+cd mandal-app
+scripts/build.sh Release
+open .build/Release/Mandal.app
+```
 
 Xcode 27.3 ile derlendi. Xcode 26 da yetmeli ama denenmedi. Bağımlılık yoktur.
 
+Geliştirme için:
+
 ```sh
-scripts/build.sh Release   # uygulama .build/Release içinde
 scripts/test.sh            # bütün denetimler
 scripts/package.sh         # dist/ içinde disk görüntüsü ve sağlama toplamı
 ```
@@ -56,16 +64,17 @@ Yeni sürümler [Releases sayfasında](https://github.com/ethemdemirhan/mandal-a
 
 Önce menü çubuğundaki simgesinden uygulamadan çık. Saklanan kartlar, klasörler, etiketler ve ayarlar durur. ⌘Z ile geri alınabilecek adımlar ve kaydetmediğin görsel işaretlemeleri kaybolur. macOS sonrasında oturum açma parolanı sorabilir: [nedeni](docs/tr/user-guide.md#güncelleme).
 
-**Disk görüntüsü:** yenisini aç, uygulamayı Uygulamalar klasörüne sürükle ve **Değiştir**'i seç. macOS durdurursa [ilk kurulumdaki](docs/tr/user-guide.md#kurulum) gibi izin ver.
+**Disk görüntüsü:** uygulamadan çık, yeni görüntüyü aç, uygulamayı Uygulamalar klasörüne sürükle ve **Değiştir**'i seç. macOS durdurursa [ilk kurulumdaki](docs/tr/user-guide.md#kurulum) gibi izin ver.
 
-**Kaynaktan:** proje klasöründe şunu çalıştır. Derleme başarısız olursa kurulu uygulama olduğu gibi kalır.
+**Kaynaktan:** proje klasöründe şunu çalıştır. Uygulamadan çıkar, yeni hâlini çeker, derler ve açar. macOS bir kez, Terminal'in uygulamayı denetlemesine izin verip vermediğini sorabilir.
 
 ```sh
-git pull --ff-only &&
+osascript -e 'quit app "Mandal"' &&
+  git pull --ff-only &&
   scripts/build.sh Release &&
-  rm -rf /Applications/Mandal.app &&
-  ditto .build/Release/Mandal.app /Applications/Mandal.app &&
-  open /Applications/Mandal.app
+  open .build/Release/Mandal.app
 ```
+
+Uygulamayı Uygulamalar klasörüne kopyaladıysan oradakini `.build/Release` içindeki yenisiyle değiştir.
 
 [Mimari](docs/tr/architecture.md) · [Katkı](docs/tr/CONTRIBUTING.md) · [Değişiklikler](docs/tr/CHANGELOG.md) · [MIT Lisansı](LICENSE)

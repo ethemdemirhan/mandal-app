@@ -40,12 +40,20 @@ macOS 14 or newer. Tested only on macOS 27 with Apple silicon.
 
 Download the disk image from the [Releases page](https://github.com/ethemdemirhan/mandal-app/releases) and follow the [user guide](docs/user-guide.md#install). The app is not notarized by Apple, so macOS stops it the first time.
 
-## Build
+## Building from source
+
+```sh
+git clone https://github.com/ethemdemirhan/mandal-app.git
+cd mandal-app
+scripts/build.sh Release
+open .build/Release/Mandal.app
+```
 
 Built with Xcode 27.3. Xcode 26 should work too but was not tried. There are no dependencies.
 
+For development:
+
 ```sh
-scripts/build.sh Release   # the app is in .build/Release
 scripts/test.sh            # all checks
 scripts/package.sh         # disk image and checksum in dist/
 ```
@@ -56,16 +64,17 @@ New versions appear on the [Releases page](https://github.com/ethemdemirhan/mand
 
 Quit the app from its menu bar icon first. Saved cards, folders, tags and settings stay. The steps that ⌘Z could take back and picture markup that you have not saved are lost. macOS may ask for your login password afterwards: [why](docs/user-guide.md#update).
 
-**Disk image:** open the new one, drag the app to Applications and choose **Replace**. If macOS stops it, allow it as in the [first installation](docs/user-guide.md#install).
+**Disk image:** quit the app, open the new image, drag the app to Applications and choose **Replace**. If macOS stops it, allow it as in the [first installation](docs/user-guide.md#install).
 
-**From source:** run this in the project folder. If the build fails, the installed app stays as it is.
+**From source:** run this in the project folder. It quits the app, gets the newest version, builds it and opens it. macOS may ask once whether Terminal may control the app.
 
 ```sh
-git pull --ff-only &&
+osascript -e 'quit app "Mandal"' &&
+  git pull --ff-only &&
   scripts/build.sh Release &&
-  rm -rf /Applications/Mandal.app &&
-  ditto .build/Release/Mandal.app /Applications/Mandal.app &&
-  open /Applications/Mandal.app
+  open .build/Release/Mandal.app
 ```
+
+If you copied the app to Applications, replace that copy with the new one from `.build/Release`.
 
 [Architecture](docs/architecture.md) · [Contributing](CONTRIBUTING.md) · [Changes](CHANGELOG.md) · [MIT License](LICENSE)
