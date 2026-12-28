@@ -203,7 +203,7 @@ struct CardView: View {
     /// The real host, so a long address cannot hide where it leads.
     private var host: String { URLComponents(string: record.excerpt)?.host ?? "" }
 
-    /// What VoiceOver says.
+    /// The name of a card for the accessibility tools of macOS.
     static func label(_ record: Record, _ text: Translator) -> String {
         let start = record.name.isEmpty ? String(record.excerpt.prefix(200)) : record.name
         let main = record.kind == .image ? text(.shelfPictureOf, start) : "\(text(record.kind.name)), \(start)"

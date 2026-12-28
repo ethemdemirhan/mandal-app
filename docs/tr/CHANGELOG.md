@@ -5,7 +5,6 @@
 ## 0.1.1, yayımlanmadı
 
 - Raflar bütün ekranı kaplar, kartlar da ekranla büyür. Boş bir yere tıklayınca kapanır.
-- VoiceOver, farenin altındaki ve ok tuşlarıyla geçilen kartı okur.
 
 ## 0.1.0, 2026-12-27
 

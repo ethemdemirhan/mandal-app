@@ -12,7 +12,6 @@ En son sürümle (0.1.1) bunlar kaldı. Yaptıkça işaretle, sorun varsa altın
 
 - [ ] **Raflar ekranı kaplıyor mu?** Rafları aç, sonra boş bir yere tıkla. Raflar kapanmalı.
 - [ ] **Tam ekran raflardan sürükleme.** Aşağıda 4. deneme. Kart kendi rafından çıkınca raflar soluklaşmalı ve kart arkadaki masaüstüne veya belgeye bırakılabilmeli.
-- [ ] **VoiceOver** (isteğe bağlı). Aşağıda 9. deneme.
 - [ ] **Ekran paylaşımı.** Aşağıda 8. deneme.
 
 ## Hazırlık
@@ -116,19 +115,6 @@ Gelmediyse pano simgesine tıkla, menüde son kopyanın neden saklanmadığı ya
 
 - [ ] Sen rafları görüyorsun, karşıdaki görmüyor.
 
-## 9. VoiceOver (isteğe bağlı)
-
-VoiceOver, ekranı sesli okuyan macOS özelliğidir.
-
-1. **Command + F5** ile aç. Touch ID'li klavyede Command'e basılı tutup Touch ID düğmesine üç kez bas.
-2. Ayarlar > **Genel** > **Kısayol**'dan ⌃⌥ içermeyen bir kısayol seç, çünkü VoiceOver bu iki tuşu kendisi kullanır.
-3. Rafları aç, ok tuşlarıyla gezin, sonra fareyi kartların üzerinde gezdir. Enter ile kopyala. Aynı tuşlarla VoiceOver'ı kapat.
-
-Beklenen: kartın türünü ve üstündeki yazıyı okur, örneğin "Metin, deneme bir". Görselde "Görsel" der, varsa adını veya içindeki yazıyı da okur. Fareyle okumuyorsa VoiceOver İzlencesi > Navigasyon bölümünde farenin VoiceOver imlecini hareket ettirmesi kapalıdır.
-
-- [ ] Ok tuşlarıyla geçtiğin her kartı okudu.
-- [ ] Fareyle üzerine geldiğin kartı okudu.
-
 ## Bir şey ters giderse
 
 Deneme numarasını ve ne gördüğünü yaz, örneğin "4: görsel masaüstüne gelmedi". Hata penceresi çıktıysa yazısını da ekle.
@@ -154,4 +140,3 @@ Deneme numarasını ve ne gördüğünü yaz, örneğin "4: görsel masaüstüne
 | 1: Touch ID onayından sonra raflar açılıp hemen kapanıyordu | Düzeltildi, gerçek Touch ID ile denendi |
 | 2: kilit açıkken Kitaplık başka uygulamanın arkasında açılıyordu | Düzeltildi, `--accessory --front` ile ölçüldü. Gerçek Touch ID ile denendi |
 | Ayarlar'daki açık anahtarlar tıklanana kadar kapalı gibi gri duruyordu | Düzeltildi, aynı sebep: uygulama etkin olmuyordu |
-| 9: VoiceOver kartları okumuyordu. Farenin altında kartı bulamıyor, ok tuşlarıyla geçilen kartı da öğrenmiyordu | Düzeltildi. Farenin altındaki kart erişilebilirlik arayüzüyle ölçüldü, sesli deneme kullanıcıda |

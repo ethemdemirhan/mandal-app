@@ -226,20 +226,6 @@ final class ShelfController: NSObject, NSWindowDelegate {
     private func move(_ direction: ShelfState.Direction, _ flags: NSEvent.ModifierFlags) {
         model.state.move(direction, extending: flags == .shift)
         if model.preview != nil { showPreview() }
-        announce()
-    }
-
-    /// The last text for VoiceOver. The self-check reads it.
-    private(set) var announced = ""
-
-    /// The keyboard stays in the search field, so VoiceOver does not notice by itself which card is chosen.
-    private func announce() {
-        guard let panel, let record = model.state.focused else { return }
-        announced = CardView.label(record, environment.language.text)
-        guard NSWorkspace.shared.isVoiceOverEnabled else { return }
-        NSAccessibility.post(element: panel, notification: .announcementRequested, userInfo: [
-            .announcement: announced, .priority: NSAccessibilityPriorityLevel.high.rawValue
-        ])
     }
 
     /// A click beside the cards closes the preview or the shelves.

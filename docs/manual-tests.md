@@ -12,7 +12,6 @@ These are left for the latest version (0.1.1).
 
 - [ ] **The shelves cover the screen.** Open them, then click an empty place. They must close.
 - [ ] **Dragging out of the full-screen shelves.** Test 4 below. When a card leaves its shelf the shelves must fade, and the card can be dropped on the desktop or a document behind them.
-- [ ] **VoiceOver** (optional). Test 9 below.
 - [ ] **Screen sharing.** Test 8 below.
 
 ## Preparation
@@ -111,17 +110,6 @@ If it is missing, the menu of the clipboard icon says why the last copy was not 
 
 - [ ] You see the shelves, the other person does not.
 
-## 9. VoiceOver (optional)
-
-1. Switch it on with **Command + F5**. On a keyboard with Touch ID, hold Command and press Touch ID three times.
-2. In **Settings…** > **General** > **Shortcut**, choose one without ⌃⌥, because VoiceOver uses these keys itself.
-3. Open the shelves, move with the arrow keys, then move the pointer over the cards. Copy with Enter. Switch VoiceOver off the same way.
-
-Expected: it reads the kind of the card and the text on it, such as "Text, test one". For a picture it says "Picture" and, if there is one, its name or the text in it. If it reads nothing under the pointer, VoiceOver Utility > Navigation is set so that the pointer does not move the VoiceOver cursor.
-
-- [ ] Every card reached with the arrow keys was read aloud.
-- [ ] The card under the pointer was read aloud.
-
 ## If something goes wrong
 
 Write down the number of the test and what you saw, with the text of any error window.
@@ -147,4 +135,3 @@ Write down the number of the test and what you saw, with the text of any error w
 | 1: after Touch ID the shelves opened and closed at once | Fixed, tried with real Touch ID |
 | 2: with the lock on, the Library opened behind another app | Fixed, measured with `--accessory --front`. Tried with real Touch ID |
 | Switches in Settings that were on looked grey, as if off, until a click | Fixed, same cause: the app did not become active |
-| 9: VoiceOver did not read the cards. It could not find the card under the pointer and did not learn which card the arrow keys had reached | Fixed. The card under the pointer was measured through the accessibility interface. Still to be heard by a person |
