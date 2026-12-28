@@ -163,7 +163,7 @@ struct LibraryView: View {
                                      isSelected: model.state.selection.contains(record.id))
                                 .overlay {
                                     CardArea(
-                                        kind: record.kind, click: { if $0 == 2 { copy([record]) } else { clicked(record.id) } },
+                                        kind: record.kind, id: record.id, click: { if $0 == 2 { copy([record]) } else { clicked(record.id) } },
                                         drag: { library.dragged(model.state.selection.contains(record.id) ? model.state.selected : [record], text) })
                                 }
                                 .contextMenu { menu(text, model.state.selection.contains(record.id) ? model.state.selected : [record]) }

@@ -26,9 +26,9 @@ Uygulama menü çubuğunda yaşar. İlk pencere neyin saklanabileceğini sorar. 
 | ⌘K | Diğer her şey: sabitle, klasör, etiket, işaretle, sil, Kitaplık |
 | Esc | Geri veya kapat |
 
-İmleç ekranın üst kenarında bekleyince de raflar açılır. ⌘ ve ⇧ ile tıklayınca birden çok kart seçilir. Karta sağ tıklayınca ⌘K ile aynı menü açılır. ⌘Z değişikliği geri alır.
+Raflar bütün ekranı kaplar. Boş bir yere tıklayınca kapanır. İmleç ekranın üst kenarında bekleyince de açılır. ⌘ ve ⇧ ile tıklayınca birden çok kart seçilir. Karta sağ tıklayınca ⌘K ile aynı menü açılır. ⌘Z değişikliği geri alır.
 
-Yerini değiştirmek için kartı ipi boyunca sürükle; mavi çizgi nereye gireceğini gösterir. Sabitlenmiş kartlar önde kalır, yeni kopyalar yine başa gelir. Kartı başka bir uygulamaya veya masaüstüne sürükleyip bırakabilirsin. Birden çok kart seçiliyse hepsi birlikte gider, her görsel ayrı dosya olur. Bu dosyalar şifreli **değildir**.
+Yerini değiştirmek için kartı ipi boyunca sürükle; mavi çizgi nereye gireceğini gösterir. Sabitlenmiş kartlar önde kalır, yeni kopyalar yine başa gelir. Kartı başka bir uygulamaya veya masaüstüne sürükleyip bırakabilirsin: ipten uzaklaşınca raflar soluklaşır. Birden çok kart seçiliyse hepsi birlikte gider, her görsel ayrı dosya olur. Bu dosyalar şifreli **değildir**.
 
 ## Kitaplık
 

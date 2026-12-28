@@ -61,8 +61,8 @@ enum WindowPicture {
                 model.state.show(environment.library.records, kinds: ItemKind.shelfOrder)
                 content = NSHostingView(rootView: ShelvesView(
                     language: environment.language, library: environment.library, preferences: environment.preferences, model: model,
-                    results: SearchModel(library: environment.library, preferences: environment.preferences, log: environment.log), copy: {}, search: { _ in }, menu: {}, cardMenu: { _ in })
-                    .frame(width: ShelfController.size.width, height: ShelfController.size.height).background(.windowBackground))
+                    results: SearchModel(library: environment.library, preferences: environment.preferences, log: environment.log), copy: {}, search: { _ in }, menu: {}, cardMenu: { _ in }, leave: {})
+                    .frame(width: 1_440, height: 800).background(.windowBackground))
             default: return 2
             }
             let window = NSWindow(

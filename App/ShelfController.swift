@@ -32,6 +32,8 @@ final class ShelfModel {
     var preview: Preview?
     /// Grows each time the shelves open. The cards swing then.
     var opening = 0
+    /// What the menu bar, the Dock and the camera take from the screen. The shelves stay out of it.
+    var insets = EdgeInsets()
     enum Preview { case text(String), picture(NSImage) }
 }
 
@@ -90,8 +92,6 @@ final class ShelfController: NSObject, NSWindowDelegate {
     /// While the window for Touch ID disappears, macOS gives the keyboard to the app that had it before.
     private var staysOpenUntil: ContinuousClock.Instant?
 
-    static let size = NSSize(width: 1_240, height: 680)
-
     private func open() {
         guard environment.protection.state == .ready, let screen = Self.pointerScreen() else { return }
         refresh()
@@ -100,11 +100,11 @@ final class ShelfController: NSObject, NSWindowDelegate {
         model.preview = nil
         let panel = panel ?? makePanel()
         self.panel = panel
-        let area = screen.visibleFrame
-        let size = NSSize(width: min(area.width - 40, Self.size.width), height: min(area.height - 40, Self.size.height))
-        let end = NSRect(x: area.midX - size.width / 2, y: area.maxY - size.height - 8, width: size.width, height: size.height)
+        let whole = screen.frame, free = screen.visibleFrame
+        model.insets = EdgeInsets(
+            top: whole.maxY - free.maxY, leading: free.minX - whole.minX, bottom: free.minY - whole.minY, trailing: whole.maxX - free.maxX)
         let isCalm = NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
-        panel.setFrame(isCalm ? end : end.offsetBy(dx: 0, dy: 40), display: true)
+        panel.setFrame(whole, display: true)
         panel.alphaValue = isCalm ? 1 : 0
         panel.makeKeyAndOrderFront(nil)
         model.opening += 1
@@ -112,7 +112,6 @@ final class ShelfController: NSObject, NSWindowDelegate {
         NSAnimationContext.runAnimationGroup { context in
             context.duration = 0.16
             context.timingFunction = CAMediaTimingFunction(name: .easeOut)
-            panel.animator().setFrame(end, display: true)
             panel.animator().alphaValue = 1
         }
     }
@@ -143,7 +142,9 @@ final class ShelfController: NSObject, NSWindowDelegate {
         panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .stationary]
         panel.isOpaque = false
         panel.backgroundColor = .clear
-        panel.hasShadow = true
+        panel.hasShadow = false
+        // Set on purpose: otherwise clicks between the cards would reach the app below.
+        panel.ignoresMouseEvents = false
         panel.hidesOnDeactivate = false
         panel.isReleasedWhenClosed = false
         // Asks macOS to leave the shelves out of screen sharing.
@@ -153,7 +154,7 @@ final class ShelfController: NSObject, NSWindowDelegate {
         panel.onKey = { [weak self] in self?.handle($0) ?? false }
         panel.contentView = NSHostingView(rootView: ShelvesView(
             language: environment.language, library: library, preferences: environment.preferences, model: model, results: search, copy: { [weak self] in self?.copySelection() },
-            search: { [weak self] in self?.type($0) }, menu: { [weak self] in self?.showMenu() }, cardMenu: { [weak self] in self?.showMenu(for: $0) }))
+            search: { [weak self] in self?.type($0) }, menu: { [weak self] in self?.showMenu() }, cardMenu: { [weak self] in self?.showMenu(for: $0) }, leave: { [weak self] in self?.leave() }))
         return panel
     }
 
@@ -225,7 +226,24 @@ final class ShelfController: NSObject, NSWindowDelegate {
     private func move(_ direction: ShelfState.Direction, _ flags: NSEvent.ModifierFlags) {
         model.state.move(direction, extending: flags == .shift)
         if model.preview != nil { showPreview() }
+        announce()
     }
+
+    /// The last text for VoiceOver. The self-check reads it.
+    private(set) var announced = ""
+
+    /// The keyboard stays in the search field, so VoiceOver does not notice by itself which card is chosen.
+    private func announce() {
+        guard let panel, let record = model.state.focused else { return }
+        announced = CardView.label(record, environment.language.text)
+        guard NSWorkspace.shared.isVoiceOverEnabled else { return }
+        NSAccessibility.post(element: panel, notification: .announcementRequested, userInfo: [
+            .announcement: announced, .priority: NSAccessibilityPriorityLevel.high.rawValue
+        ])
+    }
+
+    /// A click beside the cards closes the preview or the shelves.
+    private func leave() { if model.preview != nil { model.preview = nil } else { close() } }
 
     /// Esc: closes the preview, then empties the search, then closes the shelves.
     private func back() {
@@ -243,6 +261,23 @@ final class ShelfController: NSObject, NSWindowDelegate {
     #if DEBUG
     /// The self-check presses keys without the real keyboard.
     var isOpen: Bool { panel?.isVisible == true }
+    var coversScreen: Bool { panel.map { $0.frame == $0.screen?.frame } ?? false }
+
+    /// Clicks through the event queue, like a real mouse. `point` counts from the lower left corner of the screen.
+    func click(_ point: NSPoint, _ flags: NSEvent.ModifierFlags = []) throws {
+        guard let panel else { throw CodedError(.internalError) }
+        for type in [NSEvent.EventType.leftMouseDown, .leftMouseUp] {
+            guard let event = NSEvent.mouseEvent(
+                with: type, location: panel.convertPoint(fromScreen: point), modifierFlags: flags, timestamp: ProcessInfo.processInfo.systemUptime,
+                windowNumber: panel.windowNumber, context: nil, eventNumber: 0, clickCount: 1, pressure: 1) else { throw CodedError(.internalError) }
+            NSApp.postEvent(event, atStart: false)
+        }
+    }
+
+    /// The middle of a card on the screen.
+    func center(of record: Record) -> NSPoint? {
+        panel.flatMap { CardArea.Area.frame(at: record.id, in: $0) }.map { NSPoint(x: $0.midX, y: $0.midY) }
+    }
 
     func press(_ event: NSEvent) {
         if event.modifierFlags.contains(.command) { _ = panel?.performKeyEquivalent(with: event) } else { panel?.sendEvent(event) }
@@ -290,7 +325,7 @@ final class ShelfController: NSObject, NSWindowDelegate {
     private func showMenu() {
         guard let view = panel?.contentView else { return }
         let menu = makeMenu()
-        show(menu, menu.items.first, at: NSPoint(x: view.bounds.midX - 100, y: view.isFlipped ? 60 : view.bounds.maxY - 60), in: view)
+        show(menu, menu.items.first, at: NSPoint(x: view.bounds.midX - 100, y: view.isFlipped ? model.insets.top + 60 : view.bounds.maxY - model.insets.top - 60), in: view)
     }
 
     /// The same menu, beside the pointer.

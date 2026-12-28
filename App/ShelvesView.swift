@@ -16,6 +16,7 @@ struct ShelvesView: View {
     let search: (String) -> Void
     let menu: () -> Void
     let cardMenu: (UUID) -> Void
+    let leave: () -> Void
     @FocusState private var isSearching: Bool
     @Environment(\.accessibilityReduceTransparency) private var isReducing
     /// Only the lines and the cards are in front of the desktop.
@@ -44,9 +45,12 @@ struct ShelvesView: View {
             if let error = library.lastError { Label(text.explanation(error), systemImage: "exclamationmark.triangle").modifier(Plate(isOn: isClear)) }
             Text(verbatim: text(.shelfHint)).font(.callout).foregroundStyle(.secondary).modifier(Plate(isOn: isClear))
         }
-        .padding(16)
+        .padding(.horizontal, 28)
+        .padding(.vertical, 16)
+        .padding(model.insets)
+        // Behind everything, so that clicks on the search field and the cards do not count.
         .background {
-            if !isClear { RoundedRectangle(cornerRadius: 18).fill(.regularMaterial) }
+            Rectangle().fill(isClear ? AnyShapeStyle(.clear) : AnyShapeStyle(.regularMaterial)).contentShape(Rectangle()).onTapGesture(perform: leave)
         }
         .onAppear { isSearching = true }
         .environment(\.locale, language.selection.locale)
@@ -56,26 +60,38 @@ struct ShelvesView: View {
         if model.state.shelves.isEmpty {
             Text(verbatim: text(.shelfNoResults)).foregroundStyle(.secondary).modifier(Plate(isOn: isClear)).frame(maxWidth: .infinity, maxHeight: .infinity)
         } else {
-            VStack(alignment: .leading, spacing: 10) {
-                ForEach(model.state.shelves, id: \.kind) { shelf in
-                    Text(verbatim: text(shelf.kind.shelfName)).font(.headline).modifier(Plate(isOn: isClear)).accessibilityAddTraits(.isHeader)
-                    if shelf.records.isEmpty {
-                        Text(verbatim: text(.shelfEmpty)).foregroundStyle(.secondary).modifier(Plate(isOn: isClear)).frame(maxWidth: .infinity, minHeight: 60, alignment: .leading)
-                    } else { row(shelf.records) }
+            GeometryReader { area in
+                let card = cardSize(in: area.size.height)
+                VStack(alignment: .leading, spacing: 10) {
+                    ForEach(model.state.shelves, id: \.kind) { shelf in
+                        Text(verbatim: text(shelf.kind.shelfName)).font(.headline).modifier(Plate(isOn: isClear)).accessibilityAddTraits(.isHeader)
+                        if shelf.records.isEmpty {
+                            Text(verbatim: text(.shelfEmpty)).foregroundStyle(.secondary).modifier(Plate(isOn: isClear)).frame(maxWidth: .infinity, minHeight: 60, alignment: .leading)
+                        } else { row(shelf.records, card, area.size.width) }
+                        Spacer(minLength: 0)
                 }
-                Spacer(minLength: 0)
+            }
             }
         }
     }
 
-    private func row(_ records: [Record]) -> some View {
+    /// The cards grow until the shelves fill the screen.
+    private func cardSize(in height: CGFloat) -> CGSize {
+        let full = model.state.shelves.filter { !$0.records.isEmpty }.count, empty = model.state.shelves.count - full
+        // Title, line and gaps of a shelf.
+        let rest = (height - CGFloat(empty) * 120) / CGFloat(max(1, full)) - 58 - ClothesLine.headroom
+        let result = min(max(rest, 90), 240)
+        return CGSize(width: result * CardView.size.width / CardView.size.height, height: result)
+    }
+
+    private func row(_ records: [Record], _ card: CGSize, _ width: CGFloat) -> some View {
         ScrollViewReader { proxy in
             ScrollView(.horizontal, showsIndicators: false) {
                 LazyHStack(spacing: 10) {
                     ForEach(records) { record in
                         Hanging(isPinned: record.isPinned, opening: model.opening, startsLeft: record.id.uuid.0.isMultiple(of: 2)) {
                             CardView(record: record, language: language, library: library, isFocused: model.state.focus == record.id,
-                                     isSelected: model.state.selection.contains(record.id))
+                                     isSelected: model.state.selection.contains(record.id), size: card)
                         }
                             .overlay { mouse(record) }
                             .accessibilityAction { model.state.select(record.id); copy() }
@@ -83,8 +99,12 @@ struct ShelvesView: View {
                     }
                 }
                 .padding(3)
+                .frame(minWidth: width, alignment: .leading)
+                // The empty end of a line. A click on a card arrives here too.
+                .contentShape(Rectangle())
+                .onTapGesture { if !CardArea.Area.isUnderPointer { leave() } }
             }
-            .frame(maxHeight: 126 + ClothesLine.headroom)
+            .frame(height: card.height + 8 + ClothesLine.headroom)
             .background(alignment: .top) { RopeView().offset(y: ClothesLine.ropeY) }
             .onChange(of: model.state.focus) { _, focus in
                 if let focus, records.contains(where: { $0.id == focus }) { proxy.scrollTo(focus) }
@@ -95,13 +115,14 @@ struct ShelvesView: View {
     /// Reaches half into the gaps, so that there is no dead place between two cards.
     private func mouse(_ record: Record) -> some View {
         CardArea(
-            kind: record.kind, click: { _ in clicked(record.id) }, menu: { cardMenu(record.id) },
+            kind: record.kind, id: record.id, click: { _ in clicked(record.id) }, menu: { cardMenu(record.id) },
             drag: { library.dragged(model.state.selection.contains(record.id) ? model.state.selected : [record], language.text) },
             drop: model.state.query.isEmpty ? { ids, isBehind in
                 let positions = model.state.positions(moving: ids, beside: record.id, after: isBehind)
                 if !positions.isEmpty { Task { await library.arrange(positions) } }
-            } : nil
-        ).padding(.horizontal, -5)
+            } : nil,
+            coversScreen: true
+        ).padding(.horizontal, -5).accessibilityHidden(true)
     }
 
     /// A plain click copies. With ⌘ or ⇧ it selects.
@@ -140,11 +161,12 @@ struct CardView: View {
     let library: LibraryModel
     let isFocused: Bool
     let isSelected: Bool
+    var size = Self.size
     @State private var image: NSImage?
 
     var body: some View {
         content
-            .frame(width: Self.size.width, height: Self.size.height, alignment: .topLeading)
+            .frame(width: size.width, height: size.height, alignment: .topLeading)
             .background(.background, in: shape)
             .clipShape(shape)
             .overlay { shape.strokeBorder(isSelected ? Color.accentColor : .primary.opacity(0.12), lineWidth: isFocused ? 3 : isSelected ? 2 : 1) }
@@ -153,7 +175,7 @@ struct CardView: View {
             }
             .contentShape(shape)
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel(label)
+            .accessibilityLabel(Self.label(record, language.text))
             .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
     }
 
@@ -170,7 +192,7 @@ struct CardView: View {
             VStack(alignment: .leading, spacing: 4) {
                 if !record.name.isEmpty { Text(verbatim: record.name).font(.callout.bold()).lineLimit(1) }
                 if record.kind == .link { Text(verbatim: host).font(.callout.bold()).lineLimit(1) }
-                Text(verbatim: String(record.excerpt.prefix(300))).font(.callout).lineLimit(record.kind == .link ? 3 : 6)
+                Text(verbatim: String(record.excerpt.prefix(300))).font(.callout).lineLimit(max(1, Int((size.height - 22) / 16) - (record.kind == .link ? 3 : 0)))
             }
             .padding(10)
             .padding(.top, 3)
@@ -181,8 +203,9 @@ struct CardView: View {
     /// The real host, so a long address cannot hide where it leads.
     private var host: String { URLComponents(string: record.excerpt)?.host ?? "" }
 
-    private var label: String {
-        let text = language.text, start = record.name.isEmpty ? String(record.excerpt.prefix(200)) : record.name
+    /// What VoiceOver says.
+    static func label(_ record: Record, _ text: Translator) -> String {
+        let start = record.name.isEmpty ? String(record.excerpt.prefix(200)) : record.name
         let main = record.kind == .image ? text(.shelfPictureOf, start) : "\(text(record.kind.name)), \(start)"
         return record.isPinned ? "\(text(.shelfPinned)), \(main)" : main
     }

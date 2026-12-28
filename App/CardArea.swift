@@ -13,6 +13,7 @@ struct CardArea: NSViewRepresentable {
     }
 
     let kind: ItemKind
+    let id: UUID
     /// Gets how many clicks in a row there were.
     let click: (Int) -> Void
     /// Nil leaves right clicks to the view below.
@@ -20,6 +21,8 @@ struct CardArea: NSViewRepresentable {
     let drag: () -> Drag?
     /// Gets the dropped cards and whether they go behind this one. Nil when cards cannot be moved.
     var drop: ((Set<UUID>, Bool) -> Void)?
+    /// For a window in front of everything the cards could be dropped on.
+    var coversScreen = false
 
     func makeNSView(context: Context) -> Area { Area(self) }
     func updateNSView(_ view: Area, context: Context) { view.card = self }
@@ -29,6 +32,7 @@ struct CardArea: NSViewRepresentable {
         private var start: NSEvent?
         private var dragged: (ids: Set<UUID>, kind: ItemKind)?
         private let mark = CALayer()
+        private static let all = NSHashTable<Area>.weakObjects()
 
         init(_ card: CardArea) {
             self.card = card
@@ -39,6 +43,7 @@ struct CardArea: NSViewRepresentable {
             mark.isHidden = true
             layer?.addSublayer(mark)
             registerForDraggedTypes([.string, .png])
+            Self.all.add(self)
         }
 
         @available(*, unavailable)
@@ -94,9 +99,41 @@ struct CardArea: NSViewRepresentable {
 
         func draggingSession(_ session: NSDraggingSession, endedAt screenPoint: NSPoint, operation: NSDragOperation) {
             dragged = nil
+            letThrough(false)
             // Nobody took it, so it must not stay on the pasteboard for drags.
             if operation.isEmpty || operation == .move { session.draggingPasteboard.clearContents() }
         }
+
+        /// The shelves cover the whole screen. Away from the own shelf they fade and let the drop reach what is behind them.
+        func draggingSession(_ session: NSDraggingSession, movedTo screenPoint: NSPoint) {
+            letThrough(!Self.all.allObjects.contains { $0.isUnder(screenPoint, in: window, card.kind) })
+        }
+
+        private func letThrough(_ isOutside: Bool) {
+            guard card.coversScreen, let window, window.ignoresMouseEvents != isOutside else { return }
+            window.ignoresMouseEvents = isOutside
+            window.animator().alphaValue = isOutside ? 0.25 : 1
+        }
+
+        /// Whether the current click is on a card.
+        static var isUnderPointer: Bool {
+            guard let event = NSApp.currentEvent, let window = event.window else { return false }
+            return all.allObjects.contains { $0.window === window && $0.shownRect.contains($0.convert(event.locationInWindow, from: nil)) }
+        }
+
+        #if DEBUG
+        static func frame(at id: UUID, in window: NSWindow) -> NSRect? {
+            all.allObjects.first { $0.card.id == id && $0.window === window }.map { window.convertToScreen($0.convert($0.shownRect, to: nil)) }
+        }
+        #endif
+
+        private func isUnder(_ point: NSPoint, in window: NSWindow?, _ kind: ItemKind) -> Bool {
+            guard let own = self.window, own === window, card.kind == kind else { return false }
+            return own.convertToScreen(convert(shownRect, to: nil)).contains(point)
+        }
+
+        /// `visibleRect` alone can be larger than the view.
+        private var shownRect: NSRect { visibleRect.intersection(bounds) }
 
         // MARK: Dropping
 

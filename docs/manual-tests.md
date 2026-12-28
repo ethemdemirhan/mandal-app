@@ -8,14 +8,12 @@ Do not copy real passwords, card numbers or private things. Use made-up texts su
 
 ## Still to do
 
-These are left for the latest version.
+These are left for the latest version (0.1.1).
 
-- [ ] **The Library comes to the front.** With the lock on, lock and unlock the screen. Open the Library while another app is in front, and confirm with Touch ID. The Library must be in front.
-- [ ] **Switches in Settings that are on are blue** as soon as the window opens, without a click.
-- [ ] **Screenshot after quitting and opening the app.** Test 6 below.
-- [ ] **Open at login.** Test 3 below.
-- [ ] **Screen sharing.** Test 8 below.
+- [ ] **The shelves cover the screen.** Open them, then click an empty place. They must close.
+- [ ] **Dragging out of the full-screen shelves.** Test 4 below. When a card leaves its shelf the shelves must fade, and the card can be dropped on the desktop or a document behind them.
 - [ ] **VoiceOver** (optional). Test 9 below.
+- [ ] **Screen sharing.** Test 8 below.
 
 ## Preparation
 
@@ -117,9 +115,12 @@ If it is missing, the menu of the clipboard icon says why the last copy was not 
 
 1. Switch it on with **Command + F5**. On a keyboard with Touch ID, hold Command and press Touch ID three times.
 2. In **Settings…** > **General** > **Shortcut**, choose one without ⌃⌥, because VoiceOver uses these keys itself.
-3. Open the shelves, move with the arrow keys, copy with Enter. Switch VoiceOver off the same way.
+3. Open the shelves, move with the arrow keys, then move the pointer over the cards. Copy with Enter. Switch VoiceOver off the same way.
 
-- [ ] Every card and button was read aloud.
+Expected: it reads the kind of the card and the text on it, such as "Text, test one". For a picture it says "Picture" and, if there is one, its name or the text in it. If it reads nothing under the pointer, VoiceOver Utility > Navigation is set so that the pointer does not move the VoiceOver cursor.
+
+- [ ] Every card reached with the arrow keys was read aloud.
+- [ ] The card under the pointer was read aloud.
 
 ## If something goes wrong
 
@@ -132,9 +133,11 @@ Write down the number of the test and what you saw, with the text of any error w
 | Screenshot folder without opening the app again | Works, 2026-12-27 |
 | Every editor tool, crop, ⌘Z, save, close without saving | Works, 2026-12-27 |
 | 1, 2, 4, 5, 7 | Work, 2026-12-27, tried by a real user |
-| 6. Screenshot folder | Works, 2026-12-27. After quitting and opening the app it is still to be tried |
+| 6. Screenshot folder | Works, 2026-12-28, also after quitting and opening the app |
 | Installing over the earlier version | Works, 2026-12-27, the old cards stayed |
-| 3, 8, 9 | Not done yet |
+| 3. Open at login | Works, 2026-12-28 |
+| With the lock on the Library comes to the front, switches in Settings are blue | Works, 2026-12-28 |
+| 8 | Not done yet |
 
 ## Found by these tests
 
@@ -142,5 +145,6 @@ Write down the number of the test and what you saw, with the text of any error w
 |---|---|
 | Preparation: the first window did not come to the front. With Stage Manager macOS put it at the side | Fixed, tried on screen |
 | 1: after Touch ID the shelves opened and closed at once | Fixed, tried with real Touch ID |
-| 2: with the lock on, the Library opened behind another app | Fixed, measured with `--accessory --front`. To be tried again with real Touch ID |
+| 2: with the lock on, the Library opened behind another app | Fixed, measured with `--accessory --front`. Tried with real Touch ID |
 | Switches in Settings that were on looked grey, as if off, until a click | Fixed, same cause: the app did not become active |
+| 9: VoiceOver did not read the cards. It could not find the card under the pointer and did not learn which card the arrow keys had reached | Fixed. The card under the pointer was measured through the accessibility interface. Still to be heard by a person |

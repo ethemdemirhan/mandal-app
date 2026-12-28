@@ -26,9 +26,9 @@ The app lives in the menu bar. The first window asks what may be saved. Nothing 
 | ⌘K | Everything else: pin, folder, tags, mark up, delete, Library |
 | Esc | Back or close |
 
-The shelves also open when the pointer rests at the top edge of the screen. ⌘-click and ⇧-click select several cards. A right click on a card opens the same menu as ⌘K. ⌘Z takes back a change.
+The shelves cover the whole screen. A click on an empty place closes them. They also open when the pointer rests at the top edge of the screen. ⌘-click and ⇧-click select several cards. A right click on a card opens the same menu as ⌘K. ⌘Z takes back a change.
 
-Drag a card along its line to move it; the blue bar shows where it goes. Pinned cards stay in front, and new copies still come first. Drag cards to another app or to the desktop to put them there. If several cards are selected, all of them go along, and each picture becomes its own file. These files are **not** encrypted.
+Drag a card along its line to move it; the blue bar shows where it goes. Pinned cards stay in front, and new copies still come first. Drag cards to another app or to the desktop to put them there: the shelves fade as soon as you leave the line. If several cards are selected, all of them go along, and each picture becomes its own file. These files are **not** encrypted.
 
 ## Library
 

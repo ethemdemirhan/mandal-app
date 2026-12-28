@@ -234,6 +234,32 @@ enum SelfCheck {
         try await expect(14) { isMarked && library.records.count == total }
         shelves.toggle()
         try await expect(15) { shelves.isOpen && model.state.query.isEmpty }
+        // The shelves cover the screen, and VoiceOver hears about the arrow keys.
+        try await expect(34) { shelves.coversScreen }
+        guard let text = model.state.focused else { throw CodedError(.recordMissing) }
+        try press(124, right)
+        try await expect(35) { model.state.focused.map { shelves.announced == CardView.label($0, environment.language.text) && $0.id != text.id } == true }
+        // A click with ⌘ on a card selects it and leaves the shelves open. A click beside the cards closes them.
+        try await expect(40) { shelves.center(of: text) != nil }
+        guard let center = shelves.center(of: text), let screen = NSScreen.main?.frame else { throw CodedError(.internalError) }
+        try shelves.click(center, .command)
+        try await expect(36) { model.state.selected.count == 2 }
+        try await Task.sleep(for: .milliseconds(400))
+        try await expect(37) { shelves.isOpen }
+        // The search field is in the middle under the menu bar.
+        try shelves.click(NSPoint(x: screen.midX, y: (NSScreen.main?.visibleFrame.maxY ?? 0) - 32))
+        try await Task.sleep(for: .milliseconds(400))
+        try await expect(41) { shelves.isOpen }
+        try shelves.click(NSPoint(x: screen.minX + 8, y: screen.midY))
+        try await expect(38) { !shelves.isOpen }
+        shelves.toggle()
+        guard let link = library.records.first(where: { $0.kind == .link }) else { throw CodedError(.recordMissing) }
+        try await expect(39) { shelves.center(of: link) != nil }
+        // The empty end of the line of links.
+        try shelves.click(NSPoint(x: screen.maxX - 60, y: shelves.center(of: link)?.y ?? 0))
+        try await expect(42) { !shelves.isOpen }
+        shelves.toggle()
+        try await expect(43) { shelves.isOpen }
         try press(53, "\u{1B}")
         try await expect(16) { !shelves.isOpen }
 
