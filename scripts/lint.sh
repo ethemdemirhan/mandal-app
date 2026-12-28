@@ -29,8 +29,8 @@ deny "tests must not be disabled" '\.disabled\(|XCTSkip|withKnownIssue' Modules/
 # Third-party code needs approval first.
 if grep -q '\.package(' Modules/Package.swift || grep -rq 'XCRemoteSwiftPackageReference' PegLine.xcodeproj || [ -e Modules/Package.resolved ]; then
   echo "FAIL: third-party dependency found"; failures=$((failures + 1)); fi
-# Every CI action must be pinned to a full commit SHA.
-if grep -rhE '^ *(- )?uses:' .github/workflows | grep -vE '@[0-9a-f]{40}( |$)'; then
+# There is no CI now. If it returns, every action must be pinned to a full commit SHA.
+if [ -d .github/workflows ] && grep -rhE '^ *(- )?uses:' .github/workflows | grep -vE '@[0-9a-f]{40}( |$)'; then
   echo "FAIL: CI action is not pinned"; failures=$((failures + 1)); fi
 # Secrets, in tracked and new files.
 if git ls-files -co --exclude-standard -z | xargs -0 grep -nIE \

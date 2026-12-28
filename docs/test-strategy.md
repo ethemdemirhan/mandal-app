@@ -2,7 +2,7 @@
 
 **English** · [Türkçe](tr/test-strategy.md)
 
-`scripts/test.sh` runs all of this in about a minute. CI runs the same script on macOS 26.
+`scripts/test.sh` runs all of this in about a minute. It runs on the developer's Mac before each release; there is no automatic run on GitHub.
 
 | Part | What it proves |
 |---|---|

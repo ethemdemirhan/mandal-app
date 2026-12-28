@@ -2,7 +2,7 @@
 
 [English](../test-strategy.md) · **Türkçe**
 
-`scripts/test.sh` hepsini yaklaşık bir dakikada çalıştırır. CI aynı betiği macOS 26 üzerinde çalıştırır.
+`scripts/test.sh` hepsini yaklaşık bir dakikada çalıştırır. Her yayından önce geliştiricinin Mac'inde çalıştırılır; GitHub'da otomatik çalışma yoktur.
 
 | Bölüm | Neyi kanıtlar |
 |---|---|
