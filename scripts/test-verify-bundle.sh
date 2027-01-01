@@ -47,4 +47,7 @@ copy key; cp "$work/key.app/Contents/MacOS/"* "$work/key.app/$xpc/Contents/MacOS
 sign --options runtime --entitlements "$work/good.plist" "$work/key.app/$xpc"
 sign --options runtime --entitlements "$work/good.plist" "$work/key.app"
 expect key "service: contains key handling"
+# The path stands next to bytes that are not valid UTF-8, as it can in a real binary.
+copy path; printf '\0\377\376%s/secret/file.swift\0' "$HOME" >>"$(find "$work/path.app/Contents/MacOS" -type f)"
+LC_ALL=en_US.UTF-8 expect path "binary contains a local user path"
 exit $((failures > 0))
